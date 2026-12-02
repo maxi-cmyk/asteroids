@@ -15,7 +15,7 @@ const SHIP = 7,
     MUZZLE = 13, // SHIP_BULLET_OFFSET: shots leave the nose, not the centre
     CLAIM_TICKS = 30, // how far ahead a bullet in flight counts as already hitting a rock
     HOME_X = 110,
-    LASER_HOLD_TICKS = 80, // the charge takes 1.5 s (75 ticks)
+    LASER_HOLD_TICKS = 40, // the charge takes 0.7 s (35 ticks)
     LASER_MIN_ROCKS = 4,
     LASER_ABORT_DANGER = 120;
 

@@ -223,3 +223,28 @@ overlay and a final clean showroom screenshot. No profile equipment was changed 
 checks. The screen test also covers horizontal-wheel browsing without equipping.
 Mobile review was excluded as requested. Physical-controller acceptance and final balance
 remain pending. Build, lint, layout detector and automated checks pass.
+
+## HG1 browser acceptance & S2 maximum-combo bonuses — 2026-12-02
+
+- **HG1 browser acceptance:** Verified showroom Hangar in built-in Chromium at 1280×800,
+  1024×620 and 960×540: zero console errors, browsing vs. equipping, locked states, all 3
+  loadout slots, all 6 paint swatches, profile isolation, dragging, horizontal wheel
+  scrolling, swipe, live Test loadout preview, and keyboard Tab/Enter/Arrow focus. Fixed
+  stale `web/dist/game.wasm` (`web_loadout` missing), short-window sidebar/cards overlap in
+  `web/styles/theme/hangar-carousel.css`, and horizontal `ArrowLeft`/`ArrowRight` focus
+  routing in `web/src/app/keyboard-router.mjs`. Physical controller and touch hardware
+  acceptance remain deferred to R1; the 6 aiming-state sheets are queued for user sign-off.
+- **S2 maximum-combo bonuses & co-op assists:** Implemented platform-free C17 capped-combo
+  bonus (+25% floor when already at `max_multiplier` before the event, keyed to
+  `max_multiplier`, excluded for bosses/mini-bosses) in `engine/core/scoring.c`; added
+  per-rock 2,000 ms co-op assist tracking with 70/30 base split, fresh split-fragment
+  records, immediate death/expiry clearing, and simultaneous hit support in
+  `web/native/coop.h`; exposed `BONUS_MS`, `BONUS_POINTS`, `BONUS_KIND`, `BONUS_X`,
+  `BONUS_Y`, `BONUS_SEQ` in `scene-layout.mjs` / `scene.h` with a reduced-motion-aware
+  floating pop (`effects.mjs`) and subtle audio chime (`audio.mjs`).
+- **Stored-format impact:** None (saves, leaderboards, and replay schema unchanged).
+- **Verification:** `sh engine/tests/run_host.sh` (strict C17 + UBSan) passed;
+  `npm --prefix web run test` passed (377/377 tests including updated `scene-golden.test.mjs`,
+  `scene-layout.test.mjs`, and new S2 co-op/solo tests in `coop.test.mjs`);
+  ESP32 PlatformIO build (`pio run`) passed (RAM 14.5%, Flash 60.2% / 788,997 bytes).
+  Note: `web/node_modules` is not installed locally so `prettier`/`eslint` were not run.

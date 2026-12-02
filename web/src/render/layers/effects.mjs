@@ -43,14 +43,34 @@ export class FinaleLayer {
     }
 }
 
-// "WAVE n" at the start of a wave, and the name of a region as the flight enters it.
+// "WAVE n" at the start of a wave, the region name on entry, and brief max-combo bonus pops.
 export class CueLayer {
-    draw({ ctx, px, scene, cue }) {
+    draw({ ctx, px, scene, players, cue, reduced }) {
         if (!scene[S.PRACTICE] && scene[S.WAVE_CUE] && scene[S.STATE] === 2)
             px.text(`WAVE ${scene[S.WAVE]}`, WIDTH / 2, 14, COLOUR.muted, 1, 'center');
         if (cue && !scene[S.PRACTICE] && scene[S.STATE] !== 3) {
             ctx.globalAlpha = cue.alpha;
             px.text(cue.name.toUpperCase(), WIDTH / 2, 44, COLOUR.cyan, 1, 'center');
+            ctx.globalAlpha = 1;
+        }
+        const scenes = players?.length ? players.map((p) => p.scene) : [scene];
+        for (let i = 0; i < scenes.length; i++) {
+            const s = scenes[i];
+            const left = s[S.BONUS_MS],
+                points = s[S.BONUS_POINTS];
+            if (!left || !points || ![2, 3].includes(s[S.STATE])) continue;
+            const t = Math.min(1, Math.max(0, 1 - left / 900));
+            const offset = i * 10;
+            const x = Math.max(40, Math.min(WIDTH - 40, Math.round(s[S.BONUS_X])));
+            const y = Math.max(
+                20,
+                Math.min(HEIGHT - 16, Math.round(s[S.BONUS_Y] - 10 - offset - (reduced ? 0 : t * 14))),
+            );
+            const label = s[S.BONUS_KIND] === 2 ? `+${points} ASSIST` : `+${points}`;
+            const colour = s[S.BONUS_KIND] === 2 ? COLOUR.cyan : '#efb963';
+            ctx.globalAlpha = Math.min(1, left / 250);
+            px.text(label, x + 1, y + 1, '#1a0c2c', 1, 'center');
+            px.text(label, x, y, colour, 1, 'center');
             ctx.globalAlpha = 1;
         }
     }

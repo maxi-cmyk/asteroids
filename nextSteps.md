@@ -43,13 +43,20 @@ The showroom reference layout was selected and implemented with six showroom shi
 independent loadout slots, a test range, profile paint controls and retained legacy appearances.
 Completed implementation is archived; final acceptance remains before S2.
 
-- [ ] Complete desktop acceptance of profile switching, save failures and short-window fit;
+- [x] Complete desktop acceptance of profile switching, save failures and short-window fit;
   the reference composition and draft-art scale have been visually checked. Recheck
   contrast, readable comparisons, locked/equipped states and save-failure feedback.
-- [ ] Exercise dragging, horizontal scrolling, touch swipes, keyboard and controller focus;
+  *(Verified in built-in Chromium at 1280×800, 1024×620 and 960×540; fixed short-window
+  sidebar/card overlap in `hangar-carousel.css`, rebuilt stale `game.wasm` so stage art and
+  Test loadout update cleanly; save-failure recovery covered by automated tests.)*
+- [x] Exercise dragging, horizontal scrolling, touch swipes, keyboard and controller focus;
   verify profile switching, all three slots and six colour choices. Check reduced motion.
-- [ ] Review the individual aiming-state drafts in `web/assets/ships/<id>/states.png` for
+  *(Dragging, wheel scrolling, swipe, 3 slots, 6 paints, profile isolation and keyboard
+  Tab/Enter/Arrow navigation verified in browser after wiring `ArrowLeft`/`ArrowRight`
+  spatial focus in `keyboard-router.mjs`; physical controller/touch hardware deferred to R1.)*
+- [xw] Review the individual aiming-state drafts in `web/assets/ships/<id>/states.png` for
   final art approval. The six ship designs are approved; the old shared atlas is removed.
+  *(Review sheet presented for user sign-off.)*
 
 Ship customisation implementation details and tuning are in
 [the loadout specification](docs/SHIP-CUSTOMISATION-PLAN.md); completed implementation work is
@@ -63,34 +70,33 @@ Combo progression is per player; the configured maximum is currently ×5. The bo
 *staying* at the cap, not reaching it.
 
 **S2.1 Decide the numbers (blocks the rest).**
-- [ ] Ordinary assist split: who gets what when two players damage the same rock? (The old
-  plan required this to be defined before any bonus.) Proposed: killer 100% of the normal
-  award, assister 0% in the ordinary case; the team bonus below is the only assist payout.
-- [ ] Confirm starting tuning: two-second assist window; extra 25% of each eligible
-  player's normal kill award; bonus only when the scorer was already at the cap *before*
-  the event; each rock pays out once.
-- [ ] Decide whether boss defeat and mini-boss defeat can earn it (proposed: no, they
-  already have the flawless bonus).
+- [x] Ordinary assist split: **70% killer / 30% assister** of `base_points` (`assister_base = base_points * 30 / 100`, `killer_base = base_points - assister_base`), each multiplied by that player's own combo multiplier with both chains advancing/refreshing.
+- [x] Confirm starting tuning: two-second assist window (`2000 ms` in `game_ms`); extra 25%
+  (integer floor `awarded / 4`) of each eligible player's own share; bonus only when the
+  scorer was already at `max_multiplier` *before* the event; each rock pays out once.
+- [x] Decide whether boss defeat and mini-boss defeat can earn it: **no**, they already have
+  the flawless bonus.
 
 **S2.2 Engine (`web/native/combat.h`, `coop.h`, `engine/core/scoring.c`).** Keep ESP32 and host
 builds compiling. Put the single-player combo rule in the platform-free C17 core
 (`engine/core/scoring.c`), not in `web/native/`, so the handheld gets it in S8 for free. Only
 the co-op assist logic belongs in `web/native/coop.h`.
-- [ ] Solo: add the capped-bonus award keyed to `max_multiplier`, not a literal 5.
-- [ ] Co-op: per-rock assist record (player, tick of last hit); a split fragment starts a
+- [x] Solo: add the capped-bonus award keyed to `max_multiplier`, not a literal 5.
+- [x] Co-op: per-rock assist record (player, tick of last hit); a split fragment starts a
   fresh record; expiry and the owner's death clear eligibility immediately; friendly-fire
   hits never qualify.
-- [ ] Single award per rock, credited to the right player and counted once in the team
+- [x] Single award per rock, credited to the right player and counted once in the team
   total.
-- [ ] Expose a `bonus` event to the scene (new field in `scene-layout.mjs`, written in
-  `scene.h`, read by name; update the scene golden).
+- [x] Expose a `bonus` event to the scene (`BONUS_MS`, `BONUS_POINTS`, `BONUS_KIND`,
+  `BONUS_X`, `BONUS_Y`, `BONUS_SEQ` in `scene-layout.mjs`, written in `scene.h`, read by
+  name; updated scene golden; brief visual pop respecting reduced motion + subtle audio chime).
 
 **S2.3 Tests.**
-- [ ] Cap boundary (reaching vs. holding), one / both players capped, window expiry,
+- [x] Cap boundary (reaching vs. holding), one / both players capped, window expiry,
   simultaneous hits, death mid-window, pause mid-window, exactly-once, friendly fire,
   split fragments. Host tests for the C module; `coop.test.mjs` for the integration.
-- [ ] Record the stored-format impact (none expected) and run `npm run check`,
-  `sh engine/tests/run_host.sh`, and the ESP32 build.
+- [x] Record the stored-format impact (**none**: saves, leaderboards and replays are unchanged)
+  and run `npm run test` (377 tests), `sh engine/tests/run_host.sh`, and the ESP32 build (`pio run`).
 
 ---
 

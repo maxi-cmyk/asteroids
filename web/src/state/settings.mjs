@@ -59,6 +59,7 @@ export function defaults() {
         bossCalm: false,
         fightLog: false,
         aimMarker: true,
+        holdToFire: false,
         keys: Object.fromEntries(Object.entries(KEY_ACTIONS).map(([key, [, code]]) => [key, code])),
         buttons: Object.fromEntries(
             Object.entries(PAD_ACTIONS).map(([key, [, index]]) => [key, index]),
@@ -94,6 +95,7 @@ export function sanitizeSettings(raw = {}) {
     settings.bossCalm = raw.bossCalm === true;
     settings.fightLog = raw.fightLog === true;
     settings.aimMarker = raw.aimMarker !== false;
+    settings.holdToFire = raw.holdToFire === true;
     const used = new Set();
     for (const key of Object.keys(KEY_ACTIONS)) {
         const code = raw.keys?.[key];

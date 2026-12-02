@@ -172,7 +172,8 @@ test('boss roster, alternating target locks, attribution and piercing laser appl
     let scene = players(g)[0].scene;
     assert.equal(scene[S.BOSS_MAXIMUM], 18 * 3 * 2);
     assert.equal(scene[S.BOSS_PLAYERS], 2);
-    ticks(g, 76, { players: [{ laser: true, aimX: 1 }, {}] }); // the 1.5 s windup lands as the boss opens
+    ticks(g, 40);
+    ticks(g, 36, { players: [{ laser: true, aimX: 1 }, {}] }); // the 0.7 s windup lands as the boss opens
     assert.equal(players(g)[0].scene[S.BOSS_HEALTH], 18 * 3 * 2 - 8 * 3);
     assert.equal(players(g)[0].stats.laserShots, 1);
     ticks(g, 20, { players: [{ laser: true, aimX: 1 }, {}] });
@@ -336,4 +337,165 @@ test('a protected teammate still intercepts a shot; shield consumption never add
         assert.equal(a.score, 0);
         if (shield) assert.equal(b.shield, 'EMPTY');
     }
+});
+
+test('S2 cap boundary: reaching max multiplier pays no bonus; holding it pays +25% and emits scene bonus', async () => {
+    const g = await game();
+    set(g, 0, 12, 4);
+    set(g, 0, 14, 2);
+    set(g, 0, 10, 110);
+    g.step({ players: [{ firePressed: true, aimX: 1 }, {}] });
+    ticks(g, 4);
+    let [a] = players(g);
+    assert.equal(a.score, 400);
+    assert.equal(a.scene[S.MULTIPLIER], 5);
+    assert.equal(a.scene[S.BONUS_SEQ], 0);
+    assert.equal(a.scene[S.BONUS_POINTS], 0);
+
+    set(g, 0, 10, 110);
+    g.step({ players: [{ firePressed: true, aimX: 1 }, {}] });
+    ticks(g, 4);
+    [a] = players(g);
+    assert.equal(a.score, 400 + 625);
+    assert.equal(a.scene[S.BONUS_SEQ], 1);
+    assert.equal(a.scene[S.BONUS_POINTS], 125);
+    assert.equal(a.scene[S.BONUS_KIND], 1);
+    assert(a.scene[S.BONUS_MS] > 0);
+});
+
+test('S2 co-op assist: 70/30 split, per-player cap bonuses, and exact team score', async () => {
+    for (const [m0, m1, want0, want1, b0, b1] of [
+        [1, 1, 70, 30, 0, 0],
+        [5, 1, 437, 30, 87, 0],
+        [1, 5, 70, 187, 0, 37],
+        [5, 5, 437, 187, 87, 37],
+    ]) {
+        const g = await game();
+        set(g, 0, 12, m0);
+        set(g, 1, 12, m1);
+        set(g, 0, 10, 110);
+        set(g, 1, 13, 0); // player 1 non-lethal assist hit on rock 0
+        g.step({ players: [{ firePressed: true, aimX: 1 }, {}] });
+        ticks(g, 4);
+        const [a, b] = players(g);
+        assert.equal(a.score, want0);
+        assert.equal(b.score, want1);
+        assert.equal(a.teamScore, want0 + want1);
+        assert.equal(a.scene[S.RUN_DESTROYED], 1);
+        assert.equal(b.scene[S.RUN_DESTROYED], 0);
+        assert.equal(a.scene[S.BONUS_POINTS], b0);
+        assert.equal(b.scene[S.BONUS_POINTS], b1);
+        if (b0) assert.equal(a.scene[S.BONUS_KIND], 2);
+        if (b1) assert.equal(b.scene[S.BONUS_KIND], 2);
+    }
+});
+
+test('S2 co-op assist: window expiry, pause mid-window, death mid-window, and fresh split fragments', async () => {
+    // Window expiry at 2000 ms (100 ticks at 20 ms).
+    {
+        const g = await game();
+        set(g, 0, 10, 110);
+        set(g, 1, 13, 0);
+        ticks(g, 100);
+        g.step({ players: [{ firePressed: true, aimX: 1 }, {}] });
+        ticks(g, 4);
+        const [a, b] = players(g);
+        assert.equal(a.score, 100);
+        assert.equal(b.score, 0);
+    }
+    // Pause mid-window freezes assist timer.
+    {
+        const g = await game();
+        set(g, 0, 10, 110);
+        set(g, 1, 13, 0);
+        ticks(g, 50); // 1000 ms active
+        g.pause();
+        ticks(g, 200); // 4000 ms paused
+        g.step({ pause: true });
+        ticks(g, 25); // 1500 ms active (< 2000 ms)
+        g.step({ players: [{ firePressed: true, aimX: 1 }, {}] });
+        ticks(g, 4);
+        const [a, b] = players(g);
+        assert.equal(a.score, 70);
+        assert.equal(b.score, 30);
+    }
+    // Owner death mid-window clears assist eligibility immediately.
+    {
+        const g = await game();
+        set(g, 0, 10, 110);
+        set(g, 1, 13, 0);
+        set(g, 1, 3, 0);
+        set(g, 1, 7, 0); // player 1 dies
+        g.step({ players: [{ firePressed: true, aimX: 1 }, {}] });
+        ticks(g, 4);
+        const [a, b] = players(g);
+        assert.equal(a.score, 100);
+        assert.equal(b.score, 0);
+    }
+    // Split fragments start with a fresh assist record (no inherited assist).
+    {
+        const g = await game();
+        set(g, 0, 11, 110); // medium rock (50 base)
+        set(g, 1, 13, 0);
+        g.step({ players: [{ firePressed: true, aimX: 1 }, {}] });
+        ticks(g, 4);
+        const [a1, b1] = players(g);
+        assert.equal(a1.score, 35); // 70% of 50
+        assert.equal(b1.score, 15); // 30% of 50
+        // Move player 0 to align with one of the two split small fragments and destroy it.
+        const rocks = [];
+        for (let i = 0; i < BLOCKS.ROCKS.count; i++) {
+            const at = BLOCKS.ROCKS.at + i * BLOCKS.ROCKS.stride;
+            if (a1.scene[at]) rocks.push({ x: a1.scene[at + 1], y: a1.scene[at + 2] });
+        }
+        assert.equal(rocks.length, 2);
+        set(g, 0, 1, Math.max(20, rocks[0].x - 30));
+        set(g, 0, 2, rocks[0].y);
+        g.step({ players: [{ firePressed: true, aimX: 1 }, {}] });
+        ticks(g, 6);
+        const [a2, b2] = players(g);
+        assert.equal(a2.score, 35 + 100); // full 100% on fresh fragment
+        assert.equal(b2.score, 15); // no inherited assist
+    }
+});
+
+test('S2 simultaneous capped hits pay 70/30 + both cap bonuses once; boss defeat never pays cap bonus', async () => {
+    const g = await game();
+    set(g, 1, 2, 95);
+    set(g, 0, 12, 5);
+    set(g, 1, 12, 5);
+    set(g, 0, 10, 110);
+    g.step({
+        players: [
+            { firePressed: true, aimX: 1 },
+            { firePressed: true, aimX: 1 },
+        ],
+    });
+    ticks(g, 4);
+    const ps = players(g);
+    assert.deepEqual(
+        ps.map((p) => p.score).sort((x, y) => x - y),
+        [187, 437],
+    );
+    assert.equal(ps[0].teamScore, 624);
+    assert.equal(
+        ps.reduce((n, p) => n + p.stats.hits, 0),
+        1,
+    );
+
+    // Boss defeat at x5 must never trigger max-combo bonus.
+    const bg = await game();
+    set(bg, 0, 1, 100);
+    set(bg, 0, 2, 135);
+    set(bg, 1, 1, 100);
+    set(bg, 1, 2, 200);
+    for (let p = 0; p < 2; p++) set(bg, p, 3, 100000);
+    set(bg, 0, 12, 5);
+    bg.api.web_test_boss(5, 2, 1);
+    ticks(bg, 75);
+    let guard = 0;
+    while (players(bg)[0].scene[S.BOSS_ACTIVE] && guard++ < 900)
+        bg.step({ players: [{ firePressed: guard % 3 === 0, aimX: 1 }, {}] });
+    assert.equal(players(bg)[0].scene[S.BOSS_ACTIVE], 0);
+    assert.equal(players(bg)[0].scene[S.BONUS_SEQ], 0);
 });

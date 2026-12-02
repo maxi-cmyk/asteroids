@@ -88,6 +88,12 @@ static void scene_core(float *scene) {
     scene[SCENE_LEVEL_LIVES_LOST_2] = level_run.lives_lost[1];
     scene[SCENE_LEVEL_HITS_TAKEN] = level_run.hits;
     scene[SCENE_LEVEL_CLEARED] = level_run.final_fell;
+    scene[SCENE_BONUS_MS] = combat.bonus_ms;
+    scene[SCENE_BONUS_POINTS] = combat.bonus_points;
+    scene[SCENE_BONUS_KIND] = combat.bonus_kind;
+    scene[SCENE_BONUS_X] = combat.bonus_x;
+    scene[SCENE_BONUS_Y] = combat.bonus_y;
+    scene[SCENE_BONUS_SEQ] = combat.bonus_seq;
     scene[SCENE_PRACTICE_GOALS] = practice_goals;
     scene[SCENE_PRACTICE_ROCKS] = practice_mode ? practice_rocks : 0;
     scene[SCENE_PRACTICE_HITS] = practice_mode ? practice_hits : 0;

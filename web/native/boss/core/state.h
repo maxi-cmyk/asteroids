@@ -177,8 +177,7 @@ static void boss_hit_solo(unsigned) {
     combat_ship_hit();
 }
 static void boss_award_solo(unsigned, uint32_t points) {
-    combat_award(points);
-    run_destroyed--; // Boss kills have their own counter, not asteroid kills.
+    combat_award_boss(points);
 }
 static void boss_stat_solo(unsigned) {
     combat.hits++;

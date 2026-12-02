@@ -109,6 +109,13 @@ export const S = Object.freeze({
     LEVEL_LIVES_LOST_2: 531, // player two in co-op
     LEVEL_HITS_TAKEN: 532, // every hit that landed, including ones a shield absorbed
     LEVEL_CLEARED: 533, // 1 once the boss has fallen
+    // maximum-combo bonus cue (nextSteps.md S2); per-player in co-op
+    BONUS_MS: 534, // countdown ms while the cue is visible (0 when inactive)
+    BONUS_POINTS: 535, // bonus points awarded by the most recent bonus event
+    BONUS_KIND: 536, // 0 none, 1 solo max-combo bonus, 2 co-op assist max-combo bonus
+    BONUS_X: 537,
+    BONUS_Y: 538,
+    BONUS_SEQ: 539, // increments on each bonus event for edge detection
     // co-op player wrapper
     COOP_VERSION: 552,
     COOP_ID: 553,

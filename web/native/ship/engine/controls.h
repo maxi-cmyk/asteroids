@@ -27,10 +27,11 @@ static bool loadout_primary(bool repeat) {
     loadout::WeaponContext c = {&emitter, loadout_spawn};
     loadout::PRIMARIES[s.primary].fire(c);
     if (ship.effects.multishot_left_ms) {
+        // Match stock multishot's ~8.6° side spread: asin(2.8125 / 18.75).
         loadout::ShotSpec a;
-        a.angle = .78539816f;
+        a.angle = 0.15056827f;
         c.emit(a);
-        a.angle = -.78539816f;
+        a.angle = -0.15056827f;
         c.emit(a);
     }
     bool fired = combat.spawned > before;

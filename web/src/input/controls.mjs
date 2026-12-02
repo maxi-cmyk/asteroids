@@ -159,8 +159,8 @@ export class Controls {
     }
     sample(pad, now = 0) {
         const controller = this.observeController(pad);
-        const firePressed = this.pendingFirePresses > 0;
-        if (firePressed) this.pendingFirePresses--;
+        const queued = this.pendingFirePresses > 0;
+        if (queued) this.pendingFirePresses--;
         const mapping = this.settings?.keys || defaults().keys;
         const has = (...codes) => codes.some((code) => this.keys.has(code));
         const action = (key) => has(mapping[key]);
@@ -212,16 +212,15 @@ export class Controls {
         const pause = this.pauseQueued || (options && !this.optionsHeld);
         this.pauseQueued = false;
         this.optionsHeld = options;
+        const fireSustained =
+            action('fire') || has('Enter') || !!controller?.fire || this.mouseFire;
+        const fireHeld = fireSustained || now < this.pulseUntil;
+        const firePressed = queued || (!!this.settings?.holdToFire && fireSustained);
         return {
             x: keyboardX ? axisToRaw(keyboardX) : (controller?.x ?? 2048),
             y: keyboardY ? axisToRaw(keyboardY) : (controller?.y ?? 2048),
             firePressed,
-            fire:
-                action('fire') ||
-                has('Enter') ||
-                !!controller?.fire ||
-                this.mouseFire ||
-                now < this.pulseUntil,
+            fire: fireHeld,
             click: (!this.settings && has('KeyC')) || !!controller?.click,
             pause,
             aimX,

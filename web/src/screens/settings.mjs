@@ -64,6 +64,9 @@ class SettingsScreen {
         element('bossCalm').checked = settings.bossCalm;
         element('fightLog').checked = settings.fightLog;
         element('aimMarker').checked = settings.aimMarker;
+        const fireMode = element('fireMode');
+        fireMode.textContent = settings.holdToFire ? 'Hold to fire' : 'Press to fire';
+        fireMode.setAttribute('aria-pressed', String(settings.holdToFire));
         if (!this.storage)
             this.settingsStatus.textContent = 'Storage unavailable; settings apply for this visit';
         for (const name of SLIDERS) {
@@ -203,6 +206,11 @@ class SettingsScreen {
                 settings[name] = event.target.checked;
                 this.changed();
             });
+        element('fireMode').addEventListener('click', () => {
+            settings.holdToFire = !settings.holdToFire;
+            this.render();
+            this.changed();
+        });
         for (const name of SLIDERS)
             element(name).addEventListener('input', (event) => {
                 settings[name] = Number(event.target.value);

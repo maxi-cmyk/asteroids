@@ -1,9 +1,10 @@
 #pragma once
 
 // Web combat remains separate from the fixed-facing OLED game.
-static const unsigned long LASER_WINDUP_MS = 1500;
+static const unsigned long LASER_WINDUP_MS = 700;
 static const unsigned long LASER_COOLDOWN_MS = 5000;
 static const unsigned long LASER_BEAM_MS = 400;
+static const unsigned long BONUS_CUE_MS = 900;
 static const float PRECISION_SPEED_SCALE = 0.5f;
 static const float AIM_DEADZONE = 0.25f;
 
@@ -43,6 +44,12 @@ struct CombatState {
     float beam_y = 0;
     float beam_direction_x = 1;
     float beam_direction_y = 0;
+    unsigned long bonus_ms = 0;
+    uint32_t bonus_points = 0;
+    uint8_t bonus_kind = 0;
+    float bonus_x = 0;
+    float bonus_y = 0;
+    uint32_t bonus_seq = 0;
 };
 static CombatInput combat_input = {};
 static CombatState combat = {};
@@ -248,7 +255,12 @@ static bool combat_fire_volley() {
     return fired;
 }
 
-static void combat_award(uint32_t points) {
+static void combat_award_ex(uint32_t points,
+                            bool allow_cap_bonus,
+                            uint8_t bonus_kind,
+                            float bx,
+                            float by,
+                            bool count_kill = true) {
     if (points) {
         if (!combat.chain
             || game_ms - combat.last_scoring_kill >= SCORE_CHAIN_WINDOW_MS) {
@@ -258,7 +270,35 @@ static void combat_award(uint32_t points) {
         combat.longest_chain = max(combat.longest_chain, combat.chain);
         combat.last_scoring_kill = game_ms;
     }
-    award_asteroid_score(points);
+    if (allow_cap_bonus) {
+        award_asteroid_score(points);
+        if (!count_kill && points) {
+            run_destroyed--;
+        }
+    } else {
+        if (count_kill && points) {
+            run_destroyed++;
+        }
+        uint32_t awarded = scoring_award_no_bonus(points, game_ms);
+        run_best_multiplier = max(run_best_multiplier, scoring_multiplier());
+        score += min(awarded, SCORE_MAX - score);
+    }
+    if (allow_cap_bonus && scoring_last_bonus() > 0) {
+        combat.bonus_points = scoring_last_bonus();
+        combat.bonus_kind = bonus_kind;
+        combat.bonus_ms = BONUS_CUE_MS;
+        combat.bonus_x = bx >= 0 ? bx : ship.position_x;
+        combat.bonus_y = by >= 0 ? by : ship.position_y;
+        combat.bonus_seq++;
+    }
+}
+
+static void combat_award(uint32_t points) {
+    combat_award_ex(points, true, 1, -1.0f, -1.0f, true);
+}
+
+static void combat_award_boss(uint32_t points) {
+    combat_award_ex(points, false, 0, -1.0f, -1.0f, false);
 }
 
 static void combat_primary_hit(uint32_t points) {
@@ -329,7 +369,12 @@ static void combat_destroy_laser_targets() {
         rocks[i].active = false;
         particles_spawn(parent.position_x, parent.position_y);
         combat.laser_kills++;
-        combat_award(asteroid_points(parent.size));
+        combat_award_ex(asteroid_points(parent.size),
+                        true,
+                        1,
+                        parent.position_x,
+                        parent.position_y,
+                        true);
         combat_drop(parent.position_x, parent.position_y);
     }
 }
@@ -422,6 +467,7 @@ static void combat_ship_hit() {
     combat.chain = 0;
     combat.charging = false;
     combat.beam_left_ms = 0;
+    combat.bonus_ms = 0;
     combat.shield_stored = false;
     powerups_init();
     scoring_reset();
@@ -445,6 +491,7 @@ static void combat_update_playing(bool laser_pressed) {
     }
     game_ms += FRAME_TIME_MS;
     scoring_update(game_ms);
+    combat.bonus_ms -= min(combat.bonus_ms, (unsigned long)FRAME_TIME_MS);
     combat_update_aim();
     combat_move_ship(input);
     combat_collect_and_arm_shield();

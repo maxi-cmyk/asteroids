@@ -20,6 +20,35 @@ int main(void) {
     assert(first.multiplier == 1);
     assert(second.chain_active);
 
+    // S2: max-combo bonus pays +25% only when already at max_multiplier before
+    // the kill, keyed to max_multiplier rather than a literal 5.
+    ScoringState capped = {0};
+    score_reset(&capped);
+    for (int i = 0; i < 11; i++) {
+        score_award(&capped, 100, 100);
+    }
+    assert(capped.multiplier == 4 && capped.last_bonus == 0);
+    // 12th kill reaches x5 from x4: no bonus yet.
+    assert(score_award(&capped, 100, 120) == 400);
+    assert(capped.multiplier == 5 && capped.last_bonus == 0);
+    // 13th kill while holding x5: 500 + 25% (125) = 625.
+    assert(score_award(&capped, 100, 140) == 625);
+    assert(capped.last_bonus == 125);
+    // Boss/mini-boss exclusion: allow_cap_bonus=false pays base*cap with 0 bonus.
+    assert(score_award_ex(&capped, 100, 160, false) == 500);
+    assert(capped.last_bonus == 0);
+    // Custom max_multiplier (C2 prestige readiness): at x5 with cap x7, no bonus.
+    score_set_max(&capped, 7);
+    assert(score_award(&capped, 100, 180) == 500 && capped.last_bonus == 0);
+    for (int i = 0; i < 5; i++) {
+        score_award(&capped, 100, 200);
+    }
+    assert(capped.multiplier == 7 && capped.last_bonus == 0);
+    assert(score_award(&capped, 100, 220) == 875 && capped.last_bonus == 175);
+    score_reset(&capped);
+    assert(capped.multiplier == 1 && capped.max_multiplier == 7
+           && capped.last_bonus == 0);
+
     ScoreTable table = {0};
     uint8_t record[SCORE_RECORD_BYTES] = {0};
     assert(score_insert(&table, 1234, "ABC") == 0);

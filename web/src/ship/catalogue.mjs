@@ -109,7 +109,7 @@ export const SECONDARIES = Object.freeze(
         {
             id: 'beam',
             name: 'Beam',
-            windup: 1500,
+            windup: 700,
             cooldown: 5000,
             detail: 'Charge an aimed beam. Primary pauses during charge.',
         },

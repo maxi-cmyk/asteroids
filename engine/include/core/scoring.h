@@ -5,6 +5,7 @@
 #include <stdint.h>
 
 #define SCORE_CHAIN_WINDOW_MS 3000UL
+#define SCORE_DEFAULT_MAX_MULTIPLIER 5
 
 #ifdef __cplusplus
 extern "C" {
@@ -12,13 +13,20 @@ extern "C" {
 
 typedef struct {
     uint8_t multiplier;
+    uint8_t max_multiplier;
     uint8_t chain_kills;
     bool chain_active;
     unsigned long last_kill_ms;
+    uint32_t last_bonus;
 } ScoringState;
 
 void score_reset(ScoringState *state);
+void score_set_max(ScoringState *state, uint8_t max_multiplier);
 void score_update(ScoringState *state, unsigned long game_ms);
+uint32_t score_award_ex(ScoringState *state,
+                        uint32_t base_points,
+                        unsigned long game_ms,
+                        bool allow_cap_bonus);
 uint32_t
 score_award(ScoringState *state, uint32_t base_points, unsigned long game_ms);
 unsigned long score_chain_left(const ScoringState *state,

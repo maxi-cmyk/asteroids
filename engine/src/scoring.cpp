@@ -1,7 +1,8 @@
 #include "scoring.h"
 #include "core/scoring.h"
 
-static ScoringState score_state = {1, 0, false, 0};
+static ScoringState score_state
+        = {1, SCORE_DEFAULT_MAX_MULTIPLIER, 0, false, 0, 0};
 
 void scoring_reset() {
     score_reset(&score_state);
@@ -13,6 +14,14 @@ void scoring_update(unsigned long game_ms) {
 
 uint32_t scoring_award(uint32_t base_points, unsigned long game_ms) {
     return score_award(&score_state, base_points, game_ms);
+}
+
+uint32_t scoring_award_no_bonus(uint32_t base_points, unsigned long game_ms) {
+    return score_award_ex(&score_state, base_points, game_ms, false);
+}
+
+uint32_t scoring_last_bonus() {
+    return score_state.last_bonus;
 }
 
 uint8_t scoring_multiplier() {

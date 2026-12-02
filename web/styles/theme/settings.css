@@ -323,6 +323,33 @@
     color: #8a76b0;
     font-size: var(--size-small);
 }
+[data-view='settings'] .settings-fire-mode {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+    color: #cdb6f0;
+    font-size: var(--size-body);
+}
+[data-view='settings'] #fireMode {
+    min-height: 36px;
+    padding: 6px 14px;
+    background: #140a30;
+    border: 1px solid #3a2a64;
+    color: #ffe9c4;
+    font-family: var(--font-display);
+    font-size: var(--size-label);
+}
+[data-view='settings'] #fireMode[aria-pressed='true'] {
+    border-color: #ffbe6e;
+    box-shadow: inset 0 -3px 0 #ffbe6e;
+}
+[data-view='settings'] #fireMode:hover,
+[data-view='settings'] #fireMode:focus {
+    border-color: #ffbe6e;
+    box-shadow: 0 0 0 1px #ffbe6e;
+    outline: none;
+}
 @media (max-width: 800px) {
     [data-view='settings'] #settingsDialog {
         grid-template-columns: 1fr;

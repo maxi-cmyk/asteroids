@@ -8,8 +8,8 @@ class RocketSalvoSecondary {
             ShotSpec a;
             a.kind = ROCKET;
             a.damage = 8;
-            a.speed = 8;
-            a.angle = i * .15f;
+            a.speed = 11.5f;
+            a.angle = i * .12f;
             a.delay = (i + 1) * 80;
             a.life = 2400;
             c.emit(a);

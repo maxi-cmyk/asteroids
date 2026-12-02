@@ -114,13 +114,13 @@ test('precision halves straight and diagonal speed and stays unchanged after rep
     near(g.scene()[S.SHIP_X] - before[4], 3.65625 * 0.5);
 });
 
-test('laser winds up for exactly 1500ms, fires once, and cools for exactly 5000ms', async () => {
+test('laser winds up for exactly 700ms, fires once, and cools for exactly 5000ms', async () => {
     const g = await game();
     g.step({ laser: true, aimX: 1 });
     assert.equal(g.scene()[S.CHARGING], 1);
     assert.equal(g.scene()[S.CHARGE_MS], 0);
-    ticks(g, 74, { laser: true });
-    assert.equal(g.scene()[S.CHARGE_MS], 1480);
+    ticks(g, 34, { laser: true });
+    assert.equal(g.scene()[S.CHARGE_MS], 680);
     assert.equal(g.scene()[S.BEAM_MS], 0);
     g.step({ laser: true });
     let s = g.scene();
@@ -144,7 +144,7 @@ test('laser winds up for exactly 1500ms, fires once, and cools for exactly 5000m
 test('early laser release cancels without spending heat or cooldown; primary cannot fire during windup', async () => {
     const g = await game();
     g.step({ laser: true });
-    ticks(g, 50, { laser: true, fire: true });
+    ticks(g, 20, { laser: true, fire: true });
     assert.equal(g.snapshot()[9], 0);
     assert.equal(g.scene()[S.RESERVED_9], 0);
     g.step();
@@ -166,7 +166,7 @@ test('laser destroys every intersected target without fragments', async () => {
 test('laser uses its firing-time aim and freezes its visual ray after discharge', async () => {
     const g = await game();
     g.step({ laser: true, aimX: 1 });
-    ticks(g, 74, { laser: true });
+    ticks(g, 34, { laser: true });
     g.step({ laser: true, aimY: -1 });
     let s = g.scene();
     near(s[53], 0);
@@ -183,14 +183,14 @@ test('laser uses its firing-time aim and freezes its visual ray after discharge'
 test('pause freezes charge and cooldown; triggers pressed during pause are not queued', async () => {
     const g = await game();
     g.step({ laser: true });
-    ticks(g, 40, { laser: true });
+    ticks(g, 20, { laser: true });
     g.step({ laser: true, pause: true });
     const progress = g.scene()[S.CHARGE_MS];
     ticks(g, 400, { laser: true, aimY: 1 });
     assert.equal(g.scene()[S.CHARGE_MS], progress);
     near(g.scene()[S.AIM_Y], 0);
     g.step({ laser: true, pause: true });
-    ticks(g, 35, { laser: true });
+    ticks(g, 15, { laser: true });
     assert.equal(g.scene()[S.LASER_COOLDOWN_MS], 5000);
     g.step({ laser: true, pause: true });
     ticks(g, 400, { laser: true });

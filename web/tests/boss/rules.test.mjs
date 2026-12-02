@@ -92,7 +92,8 @@ test('the laser is one 8-point hit on an open boss and cannot repeat on a hold',
     const game = await waveGame(5);
     set(game, 3, 100);
     set(game, 4, 135);
-    for (let i = 0; i < 76; i++) {
+    ticks(game, 40);
+    for (let i = 0; i < 36; i++) {
         const scene = game.scene(),
             dx = 366 - scene[S.SHIP_X],
             dy = 135 - scene[S.SHIP_Y],

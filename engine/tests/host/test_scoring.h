@@ -13,8 +13,9 @@ static void test_scoring_chain() {
     for (int i = 0; i < 8; i++) {
         scoring_award(100, 40);
     }
-    assert(scoring_multiplier() == 5);
-    assert(scoring_award(100, 50) == 500);
+    assert(scoring_multiplier() == 5 && scoring_last_bonus() == 0);
+    assert(scoring_award(100, 50) == 625 && scoring_last_bonus() == 125);
+    assert(scoring_award_no_bonus(100, 50) == 500 && scoring_last_bonus() == 0);
     assert(scoring_chain_left(3049) == 1);
     scoring_update(3049);
     assert(scoring_multiplier() == 5);

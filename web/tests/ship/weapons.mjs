@@ -81,3 +81,62 @@ test('ability classes emit their own patterns and cooldown lengths', async () =>
         assert.equal(g.scene()[S.LASER_COOLDOWN_MS], before);
     }
 });
+
+test('loadout multishot side shots match stock ~8.6 degree spread', async () => {
+    const g = await createRuntime(bytes, { loadouts: unlocked(), random: random() });
+    g.start(true);
+    g.setPractice({ rocks: 'none' });
+    g.api.web_practice_multishot();
+    g.step({ firePressed: true, aimX: 1, aimY: 0 });
+    const active = shots(g);
+    assert.equal(active.length, 3);
+    const angles = active.map((p) => Math.atan2(p[9], p[8])).sort((a, b) => a - b);
+    assert(Math.abs(angles[0] + 0.15056827) < 0.005, `left angle ${angles[0]}`);
+    assert(Math.abs(angles[1]) < 0.005, `center angle ${angles[1]}`);
+    assert(Math.abs(angles[2] - 0.15056827) < 0.005, `right angle ${angles[2]}`);
+});
+
+test('rocket salvo hits at least one rock across all rock sizes, lanes and wave speeds', async () => {
+    const store = unlocked();
+    store.profiles[0].equipped.secondary = 'rocket-salvo';
+    // Practice targets: all three rock sizes (large, medium, small) at top, middle, and bottom.
+    const g = await createRuntime(bytes, { loadouts: store, random: random() });
+    g.start(true);
+    g.setPractice({ rocks: 'targets', refill: false });
+    tick(g, Math.ceil(SECONDARIES[1].windup / 20) + 2, { laser: true, aimX: 1 });
+    tick(g, 60, { aimX: 1 });
+    assert(g.stats().laserKills >= 1, `expected >= 1 target hit, got ${g.stats().laserKills}`);
+
+    // Moving rocks across waves (wave 1 slow through wave 24 max speed, plus 150% fast stream).
+    for (const [wave, speed] of [
+        [1, 100],
+        [10, 100],
+        [24, 100],
+        [24, 150],
+    ]) {
+        const w = await createRuntime(bytes, { loadouts: store, random: random() });
+        w.start(true);
+        w.setPractice({ rocks: 'stream', wave, speed, drops: false });
+        // Wait until at least one rock is on-screen, then fire Rocket Salvo.
+        let visible = false;
+        for (let i = 0; i < 200 && !visible; i++) {
+            w.step({ aimX: 1 });
+            const sc = w.scene();
+            for (let r = 0; r < BLOCKS.ROCKS.count; r++) {
+                const at = BLOCKS.ROCKS.at + r * BLOCKS.ROCKS.stride;
+                if (sc[at] && sc[at + 1] > 120 && sc[at + 1] < 450) {
+                    visible = true;
+                    break;
+                }
+            }
+        }
+        assert(visible, `wave ${wave} speed ${speed}: rock entered screen`);
+        const beforeKills = w.stats().laserKills;
+        tick(w, Math.ceil(SECONDARIES[1].windup / 20) + 2, { laser: true, aimX: 1 });
+        tick(w, 60, { aimX: 1 });
+        assert(
+            w.stats().laserKills > beforeKills,
+            `wave ${wave} speed ${speed}: expected >= 1 rocket hit`,
+        );
+    }
+});

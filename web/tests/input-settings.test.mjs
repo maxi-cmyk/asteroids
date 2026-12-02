@@ -228,3 +228,40 @@ test('a stale mouse target cannot take over after controller aim returns to cent
     input = c.sample(p);
     assert(input.aimX > 0);
 });
+
+test('holdToFire setting persists and toggles between press-to-fire and hold-to-fire', () => {
+    const store = loadProfiles();
+    assert.equal(store.profiles[0].holdToFire, false);
+    store.profiles[0].holdToFire = true;
+    let saved;
+    saveProfiles({ setItem: (key, value) => (saved = value) }, store);
+    assert.equal(loadSettings({ getItem: () => saved }).holdToFire, true);
+
+    // Press to fire (default): holding Space fires only on the initial press.
+    const pressControls = new Controls(defaults());
+    pressControls.keyDown('Space');
+    assert.equal(pressControls.sample(null).firePressed, true);
+    assert.equal(pressControls.sample(null).firePressed, false);
+
+    // Hold to fire: holding Space, mouse button, or controller trigger keeps firing.
+    const holdSettings = { ...defaults(), holdToFire: true };
+    const holdControls = new Controls(holdSettings);
+    holdControls.keyDown('Space');
+    assert.equal(holdControls.sample(null).firePressed, true);
+    assert.equal(holdControls.sample(null).firePressed, true);
+    holdControls.keyUp('Space');
+    assert.equal(holdControls.sample(null).firePressed, false);
+
+    holdControls.pointerDown(0);
+    assert.equal(holdControls.sample(null).firePressed, true);
+    assert.equal(holdControls.sample(null).firePressed, true);
+    holdControls.pointerUp(0);
+    assert.equal(holdControls.sample(null).firePressed, false);
+
+    const p = pad();
+    p.buttons[7] = { pressed: true, value: 1 };
+    assert.equal(holdControls.sample(p).firePressed, true);
+    assert.equal(holdControls.sample(p).firePressed, true);
+    p.buttons[7] = { pressed: false, value: 0 };
+    assert.equal(holdControls.sample(p).firePressed, false);
+});

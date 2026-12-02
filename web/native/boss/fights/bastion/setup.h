@@ -27,8 +27,9 @@ enum {
 };
 enum {
     STAMP_BASTION_REVIVED = 2, // the guns came back once already
-    STAMP_BASTION_GUNLESS_SINCE = 3
-}; // when the last gun fell (0 = a gun stands)
+    STAMP_BASTION_GUNLESS_SINCE = 3, // when the last gun fell (0 = a gun stands)
+    STAMP_BASTION_RAM_AT = 4 // when the last ramming run finished
+};
 
 // ================================================================ BASTION /
 // GUNNERY
@@ -48,7 +49,7 @@ static const float BASTION_ENGINE_X = 66, BASTION_ENGINE_Y = 98;
 static const unsigned BASTION_ENGINE0 = 3; // parts 3 and 4
 // The ramming run.
 static const unsigned long RAM_RISE = 1200, RAM_CROSS = 1400, RAM_AWAY = 1200,
-                           RAM_BACK = 1200;
+                           RAM_BACK = 1200, RAM_COOLDOWN_MS = 16000;
 static const float RAM_HALF = 70; // half the lane's height
 // The lane can slope: the ship dives or climbs across the field (dy per px it
 // travels left), never so steeply that the lane leaves the field.

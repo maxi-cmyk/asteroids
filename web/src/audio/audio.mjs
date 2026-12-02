@@ -87,19 +87,20 @@ export class GameAudio {
         const now = this.context.currentTime,
             osc = this.context.createOscillator(),
             gain = this.context.createGain();
-        const discharge = kind === 'discharge';
-        osc.type = discharge ? 'sawtooth' : 'sine';
-        osc.frequency.setValueAtTime(discharge ? 1200 : 660, now);
+        const discharge = kind === 'discharge',
+            bonus = kind === 'bonus';
+        osc.type = discharge ? 'sawtooth' : bonus ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(discharge ? 1200 : bonus ? 880 : 660, now);
         osc.frequency.exponentialRampToValueAtTime(
             discharge ? 60 : 1320,
-            now + (discharge ? 0.28 : 0.16),
+            now + (discharge ? 0.28 : bonus ? 0.11 : 0.16),
         );
         gain.gain.setValueAtTime(0, now);
-        gain.gain.linearRampToValueAtTime(discharge ? 0.16 : 0.09, now + 0.008);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + (discharge ? 0.35 : 0.22));
+        gain.gain.linearRampToValueAtTime(discharge ? 0.16 : bonus ? 0.055 : 0.09, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + (discharge ? 0.35 : bonus ? 0.15 : 0.22));
         osc.connect(gain).connect(this.master);
         osc.start(now);
-        osc.stop(now + 0.4);
+        osc.stop(now + (bonus ? 0.18 : 0.4));
         osc.onended = () => {
             osc.disconnect();
             gain.disconnect();
@@ -168,7 +169,8 @@ export class GameAudio {
         const old = this.previous;
         if (this.context) {
             const charging = scene[S.CHARGING] && scene[S.STATE] === 2 && !this.suspended;
-            const pitch = 180 + (scene[S.CHARGE_MS] / 1500) * 900,
+            const windup = scene[S.SECONDARY_WINDUP] || 700;
+            const pitch = 180 + (scene[S.CHARGE_MS] / windup) * 900,
                 level = charging ? 0.07 : 0;
             // Every automation call adds an event to the audio timeline, so only schedule
             // when the target moved (not 60 times a second while nothing is charging).
@@ -184,6 +186,7 @@ export class GameAudio {
         if (old && scene[S.GAME_MS] >= old[S.GAME_MS] && scene[S.STATE] === 2) {
             if (scene[S.BEAM_MS] > old[S.BEAM_MS]) this.cue('discharge');
             if (old[S.LASER_COOLDOWN_MS] > 0 && scene[S.LASER_COOLDOWN_MS] === 0) this.cue('ready');
+            if (scene[S.BONUS_SEQ] > old[S.BONUS_SEQ]) this.cue('bonus');
             this.bossSound.observe(old, scene);
             if (scene[S.BOSS_ACTIVE] && old[S.BOSS_ACTIVE]) {
                 const before = new Map(bossHazards(old).map((h) => [h.index, h]));

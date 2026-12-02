@@ -7,7 +7,7 @@ struct CoopPlayer {
     CombatState weapons = {};
     CombatInput actions = {};
     InputState input = {};
-    ScoringState chain = {1, 0, false, 0};
+    ScoringState chain = {1, SCORE_DEFAULT_MAX_MULTIPLIER, 0, false, 0, 0};
     Bullet shots[BULLET_MAX] = {};
     uint32_t points = 0;
     uint32_t kills = 0;
@@ -17,13 +17,44 @@ struct CoopPlayer {
     bool boss_touched = false;
     bool laser_fired = false;
 };
+struct CoopAssist {
+    bool active = false;
+    uint8_t player = 0;
+    unsigned long hit_ms = 0;
+};
+static const unsigned long COOP_ASSIST_WINDOW_MS = 2000;
 static bool coop_active = false;
 static bool coop_friendly = false;
 static CoopPlayer coop_players[2] = {};
+static CoopAssist coop_assists[ASTEROID_MAX] = {};
 static unsigned coop_tick = 0;
 static unsigned coop_owner = 0;
 static GameState coop_pause_state = STATE_PLAYING;
 static unsigned long coop_paused_at = 0;
+
+static void coop_clear_player_assists(unsigned owner) {
+    for (int r = 0; r < ASTEROID_MAX; r++) {
+        if (coop_assists[r].active && coop_assists[r].player == owner) {
+            coop_assists[r] = {};
+        }
+    }
+}
+static void coop_prune_assists() {
+    for (int r = 0; r < ASTEROID_MAX; r++) {
+        if (!rocks[r].active
+            || (coop_assists[r].active
+                && game_ms - coop_assists[r].hit_ms >= COOP_ASSIST_WINDOW_MS)) {
+            coop_assists[r] = {};
+        }
+    }
+}
+static void coop_record_assist(int index, unsigned player) {
+    if (index < 0 || index >= ASTEROID_MAX || !rocks[index].active
+        || player > 1 || !coop_players[player].hull.alive) {
+        return;
+    }
+    coop_assists[index] = {true, uint8_t(player), game_ms};
+}
 
 static void coop_load(unsigned owner) {
     coop_owner = owner;
@@ -66,6 +97,7 @@ static void coop_hit(unsigned owner) {
     player.respawn_at = game_ms + DEATH_ANIMATION_MS;
     player.weapons.charging = false;
     player.weapons.beam_left_ms = 0;
+    player.weapons.bonus_ms = 0;
     player.weapons.shield_stored = false;
     player.weapons.chain = 0;
     memset(player.weapons.pending_shots,
@@ -73,6 +105,7 @@ static void coop_hit(unsigned owner) {
            sizeof(player.weapons.pending_shots));
     memset(player.shots, 0, sizeof(player.shots));
     score_reset(&player.chain);
+    coop_clear_player_assists(owner);
     particles_spawn(player.hull.position_x, player.hull.position_y);
     sound_play(SFX_DEATH);
 }
@@ -83,6 +116,7 @@ static void coop_begin(bool friendly) {
     coop_active = true;
     coop_friendly = friendly;
     coop_tick = 0;
+    memset(coop_assists, 0, sizeof(coop_assists));
     boss = {};
     coop_bind_boss();
     practice_mode = false;
@@ -114,13 +148,20 @@ static float coop_entry(const Bullet& bullet, float x, float y, float radius) {
     float entry = (-projection - sqrtf(disc)) / length;
     return entry >= 0 && entry <= 1 ? entry : 2;
 }
-static void coop_award(unsigned owner, uint32_t points, bool sentinel = false) {
+static void coop_award_ex(unsigned owner,
+                          uint32_t points,
+                          bool allow_cap_bonus,
+                          uint8_t bonus_kind,
+                          float bx,
+                          float by,
+                          bool count_kill) {
     coop_load(owner);
-    combat_award(points);
-    if (sentinel) {
-        run_destroyed--;
-    }
+    combat_award_ex(points, allow_cap_bonus, bonus_kind, bx, by, count_kill);
     coop_save();
+}
+static void coop_award(unsigned owner, uint32_t points, bool sentinel = false) {
+    coop_award_ex(owner, points, !sentinel, sentinel ? 0 : 1, -1.0f, -1.0f,
+                  !sentinel);
 }
 static void coop_boss_hit(unsigned owner) {
     coop_hit(owner);
@@ -133,7 +174,7 @@ static void coop_boss_award(unsigned owner, uint32_t points) {
         coop_players[i].boss_participation += boss.touched[i];
         coop_players[i].boss_touched = false;
     }
-    coop_award(owner, points, true);
+    coop_award_ex(owner, points, false, 0, -1.0f, -1.0f, false);
 }
 static void coop_bind_boss() {
     boss_hulls[0] = &coop_players[0].hull;
@@ -152,9 +193,25 @@ static void coop_rock(unsigned owner, int index, bool laser) {
     if (!laser && parent.size != AST_SMALL && free_slots() < 1) {
         return;
     }
+    CoopAssist assist = coop_assists[index];
+    coop_assists[index] = {};
     rocks[index].active = false;
     particles_spawn(parent.position_x, parent.position_y);
-    coop_award(owner, asteroid_points(parent.size));
+    uint32_t base = asteroid_points(parent.size);
+    bool assisted = assist.active && assist.player != owner && assist.player < 2
+                    && coop_players[assist.player].hull.alive
+                    && (game_ms - assist.hit_ms < COOP_ASSIST_WINDOW_MS);
+    if (assisted) {
+        uint32_t assister_base = (base * 30U) / 100U;
+        uint32_t killer_base = base - assister_base;
+        coop_award_ex(owner, killer_base, true, 2, parent.position_x,
+                      parent.position_y, true);
+        coop_award_ex(assist.player, assister_base, true, 2, parent.position_x,
+                      parent.position_y, false);
+    } else {
+        coop_award_ex(owner, base, true, 1, parent.position_x,
+                      parent.position_y, true);
+    }
     if (laser) {
         coop_players[owner].weapons.laser_kills++;
     }
@@ -237,6 +294,34 @@ static void coop_projectiles() {
                 && free_slots() < 1 + int(pending_fragments)) {
                 continue;
             }
+            unsigned other = 1 - best.owner;
+            if (coop_players[other].hull.alive) {
+                for (unsigned b = 0; b < BULLET_MAX; b++) {
+                    const Bullet& ob = coop_players[other].shots[b];
+                    if (!ob.active) {
+                        continue;
+                    }
+                    float rock_t = coop_entry(ob,
+                                              rocks[best.target].position_x,
+                                              rocks[best.target].position_y,
+                                              rocks[best.target].radius);
+                    if (rock_t > 1) {
+                        continue;
+                    }
+                    if (coop_friendly && coop_players[best.owner].hull.alive) {
+                        const Ship& killer_hull = coop_players[best.owner].hull;
+                        float ff_t = coop_entry(ob,
+                                                killer_hull.position_x,
+                                                killer_hull.position_y,
+                                                SHIP_RADIUS);
+                        if (ff_t < rock_t) {
+                            continue;
+                        }
+                    }
+                    coop_record_assist(best.target, other);
+                    break;
+                }
+            }
             coop_players[best.owner].weapons.hits++;
             split[best.target] = parents[best.target].size != AST_SMALL;
             coop_rock(best.owner, best.target, false);
@@ -276,8 +361,20 @@ static void coop_lasers() {
         friend_target.position_y = coop_players[1 - owner].hull.position_y;
         friend_target.radius = SHIP_RADIUS;
         bool friendly = coop_friendly && combat_beam_hits(friend_target);
+        bool other_targets[ASTEROID_MAX] = {};
+        unsigned other = 1 - owner;
+        if (coop_players[other].laser_fired && coop_players[other].hull.alive) {
+            coop_load(other);
+            for (int r = 0; r < ASTEROID_MAX; r++) {
+                other_targets[r] = rocks[r].active && combat_beam_hits(rocks[r]);
+            }
+            coop_load(owner);
+        }
         for (int r = 0; r < ASTEROID_MAX; r++) {
             if (targets[r]) {
+                if (other_targets[r]) {
+                    coop_record_assist(r, other);
+                }
                 coop_rock(owner, r, true);
             }
         }
@@ -345,6 +442,7 @@ static void coop_weapons(unsigned owner) {
         return;
     }
     score_update(&score_state, game_ms);
+    combat.bonus_ms -= min(combat.bonus_ms, (unsigned long)FRAME_TIME_MS);
     combat_update_aim();
     combat_move_ship(input_state);
     ship.effects.multishot_left_ms -= min(ship.effects.multishot_left_ms,
@@ -503,6 +601,7 @@ static void coop_update() {
     if (!boss_controls_wave(2)) {
         asteroids_update(game_ms);
     }
+    coop_prune_assists();
     for (unsigned p = 0; p < 2; p++) {
         coop_respawn(p);
         coop_weapons(p);

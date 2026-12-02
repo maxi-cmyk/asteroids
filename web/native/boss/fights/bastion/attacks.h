@@ -17,7 +17,11 @@ static int bs_bastion_pick() {
     const uint8_t *row = rows[idx];
     for (unsigned k = 0; k < row[0]; k++) {
         int id = row[1 + (boss.seq + k) % row[0]];
-        bool ok = id == BA_RAM || (id == BA_CANNON && boss.parts[0].exists)
+        bool ram_ready = !boss.stamp[STAMP_BASTION_RAM_AT]
+                         || game_ms - boss.stamp[STAMP_BASTION_RAM_AT]
+                                    >= RAM_COOLDOWN_MS;
+        bool ok = (id == BA_RAM && ram_ready)
+                  || (id == BA_CANNON && boss.parts[0].exists)
                   || (id == BA_MISSILE && boss.parts[1].exists)
                   || (id == BA_BROAD && boss.parts[2].exists);
         if (ok) {
@@ -151,7 +155,11 @@ static bool bs_bastion_run(int id, unsigned long t) {
                     1,
                     2500);
         }
-        return t >= bs_bastion_ram_total();
+        if (t >= bs_bastion_ram_total()) {
+            boss.stamp[STAMP_BASTION_RAM_AT] = game_ms;
+            return true;
+        }
+        return false;
     }
     case BA_BROAD: {
         if (bs_at(t, 0)) {

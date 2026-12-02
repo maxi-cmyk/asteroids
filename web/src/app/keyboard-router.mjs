@@ -98,12 +98,11 @@ export class KeyboardRouter {
         }
         if (event.code === 'Escape') menu.back(event);
         else if (['ArrowUp', 'ArrowDown'].includes(event.code)) menu.vertical(event);
-        else if (
-            ['ArrowLeft', 'ArrowRight'].includes(event.code) &&
-            event.target.matches(ADJUSTABLE)
-        ) {
+        else if (['ArrowLeft', 'ArrowRight'].includes(event.code)) {
+            const step = event.code === 'ArrowLeft' ? -1 : 1;
             event.preventDefault();
-            adjustField(event.target, event.code === 'ArrowLeft' ? -1 : 1);
+            if (event.target.matches(ADJUSTABLE)) adjustField(event.target, step);
+            else menu.focus.moveToward(step, 0);
         } else if (event.code === 'Enter' && event.target.matches(ADJUSTABLE)) {
             event.preventDefault();
             menu.toggleEditing();

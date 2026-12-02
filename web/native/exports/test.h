@@ -47,6 +47,21 @@ void web_test_coop(int owner, int field, float value) {
     if (field == 10) {
         spawn_asteroid(value, player.hull.position_y, AST_SMALL, 0, 0);
     }
+    if (field == 11) {
+        spawn_asteroid(value, player.hull.position_y, AST_MEDIUM, 0, 0);
+    }
+    if (field == 12) {
+        player.chain.multiplier = uint8_t(value);
+        player.chain.chain_active = value > 1;
+        player.chain.last_kill_ms = game_ms;
+        player.chain.chain_kills = 0;
+    }
+    if (field == 13) {
+        coop_record_assist(int(value), owner);
+    }
+    if (field == 14) {
+        player.chain.chain_kills = uint8_t(value);
+    }
     coop_load(0);
 #endif
 }

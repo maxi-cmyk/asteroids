@@ -1,6 +1,7 @@
 // The Bastion (P4.4).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { S } from '../../src/runtime/scene-layout.mjs';
 import {
     ATTACK,
     ENTRANCE,
@@ -147,4 +148,27 @@ test('the Bastion loses an engine at half health (P4.4)', async () => {
     const dead = engines().filter((p) => p.state === 1);
     assert.equal(dead.length, 1, 'one engine is lost');
     assert.equal(dead[0].slot, 1, 'the one that took more hits');
+});
+
+test('the Bastion enforces the doubled ramming-run cooldown between passes', async () => {
+    const game = await practiceGame(3, 0, 12);
+    set(game, 5, 1e9);
+    ticks(game, ENTRANCE);
+    until(game, (state) => state.attack === ATTACK.ram, 50 * 30);
+    until(game, (state) => state.attack !== ATTACK.ram, 400);
+    const finishedAt = game.scene()[S.GAME_MS];
+    let secondRamAt = null;
+    for (let i = 0; i < 50 * 30; i++) {
+        set(game, 5, 1e9);
+        game.step();
+        if (bossState(game.scene()).attack === ATTACK.ram) {
+            secondRamAt = game.scene()[S.GAME_MS];
+            break;
+        }
+    }
+    assert(secondRamAt !== null, 'Bastion eventually rams again');
+    assert(
+        secondRamAt - finishedAt >= 16000,
+        `expected >= 16000 ms between rams, got ${secondRamAt - finishedAt} ms`,
+    );
 });

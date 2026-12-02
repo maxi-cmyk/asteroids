@@ -103,8 +103,9 @@ static void loadout_seek(loadout::Projectile& p) {
     if (found && distance > 1) {
         float speed = sqrtf(p.vx * p.vx + p.vy * p.vy),
               length = sqrtf(distance);
-        float vx = p.vx * .94f + (tx - p.x) / length * speed * .06f,
-              vy = p.vy * .94f + (ty - p.y) / length * speed * .06f;
+        float steer = p.kind == loadout::ROCKET ? .22f : .06f;
+        float vx = p.vx * (1 - steer) + (tx - p.x) / length * speed * steer,
+              vy = p.vy * (1 - steer) + (ty - p.y) / length * speed * steer;
         length = sqrtf(vx * vx + vy * vy);
         if (length > 0) {
             p.vx = vx / length * speed;

@@ -29,7 +29,7 @@ export class PlayersLayer {
     laser({ px, ctx }, scene, style) {
         const colour = style.colour || COLOUR.cyan;
         if (scene[S.CHARGING] && scene[S.SHIP_ALIVE]) {
-            const progress = Math.min(1, scene[S.CHARGE_MS] / (scene[S.SECONDARY_WINDUP] || 1500));
+            const progress = Math.min(1, scene[S.CHARGE_MS] / (scene[S.SECONDARY_WINDUP] || 700));
             const x = scene[S.SHIP_X] + scene[S.AIM_X] * 13,
                 y = scene[S.SHIP_Y] + scene[S.AIM_Y] * 13;
             px.ray(
