@@ -16,7 +16,7 @@
                     <span class="practice-note" role="status">No lives lost · scores aren’t saved</span>
                     <div class="hud-group">
                         <span>SHIPS <b id="lives">03</b></span
-                        ><span>WAVE <b id="wave">01</b></span>
+                        ><span><span id="waveLabel">WAVE</span> <b id="wave">01</b></span>
                     </div>
                     <div class="score">
                         <b id="score">000000</b
@@ -51,8 +51,16 @@
                         <section aria-label="Wave">
                             <h3>Wave</h3>
                             <div class="drawer-fields">
-                                <label>Start at <select id="practiceWave"></select></label>
+                                <label>Prestige <select id="practicePrestige"></select></label>
+                                <label>Wave <select id="practiceWave"></select></label>
                                 <button id="practiceStartWave" type="button">Start wave</button>
+                            </div>
+                        </section>
+                        <section aria-label="Rocks">
+                            <h3>Rocks</h3>
+                            <div class="drawer-fields">
+                                <label>Rock <select id="practiceRock"></select></label>
+                                <button id="practiceStartRock" type="button">Practice rock</button>
                             </div>
                         </section>
                         <section aria-label="Boss">

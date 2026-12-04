@@ -1,5 +1,6 @@
 import { S, enteredInitials, leaderboardEntries } from '../../runtime/scene-layout.mjs';
-import { WIDTH, COLOUR } from '../constants.mjs';
+import { WIDTH, HEIGHT, COLOUR } from '../constants.mjs';
+import { ROCK_KINDS, P2_COMBINED_LINE, rockTypeByKind } from '../rocks-data.mjs';
 
 // The full-canvas screens the engine itself can show: the title card, the score summary
 // (game over, or top five with initials entry) and the pre-flight countdown.
@@ -81,5 +82,102 @@ export class Countdown {
     draw({ px, scene }) {
         const count = 3 - Math.floor(scene[S.STATE_AGE_MS] / 500);
         px.text(count > 0 ? count : 'GO', WIDTH / 2, 111, COLOUR.ink, 4, 'center');
+    }
+}
+
+// Prestige intro card & P1 per-region rock introduction overlay (nextSteps.md C2.4).
+// 0–5 s: "PRESTIGE N" title card alone. Then ~2.5 s: animated rock preview + 6-word line.
+// On P1 regions 2–6: brief ~2.5 s rock intro card directly (num === 0).
+export class PrestigeCardLayer {
+    #previewSprite(kind, time, reduced) {
+        const step = reduced ? 0 : Math.floor(time / 220);
+        switch (kind) {
+            case ROCK_KINDS.COMET:
+                return { name: `c2-comet-${step % 3}`, ox: -20, oy: -10 };
+            case ROCK_KINDS.MISSILE:
+                return { name: `c2-missile-${step % 2 === 0 ? 'a' : 'b'}-8`, ox: -14, oy: -14 };
+            case ROCK_KINDS.CLUSTER:
+                return { name: `c2-cluster-${step % 8}`, ox: -18, oy: -18 };
+            case ROCK_KINDS.IRON:
+                return { name: `c2-iron-${3 - (step % 3)}-${step % 8}`, ox: -18, oy: -18 };
+            case ROCK_KINDS.MINE:
+                return { name: `c2-mine-${step % 4}`, ox: -16, oy: -16 };
+            case ROCK_KINDS.MAGNET:
+                return { name: `c2-magnet-${step % 8}`, ox: -19, oy: -19 };
+            case ROCK_KINDS.SWARM:
+                return { name: `c2-swarm-${step % 2}`, ox: -7, oy: -6 };
+            case ROCK_KINDS.PHASE:
+                return {
+                    name: step % 2 === 0 ? 'c2-phase-solid-0' : 'c2-phase-ghost-0',
+                    ox: -16,
+                    oy: -16,
+                };
+            default:
+                return null;
+        }
+    }
+    draw({ ctx, px, scene, time, reduced }) {
+        const ms = scene[S.PRESTIGE_CARD_MS];
+        if (!ms) return;
+        const num = scene[S.PRESTIGE_CARD_NUM] | 0;
+        const kind = scene[S.PRESTIGE_CARD_KIND] | 0;
+        const titlePhase = num > 0 && ms < 5000;
+
+        ctx.fillStyle = 'rgba(8, 15, 25, 0.78)';
+        ctx.fillRect(0, HEIGHT / 2 - 48, WIDTH, 96);
+        ctx.fillStyle = COLOUR.amber;
+        ctx.fillRect(0, HEIGHT / 2 - 48, WIDTH, 1);
+        ctx.fillRect(0, HEIGHT / 2 + 47, WIDTH, 1);
+
+        if (titlePhase) {
+            px.text(`PRESTIGE ${num}`, WIDTH / 2, HEIGHT / 2 - 12, COLOUR.amber, 3, 'center');
+            return;
+        }
+        if (kind === 9) {
+            // Prestige 2: Swarm & Phase rock together
+            const swarm = this.#previewSprite(ROCK_KINDS.SWARM, time, reduced);
+            const phase = this.#previewSprite(ROCK_KINDS.PHASE, time, reduced);
+            const drift = reduced ? 0 : Math.round(Math.sin(time / 240) * 5);
+            if (swarm) {
+                px.sprite(
+                    swarm.name,
+                    WIDTH / 2 - 58 + swarm.ox + drift,
+                    HEIGHT / 2 - 14 + swarm.oy,
+                );
+                px.sprite(
+                    swarm.name,
+                    WIDTH / 2 - 42 + swarm.ox + drift,
+                    HEIGHT / 2 - 22 + swarm.oy,
+                );
+                px.sprite(swarm.name, WIDTH / 2 - 42 + swarm.ox + drift, HEIGHT / 2 - 6 + swarm.oy);
+            }
+            if (phase) px.sprite(phase.name, WIDTH / 2 + 46 + phase.ox, HEIGHT / 2 - 14 + phase.oy);
+            px.text('SWARM & PHASE ROCK', WIDTH / 2, HEIGHT / 2 - 40, COLOUR.cyan, 1, 'center');
+            px.text(
+                P2_COMBINED_LINE.toUpperCase(),
+                WIDTH / 2,
+                HEIGHT / 2 + 16,
+                COLOUR.ink,
+                1,
+                'center',
+            );
+            px.text(
+                'PRESS FIRE TO CONTINUE',
+                WIDTH / 2,
+                HEIGHT / 2 + 32,
+                COLOUR.muted,
+                1,
+                'center',
+            );
+            return;
+        }
+        const info = rockTypeByKind(kind);
+        if (!info) return;
+        const spr = this.#previewSprite(kind, time, reduced);
+        const drift = reduced ? 0 : Math.round(Math.sin(time / 220) * 6);
+        if (spr) px.sprite(spr.name, WIDTH / 2 + spr.ox + drift, HEIGHT / 2 - 12 + spr.oy);
+        px.text(info.name.toUpperCase(), WIDTH / 2, HEIGHT / 2 - 40, COLOUR.cyan, 1, 'center');
+        px.text(info.line.toUpperCase(), WIDTH / 2, HEIGHT / 2 + 16, COLOUR.ink, 1, 'center');
+        px.text('PRESS FIRE TO CONTINUE', WIDTH / 2, HEIGHT / 2 + 32, COLOUR.muted, 1, 'center');
     }
 }

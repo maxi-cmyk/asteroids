@@ -3,6 +3,7 @@ import { accuracyText } from '../state/records.mjs';
 import { KINDS, REGION_SHEETS } from '../boss/scene.mjs';
 import { renderLeaderboard } from './leaderboard.mjs';
 import { LEVELS, STAR_BITS, STAR_NAMES, clock } from '../state/campaign-data.mjs';
+import { formatWave } from '../render/rocks-data.mjs';
 
 // The three filters are chip groups that drive hidden selects, so the stored
 // filter state and the reset logic keep working on plain values.
@@ -97,16 +98,48 @@ export function renderRecordsScreen({
     setHidden(element('recordsCampaign'), !campaign);
     setHidden(element('recordsGrid'), campaign);
     if (campaign) renderCampaign(runtime, recordProfile, update);
+    const prestigeWrap = document.getElementById('recordsPrestigeWrap');
+    const prestigeSelect = document.getElementById('recordsPrestige');
+    const boardKey = coOp ? (mode === 'coop-on' ? 'coopOn' : 'coopOff') : 'solo';
+    const maxUnlocked = runtime.campaign?.maxStartPrestige(recordProfile) ?? 0;
+    const recordedLevels = runtime.prestigeBoards?.levels(boardKey) ?? [];
+    const maxBoardPrestige = Math.max(maxUnlocked, ...recordedLevels, 0);
+    let selectedPrestige = 0;
+    if (prestigeWrap && prestigeSelect) {
+        const showPicker = !campaign && maxBoardPrestige >= 1;
+        setHidden(prestigeWrap, !showPicker);
+        const wanted = maxBoardPrestige + 1;
+        if (prestigeSelect.options.length !== wanted) {
+            const prev = prestigeSelect.value;
+            prestigeSelect.replaceChildren();
+            for (let p = 0; p <= maxBoardPrestige; p++) {
+                const opt = document.createElement('option');
+                opt.value = String(p);
+                opt.textContent = p === 0 ? 'Prestige 0' : `Prestige ${p}`;
+                prestigeSelect.append(opt);
+            }
+            if (prev && Number(prev) <= maxBoardPrestige) prestigeSelect.value = prev;
+        }
+        selectedPrestige = showPicker ? Math.max(0, Number(prestigeSelect.value) || 0) : 0;
+    }
     const recordRules = {
         mode: coOp ? 'co-op' : 'solo',
         friendlyFire: mode === 'coop-on',
         practice: !coOp && element('recordsType').value === 'practice',
+        startPrestige: selectedPrestige,
     };
+    const boardSuffix = selectedPrestige > 0 ? ` · from P${selectedPrestige}` : '';
     update(
         element('leaderboardContext'),
-        coOp ? 'Team initials board' : 'Initials board · Endless solo, normal runs',
+        (coOp ? 'Team initials board' : 'Initials board · Endless solo, normal runs') + boardSuffix,
     );
-    if (coOp) {
+    if (selectedPrestige > 0 && runtime.prestigeBoards) {
+        renderLeaderboard(
+            element('leaderboard'),
+            runtime.prestigeBoards.entries(boardKey, selectedPrestige),
+        );
+        update(element('leaderboardStatus'), runtime.prestigeBoards.status);
+    } else if (coOp) {
         const board = runtime.teamLeaderboard(recordRules.friendlyFire);
         renderLeaderboard(element('leaderboard'), board.entries);
         update(element('leaderboardStatus'), board.status);
@@ -114,10 +147,12 @@ export function renderRecordsScreen({
     const best = runtime.records.get(recordProfile, recordRules);
     update(
         element('recordsScope'),
-        `Player ${recordProfile + 1} · ${coOp ? 'co-op' : 'solo'} · ${recordRules.practice ? 'practice' : 'normal'}${coOp ? ` · friendly fire ${recordRules.friendlyFire ? 'on' : 'off'}` : ''}`,
+        `Player ${recordProfile + 1} · ${coOp ? 'co-op' : 'solo'} · ${recordRules.practice ? 'practice' : 'normal'}${coOp ? ` · friendly fire ${recordRules.friendlyFire ? 'on' : 'off'}` : ''}${boardSuffix}`,
     );
+    const highestP = runtime.campaign?.highestPrestige(recordProfile) ?? 0;
+    const clearedP = runtime.campaign?.clearedPrestige(recordProfile) ?? 0;
     const metrics = element('recordsValues'),
-        signature = JSON.stringify(best);
+        signature = JSON.stringify({ best, highestP, clearedP });
     if (metrics.dataset.signature !== signature) {
         metrics.dataset.signature = signature;
         metrics.replaceChildren();
@@ -133,9 +168,11 @@ export function renderRecordsScreen({
         } else
             for (const [label, value] of [
                 ['Score', best.score],
-                ['Highest wave', best.wave],
+                ['Highest wave', formatWave(best.wave, { short: true })],
                 ['Peak CPS', best.peakCps],
                 ['Longest chain', best.longestChain],
+                ['Highest prestige', `P${highestP}`],
+                ['Cleared prestige', `P${clearedP}`],
             ]) {
                 const cell = document.createElement('div'),
                     dt = document.createElement('dt'),

@@ -7,15 +7,19 @@ export async function loadImage(url) {
     return image;
 }
 export async function loadArt() {
-    const [atlas, font, response, hullResponse] = await Promise.all([
+    const [atlas, font, response, hullResponse, rockAtlas, rockResponse] = await Promise.all([
         loadImage('./assets/sprites.png'),
         loadImage('./assets/font.png'),
         fetch('./assets/sprites.json'),
         fetch('./assets/ships/index.json'),
+        loadImage('./assets/rocks.png'),
+        fetch('./assets/rocks.json'),
     ]);
-    if (!response.ok || !hullResponse.ok) throw new Error('Sprite manifest could not load');
+    if (!response.ok || !hullResponse.ok || !rockResponse.ok)
+        throw new Error('Sprite manifest could not load');
     const sprites = await response.json();
     const index = await hullResponse.json();
+    const rockCells = await rockResponse.json();
     const hulls = await Promise.all(
         index.hulls.map(async ({ manifest }) => {
             const response = await fetch(manifest);
@@ -27,15 +31,16 @@ export async function loadArt() {
             return { image, cells: spec.cells };
         }),
     );
-    // Keep one runtime atlas, assembled from independently authored ship PNGs.
+    // Keep one runtime atlas, assembled from independently authored ship and rock PNGs.
+    const extras = [...hulls, { image: rockAtlas, cells: rockCells }];
     const sheet = document.createElement('canvas');
-    sheet.width = Math.max(atlas.width, ...hulls.map(({ image }) => image.width));
-    sheet.height = atlas.height + hulls.reduce((height, { image }) => height + image.height, 0);
+    sheet.width = Math.max(atlas.width, ...extras.map(({ image }) => image.width));
+    sheet.height = atlas.height + extras.reduce((height, { image }) => height + image.height, 0);
     const ctx = sheet.getContext('2d');
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(atlas, 0, 0);
     let y = atlas.height;
-    for (const { image, cells } of hulls) {
+    for (const { image, cells } of extras) {
         ctx.drawImage(image, 0, y);
         for (const [name, cell] of Object.entries(cells))
             sprites[name] = { ...cell, y: cell.y + y, authored: true };

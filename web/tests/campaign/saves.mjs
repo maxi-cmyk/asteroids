@@ -42,7 +42,14 @@ test('campaign progress is part of the save: it round-trips, merges and tolerate
 });
 
 test('progress is validated and merged without losing anything', () => {
-    assert.deepEqual(normalizeProfile(null), { floor: 1, endless: false, levels: {} });
+    assert.deepEqual(normalizeProfile(null), {
+        floor: 1,
+        endless: false,
+        levels: {},
+        maxPrestige: 0,
+        clearedPrestige: 0,
+        lastStartPrestige: 0,
+    });
     const messy = normalizeProfile({
         floor: 99,
         endless: 'yes',

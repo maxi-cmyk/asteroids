@@ -18,8 +18,9 @@ import { furthestWave } from './records.mjs';
 export class CampaignProgress {
     // `records` (the personal bests) lets a returning player's earlier runs open levels: see
     // `floorForWave`. What it opens is kept, so resetting the bests later does not lock it again.
-    constructor(storage, records = null) {
+    constructor(storage, records = null, { unlockAll = false } = {}) {
         this.storage = storage;
+        this.unlockAll = unlockAll;
         this.profiles = [emptyProfile(), emptyProfile()];
         this.saved = true;
         try {
@@ -43,6 +44,16 @@ export class CampaignProgress {
             }
             if (endlessForWave(wave) && !profile.endless) {
                 profile.endless = true;
+                changed = true;
+            }
+            const reached = Math.min(99, Math.floor((wave - 1) / 30));
+            if (reached > profile.maxPrestige) {
+                profile.maxPrestige = reached;
+                changed = true;
+            }
+            const cleared = Math.max(0, reached - 1);
+            if (cleared > profile.clearedPrestige) {
+                profile.clearedPrestige = cleared;
                 changed = true;
             }
         });
@@ -75,6 +86,7 @@ export class CampaignProgress {
     // Level 1 is always open; each clear opens the next; a returning player's floor opens more.
     isOpen(profile, level) {
         if (!isLevel(level)) return false;
+        if (this.unlockAll) return true;
         return level === 1 || level <= this.#of(profile).floor || this.cleared(profile, level - 1);
     }
     openLevels(profile) {
@@ -84,7 +96,54 @@ export class CampaignProgress {
     }
     // Endless opens when level 6 is cleared (Act 1 finished), or from an earlier wave-30 run.
     endlessOpen(profile) {
+        if (this.unlockAll) return true;
         return this.#of(profile).endless || this.cleared(profile, LEVEL_COUNT);
+    }
+    // Highest prestige start unlocked (0..N); dev mode unlocks P0–P9 immediately.
+    maxStartPrestige(profile) {
+        const stored = this.#of(profile).maxPrestige ?? 0;
+        return this.unlockAll ? Math.max(9, stored) : stored;
+    }
+    // Co-op offers the lower of the two profiles' unlocked prestige start levels.
+    maxStartPrestigeFor(profiles) {
+        return Math.min(...profiles.map((p) => this.maxStartPrestige(p)));
+    }
+    highestPrestige(profile) {
+        return this.#of(profile).maxPrestige ?? 0;
+    }
+    clearedPrestige(profile) {
+        return this.#of(profile).clearedPrestige ?? 0;
+    }
+    lastStartPrestige(profile) {
+        const max = this.maxStartPrestige(profile);
+        return Math.max(0, Math.min(max, this.#of(profile).lastStartPrestige ?? 0));
+    }
+    setLastStartPrestige(profile, level) {
+        const clamped = Math.max(
+            0,
+            Math.min(this.maxStartPrestige(profile), Math.floor(Number(level) || 0)),
+        );
+        this.#of(profile).lastStartPrestige = clamped;
+        return this.#write();
+    }
+    // Called after a real Endless run (never practice or demo): clearing wave 30*N
+    // (reaching wave 30*N + 1) unlocks starting at Prestige N.
+    recordEndlessWave(profile, highestWave) {
+        if (!Number.isFinite(highestWave) || highestWave < 31) return false;
+        const p = this.#of(profile);
+        const reached = Math.min(99, Math.floor((Math.floor(highestWave) - 1) / 30));
+        const cleared = Math.max(0, reached - 1);
+        let changed = false;
+        if (reached > p.maxPrestige) {
+            p.maxPrestige = reached;
+            changed = true;
+        }
+        if (cleared > p.clearedPrestige) {
+            p.clearedPrestige = cleared;
+            changed = true;
+        }
+        if (changed) this.#write();
+        return changed;
     }
     act1Done(profile) {
         return this.cleared(profile, LEVEL_COUNT);

@@ -28,17 +28,29 @@ export class RunRecorder {
     }
     // A campaign level (`level` 1-6) is a solo run that never touches the Endless personal bests.
     // `profile` pins the pilot (a Retry keeps the run's own); without it the active profile plays.
-    beginSolo(practice = false, level = 0, profile = this.profile()) {
+    beginSolo(practice = false, level = 0, profile = this.profile(), startPrestige = 0) {
         this.run = {
             profile: profile === 1 ? 1 : 0,
-            rules: { mode: 'solo', friendlyFire: false, modifiers: [], practice },
+            rules: {
+                mode: 'solo',
+                friendlyFire: false,
+                modifiers: [],
+                practice,
+                startPrestige: practice || level ? 0 : Math.max(0, startPrestige | 0),
+            },
             level,
         };
         this.result = null;
     }
-    beginCoop(friendlyFire, level = 0) {
+    beginCoop(friendlyFire, level = 0, startPrestige = 0) {
         this.run = {
-            rules: { mode: 'co-op', friendlyFire: !!friendlyFire, modifiers: [], practice: false },
+            rules: {
+                mode: 'co-op',
+                friendlyFire: !!friendlyFire,
+                modifiers: [],
+                practice: false,
+                startPrestige: level ? 0 : Math.max(0, startPrestige | 0),
+            },
             level,
         };
         this.result = null;

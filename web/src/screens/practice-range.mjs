@@ -1,6 +1,7 @@
 import { element, setAttr, setHidden, setProp } from '../app/dom.mjs';
 import { S } from '../runtime/scene-layout.mjs';
 import { DRILLS, drillById, drillConfig, sanitizePractice } from '../state/practice.mjs';
+import { ROCK_TYPES, lapWaveOf, prestigeOf } from '../render/rocks-data.mjs';
 
 // Gamepad View / Select (standard mapping) toggles the tools in flight.
 const VIEW_BUTTON = 8;
@@ -41,6 +42,16 @@ export class PracticeRange {
             button.addEventListener('click', () => this.startDrill(drill.id));
             list.append(button);
         }
+        for (const id of ['drillPrestige', 'practicePrestige']) {
+            const node = document.getElementById(id);
+            if (!node) continue;
+            for (let p = 0; p <= 4; p++) {
+                const option = document.createElement('option');
+                option.value = String(p);
+                option.textContent = p === 0 ? 'P0 (Act 1)' : `Prestige ${p}`;
+                node.append(option);
+            }
+        }
         for (const id of ['drillWave', 'practiceWave'])
             for (let wave = 1; wave <= 30; wave++) {
                 const option = document.createElement('option');
@@ -48,11 +59,41 @@ export class PracticeRange {
                 option.textContent = `Wave ${wave}`;
                 element(id).append(option);
             }
-        element('drillWave').addEventListener('change', (event) =>
-            this.#save({ wave: Number(event.target.value) }),
+        for (const id of ['drillRock', 'practiceRock']) {
+            const node = document.getElementById(id);
+            if (!node) continue;
+            for (const rock of ROCK_TYPES) {
+                const option = document.createElement('option');
+                option.value = String(rock.kind);
+                option.textContent = `${rock.name} (${rock.group === 'campaign2' ? 'P1' : 'P2+'})`;
+                node.append(option);
+            }
+        }
+        const readDrillWave = () => {
+            const p = Number(document.getElementById('drillPrestige')?.value) || 0;
+            const w = Number(element('drillWave').value) || 1;
+            return p * 30 + w;
+        };
+        document
+            .getElementById('drillPrestige')
+            ?.addEventListener('change', () => this.#save({ wave: readDrillWave() }));
+        element('drillWave').addEventListener('change', () =>
+            this.#save({ wave: readDrillWave() }),
         );
-        const on = (id, handler) => element(id).addEventListener('click', handler);
-        on('practiceStartWave', () => this.startWave(Number(element('practiceWave').value)));
+        document
+            .getElementById('drillRock')
+            ?.addEventListener('change', (event) =>
+                this.#save({ rockKind: Number(event.target.value) }),
+            );
+        const on = (id, handler) => document.getElementById(id)?.addEventListener('click', handler);
+        on('practiceStartWave', () => {
+            const p = Number(document.getElementById('practicePrestige')?.value) || 0;
+            const w = Number(element('practiceWave').value) || 1;
+            this.startWave(p * 30 + w);
+        });
+        on('practiceStartRock', () =>
+            this.startRock(Number(document.getElementById('practiceRock')?.value) || 1),
+        );
         on('closePracticeTools', () => this.close());
         on('openPracticeTools', () => {
             this.app.navigation.resume();
@@ -68,10 +109,15 @@ export class PracticeRange {
     startDrill(id) {
         const { app } = this;
         if (app.consumeDemo()) return;
+        const p = Number(document.getElementById('drillPrestige')?.value) || 0;
+        const w = Number(element('drillWave').value) || lapWaveOf(this.config.wave);
+        const rockKind =
+            Number(document.getElementById('drillRock')?.value) || this.config.rockKind || 1;
         this.#save(
             drillConfig(id, {
                 ...this.config,
-                wave: Number(element('drillWave').value) || this.config.wave,
+                wave: p * 30 + w,
+                rockKind,
             }),
         );
         app.coopInput.live = false;
@@ -86,13 +132,25 @@ export class PracticeRange {
         app.controls.clear();
         app.navigation.start(true);
     }
+    startRock(kind) {
+        const { app } = this;
+        this.close();
+        this.#save({ rocks: 'rock', rockKind: kind, drill: 'rocks' });
+        app.controls.clear();
+        app.navigation.start(true);
+    }
     show(focusId = null) {
         const { app } = this;
         if (this.open || !this.#practising()) return;
         this.open = true;
         app.controls.clear();
         const scene = app.runtime.scene();
-        setProp(element('practiceWave'), 'value', String(scene[S.WAVE] || this.config.wave));
+        const wave = scene[S.WAVE] || this.config.wave;
+        const pp = document.getElementById('practicePrestige');
+        if (pp) setProp(pp, 'value', String(Math.min(4, prestigeOf(wave))));
+        setProp(element('practiceWave'), 'value', String(lapWaveOf(wave)));
+        const pr = document.getElementById('practiceRock');
+        if (pr) setProp(pr, 'value', String(this.config.rockKind || 1));
         setHidden(element('practiceDrawer'), false);
         (focusId ? element(focusId) : element('practiceWave'))?.focus();
     }
@@ -100,6 +158,7 @@ export class PracticeRange {
         const { app } = this;
         if (!this.open) return;
         this.open = false;
+        app.customSelects?.close(false);
         setHidden(element('practiceDrawer'), true);
         // A key or button held to close the panel must not leak into the flight.
         app.controls.clear();

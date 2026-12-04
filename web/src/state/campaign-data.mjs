@@ -69,13 +69,25 @@ export function floorForWave(wave) {
 export const endlessForWave = (wave) => wave >= LEVEL_COUNT * WAVES_PER_LEVEL;
 
 const whole = (v, max) => Number.isSafeInteger(v) && v >= 0 && v <= max;
-export const emptyProfile = () => ({ floor: 1, endless: false, levels: {} });
+export const emptyProfile = () => ({
+    floor: 1,
+    endless: false,
+    levels: {},
+    maxPrestige: 0,
+    clearedPrestige: 0,
+    lastStartPrestige: 0,
+});
 // One profile's progress with anything malformed dropped; never throws.
 export function normalizeProfile(raw) {
     const out = emptyProfile();
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
     if (whole(raw.floor, LEVEL_COUNT) && raw.floor >= 1) out.floor = raw.floor;
     out.endless = raw.endless === true;
+    if (whole(raw.maxPrestige, 99)) out.maxPrestige = raw.maxPrestige;
+    if (whole(raw.clearedPrestige, 99)) out.clearedPrestige = raw.clearedPrestige;
+    if (out.clearedPrestige > out.maxPrestige) out.maxPrestige = out.clearedPrestige;
+    if (whole(raw.lastStartPrestige, out.maxPrestige))
+        out.lastStartPrestige = raw.lastStartPrestige;
     for (const [key, entry] of Object.entries(raw.levels ?? {})) {
         const level = Number(key);
         if (!isLevel(level) || !entry || typeof entry !== 'object') continue;
@@ -84,7 +96,7 @@ export function normalizeProfile(raw) {
         out.levels[level] = {
             stars,
             bestMs: whole(entry.bestMs, 1e9) ? entry.bestMs : 0,
-            bestScore: whole(entry.bestScore, 1e9) ? entry.bestScore : 0,
+            bestScore: whole(entry.bestScore, 0xffffffff) ? entry.bestScore : 0,
         };
     }
     return out;
@@ -97,6 +109,9 @@ export function mergeProfiles(a, b) {
         y = normalizeProfile(b);
     out.floor = Math.max(x.floor, y.floor);
     out.endless = x.endless || y.endless;
+    out.maxPrestige = Math.max(x.maxPrestige, y.maxPrestige);
+    out.clearedPrestige = Math.max(x.clearedPrestige, y.clearedPrestige);
+    out.lastStartPrestige = Math.min(out.maxPrestige, x.lastStartPrestige);
     for (let level = 1; level <= LEVEL_COUNT; level++) {
         const p = x.levels[level],
             q = y.levels[level];

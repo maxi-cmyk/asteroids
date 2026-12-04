@@ -87,7 +87,7 @@ void web_set_clock(unsigned long browser, unsigned long visual) {
 void web_audio_step() {
     sound_advance(FRAME_TIME_MS);
 }
-void web_start(int practice) {
+void web_start_prestige(int practice, int start_prestige) {
 #ifdef WEB_HD
     loadout_reset();
     level_reset();
@@ -100,16 +100,25 @@ void web_start(int practice) {
     combat_reset();
     boss = {};
     if (practice_mode) {
+        rocks_reset_run(0);
+        scoring_set_base(1);
         practice_hits = 0;
         practice_apply_rocks();
         combat.shield_stored = true;
         ship.invincible_left = 0;
         set_state(STATE_PLAYING);
+    } else {
+        unsigned start = start_prestige > 0 ? unsigned(start_prestige) : 0u;
+        rocks_start_at_prestige(start);
     }
 #else
     (void)practice;
+    (void)start_prestige;
     begin_game();
 #endif
+}
+void web_start(int practice) {
+    web_start_prestige(practice, 0);
 }
 // Campaign Act 1 (nextSteps.md C1): level 1-6 for one or two pilots, from the
 // level's first wave with the usual three lives and a x1 multiplier. Level n is
@@ -121,11 +130,13 @@ void web_start_level(int level, int players, int friendly) {
     practice_hold_multishot = practice_hold_double_fire = false;
     practice_goals = 0;
     if (players >= 2) {
-        coop_begin(friendly != 0);
+        coop_begin(friendly != 0, 0);
     } else {
         coop_active = false;
         boss_bind_solo();
         begin_game();
+        rocks_reset_run(0);
+        scoring_set_base(1);
         combat_reset();
         boss = {};
     }
@@ -141,6 +152,8 @@ void web_demo() {
 #ifdef WEB_HD
     loadout_reset();
     level_reset();
+    rocks_reset_run(0);
+    scoring_set_base(1);
 #endif
     begin_game();
     demo_reset(demo);

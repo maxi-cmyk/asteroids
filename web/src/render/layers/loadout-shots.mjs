@@ -1,4 +1,5 @@
 import { BLOCKS } from '../../runtime/scene-layout.mjs';
+import { drawNovaPulse } from './nova-pulse.mjs';
 
 // Every effect is reconstructed from the scene, including the isolated Hangar preview.
 export class LoadoutShotsLayer {
@@ -12,16 +13,14 @@ export class LoadoutShotsLayer {
                     y = Math.round(s[n + 2]),
                     kind = s[n + 3],
                     secondary = s[n + 4];
+                if (kind === 3) {
+                    drawNovaPulse(ctx, x, y, s[n + 5], s[n + 6]);
+                    continue;
+                }
                 ctx.save();
                 ctx.fillStyle = secondary ? '#ffd68c' : owner ? '#efb963' : '#70d9ed';
                 ctx.strokeStyle = ctx.fillStyle;
-                if (kind === 3) {
-                    ctx.lineWidth = 2;
-                    ctx.globalAlpha = Math.max(0.2, 1 - s[n + 5] / s[n + 6]);
-                    ctx.beginPath();
-                    ctx.arc(x, y, (80 * s[n + 5]) / s[n + 6], 0, Math.PI * 2);
-                    ctx.stroke();
-                } else if (kind === 4) {
+                if (kind === 4) {
                     ctx.fillRect(x - 4, y - 4, 8, 8);
                     ctx.fillStyle = '#171028';
                     ctx.fillRect(x - 2, y - 2, 4, 4);

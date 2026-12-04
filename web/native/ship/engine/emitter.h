@@ -20,9 +20,10 @@ static bool loadout_spawn(void *data, const loadout::ShotSpec& spec) {
             shot.wait = spec.delay;
             shot.life = spec.life;
             float a = bs_atan2(c.weapons->aim_y, c.weapons->aim_x) + spec.angle;
-            shot.x = c.hull->position_x + c.weapons->aim_x * SHIP_BULLET_OFFSET
+            float fwd = SHIP_BULLET_OFFSET + spec.forward;
+            shot.x = c.hull->position_x + c.weapons->aim_x * fwd
                      - c.weapons->aim_y * spec.lateral;
-            shot.y = c.hull->position_y + c.weapons->aim_y * SHIP_BULLET_OFFSET
+            shot.y = c.hull->position_y + c.weapons->aim_y * fwd
                      + c.weapons->aim_x * spec.lateral;
             if (spec.kind == loadout::PULSE) {
                 shot.x = c.hull->position_x;

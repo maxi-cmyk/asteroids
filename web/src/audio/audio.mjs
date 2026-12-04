@@ -97,13 +97,50 @@ export class GameAudio {
         );
         gain.gain.setValueAtTime(0, now);
         gain.gain.linearRampToValueAtTime(discharge ? 0.16 : bonus ? 0.055 : 0.09, now + 0.008);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + (discharge ? 0.35 : bonus ? 0.15 : 0.22));
+        gain.gain.exponentialRampToValueAtTime(
+            0.001,
+            now + (discharge ? 0.35 : bonus ? 0.15 : 0.22),
+        );
         osc.connect(gain).connect(this.master);
         osc.start(now);
         osc.stop(now + (bonus ? 0.18 : 0.4));
         osc.onended = () => {
             osc.disconnect();
             gain.disconnect();
+        };
+    }
+    // Distinct crisp sound cue for each C2 special rock event.
+    rockCue(kind) {
+        if (!this.context || !this.settings.soundEnabled || this.suspended) return;
+        const presets = {
+            1: { type: 'sine', f0: 1480, f1: 420, ms: 0.16, gain: 0.06 }, // comet whoosh
+            2: { type: 'sawtooth', f0: 320, f1: 720, ms: 0.18, gain: 0.055 }, // missile launch
+            3: { type: 'square', f0: 520, f1: 140, ms: 0.22, gain: 0.075 }, // cluster shatter
+            4: { type: 'triangle', f0: 260, f1: 90, ms: 0.2, gain: 0.08 }, // iron break
+            5: { type: 'square', f0: 640, f1: 220, ms: 0.15, gain: 0.06 }, // mine pop
+            6: { type: 'sine', f0: 240, f1: 480, ms: 0.18, gain: 0.055 }, // magnet hum pop
+            7: { type: 'triangle', f0: 980, f1: 680, ms: 0.1, gain: 0.05 }, // swarm buzz
+            8: { type: 'sine', f0: 760, f1: 380, ms: 0.16, gain: 0.055 }, // phase chime
+            10: { type: 'sawtooth', f0: 440, f1: 75, ms: 0.26, gain: 0.09 }, // mine burst
+            11: { type: 'triangle', f0: 1320, f1: 980, ms: 0.07, gain: 0.07 }, // iron metallic clang
+        };
+        const p = presets[kind];
+        if (!p) return;
+        const now = this.context.currentTime,
+            osc = this.context.createOscillator(),
+            env = this.context.createGain();
+        osc.type = p.type;
+        osc.frequency.setValueAtTime(p.f0, now);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(40, p.f1), now + p.ms);
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(p.gain, now + 0.008);
+        env.gain.exponentialRampToValueAtTime(0.001, now + p.ms + 0.03);
+        osc.connect(env).connect(this.master);
+        osc.start(now);
+        osc.stop(now + p.ms + 0.05);
+        osc.onended = () => {
+            osc.disconnect();
+            env.disconnect();
         };
     }
     // A short tell tick, 200 ms before a lethal hazard goes live. The rest of the
@@ -187,6 +224,8 @@ export class GameAudio {
             if (scene[S.BEAM_MS] > old[S.BEAM_MS]) this.cue('discharge');
             if (old[S.LASER_COOLDOWN_MS] > 0 && scene[S.LASER_COOLDOWN_MS] === 0) this.cue('ready');
             if (scene[S.BONUS_SEQ] > old[S.BONUS_SEQ]) this.cue('bonus');
+            if (scene[S.ROCK_EVENT_SEQ] > old[S.ROCK_EVENT_SEQ])
+                this.rockCue(scene[S.ROCK_EVENT_KIND] | 0);
             this.bossSound.observe(old, scene);
             if (scene[S.BOSS_ACTIVE] && old[S.BOSS_ACTIVE]) {
                 const before = new Map(bossHazards(old).map((h) => [h.index, h]));

@@ -64,7 +64,10 @@ export class CueLayer {
             const x = Math.max(40, Math.min(WIDTH - 40, Math.round(s[S.BONUS_X])));
             const y = Math.max(
                 20,
-                Math.min(HEIGHT - 16, Math.round(s[S.BONUS_Y] - 10 - offset - (reduced ? 0 : t * 14))),
+                Math.min(
+                    HEIGHT - 16,
+                    Math.round(s[S.BONUS_Y] - 10 - offset - (reduced ? 0 : t * 14)),
+                ),
             );
             const label = s[S.BONUS_KIND] === 2 ? `+${points} ASSIST` : `+${points}`;
             const colour = s[S.BONUS_KIND] === 2 ? COLOUR.cyan : '#efb963';

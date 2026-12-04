@@ -1,6 +1,7 @@
 import { SECONDARIES } from '../ship/catalogue.mjs';
 import { S } from '../runtime/scene-layout.mjs';
 import { setAttr, setData, setStyle, setVar } from '../app/dom.mjs';
+import { lapWaveOf, prestigeOf } from '../render/rocks-data.mjs';
 
 // An ability's card lives above its status text; look it up once per element.
 const cards = new WeakMap();
@@ -34,7 +35,11 @@ export function renderPlayHud({ hud, scene, update }) {
             'data-state',
             scene[S.CHARGING] ? 'charging' : scene[S.LASER_COOLDOWN_MS] > 0 ? 'cooling' : 'ready',
         );
-    update(hud.wave, String(scene[S.WAVE] || 1).padStart(2, '0'));
+    const rawWave = scene[S.WAVE] || 1;
+    const prestige = prestigeOf(rawWave);
+    const waveLabel = document.getElementById('waveLabel');
+    if (waveLabel) update(waveLabel, prestige > 0 ? `P${prestige} · WAVE` : 'WAVE');
+    update(hud.wave, String(lapWaveOf(rawWave)).padStart(2, '0'));
     update(hud.score, String(scene[S.SCORE]).padStart(6, '0'));
     update(hud.multiplier, `x${scene[S.MULTIPLIER] || 1}`);
     setStyle(hud.chainFill, 'width', `${(scene[S.CHAIN_MS] / 3000) * 100}%`);

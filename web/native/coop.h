@@ -7,7 +7,7 @@ struct CoopPlayer {
     CombatState weapons = {};
     CombatInput actions = {};
     InputState input = {};
-    ScoringState chain = {1, SCORE_DEFAULT_MAX_MULTIPLIER, 0, false, 0, 0};
+    ScoringState chain = {1, SCORE_DEFAULT_MAX_MULTIPLIER, 0, false, 0, 0, 1};
     Bullet shots[BULLET_MAX] = {};
     uint32_t points = 0;
     uint32_t kills = 0;
@@ -110,9 +110,22 @@ static void coop_hit(unsigned owner) {
     sound_play(SFX_DEATH);
 }
 static void coop_bind_boss();
-static void coop_begin(bool friendly) {
+static void coop_sync_prestige_base() {
+    unsigned prestige = prestige_for_wave(wave_number);
+    uint8_t base = prestige + 1u > SCORE_MAX_BASE_MULTIPLIER
+                           ? SCORE_MAX_BASE_MULTIPLIER
+                           : uint8_t(prestige + 1u);
+    for (unsigned i = 0; i < 2; i++) {
+        score_set_base(&coop_players[i].chain, base);
+        if (coop_players[i].best < coop_players[i].chain.multiplier) {
+            coop_players[i].best = coop_players[i].chain.multiplier;
+        }
+    }
+}
+static void coop_begin(bool friendly, unsigned start_prestige = 0) {
     begin_game();
     loadout_reset();
+    rocks_start_at_prestige(start_prestige);
     coop_active = true;
     coop_friendly = friendly;
     coop_tick = 0;
@@ -126,6 +139,7 @@ static void coop_begin(bool friendly) {
         coop_players[i].hull.position_y = 95 + i * 80;
         score_reset(&coop_players[i].chain);
     }
+    coop_sync_prestige_base();
     coop_load(0);
 }
 // Circle entry time, not closest-point distance: blocking friendlies cannot
@@ -184,20 +198,25 @@ static void coop_bind_boss() {
     boss_award_hook = coop_boss_award;
     boss_stat_hook = coop_boss_stat;
 }
-static void coop_rock(unsigned owner, int index, bool laser) {
-    if (!rocks[index].active) {
-        return;
+static bool coop_rock(unsigned owner, int index, bool laser) {
+    if (!rock_is_shootable(index)) {
+        return false;
     }
     Asteroid parent = rocks[index];
+    uint8_t kind = rock_meta[index].kind;
     // Match existing atomic split failure when the shared rock pool is full.
-    if (!laser && parent.size != AST_SMALL && free_slots() < 1) {
-        return;
+    if (!laser && kind == RK_NORMAL && parent.size != AST_SMALL
+        && free_slots() < 1) {
+        return false;
+    }
+    uint32_t base = rock_points_at(index);
+    bool killed = rock_apply_hit(index, laser ? 99 : 1, laser, false);
+    if (!killed) {
+        coop_record_assist(index, owner);
+        return false;
     }
     CoopAssist assist = coop_assists[index];
     coop_assists[index] = {};
-    rocks[index].active = false;
-    particles_spawn(parent.position_x, parent.position_y);
-    uint32_t base = asteroid_points(parent.size);
     bool assisted = assist.active && assist.player != owner && assist.player < 2
                     && coop_players[assist.player].hull.alive
                     && (game_ms - assist.hit_ms < COOP_ASSIST_WINDOW_MS);
@@ -216,7 +235,8 @@ static void coop_rock(unsigned owner, int index, bool laser) {
         coop_players[owner].weapons.laser_kills++;
     }
     powerups_drop(parent.position_x, parent.position_y);
-    // Fragments are created after all tick collisions, below.
+    return true;
+    // Normal fragments are created after all tick collisions, below.
 }
 struct CoopImpact {
     float time;
@@ -268,7 +288,7 @@ static void coop_projectiles() {
                                            other.position_x,
                                            other.position_y,
                                            SHIP_RADIUS);
-                    } else if (r >= 0 && original[r] && rocks[r].active) {
+                    } else if (r >= 0 && original[r] && rock_is_shootable(r)) {
                         entry = coop_entry(bullet,
                                            rocks[r].position_x,
                                            rocks[r].position_y,
@@ -323,8 +343,10 @@ static void coop_projectiles() {
                 }
             }
             coop_players[best.owner].weapons.hits++;
-            split[best.target] = parents[best.target].size != AST_SMALL;
-            coop_rock(best.owner, best.target, false);
+            bool is_normal_split = rock_meta[best.target].kind == RK_NORMAL
+                                   && parents[best.target].size != AST_SMALL;
+            bool killed = coop_rock(best.owner, best.target, false);
+            split[best.target] = killed && is_normal_split;
             if (split[best.target]) {
                 pending_fragments += 2;
             }
@@ -354,7 +376,7 @@ static void coop_lasers() {
         coop_load(owner);
         bool targets[ASTEROID_MAX] = {};
         for (int r = 0; r < ASTEROID_MAX; r++) {
-            targets[r] = rocks[r].active && combat_beam_hits(rocks[r]);
+            targets[r] = rock_is_shootable(r) && combat_beam_hits(rocks[r]);
         }
         Asteroid friend_target = {};
         friend_target.position_x = coop_players[1 - owner].hull.position_x;
@@ -598,9 +620,15 @@ static void coop_update() {
             player.boss_touched = false;
         }
     }
+    bool any_fire = coop_players[0].input.fire_pressed
+                    || coop_players[1].input.fire_pressed;
+    rock_card_tick(any_fire);
     if (!boss_controls_wave(2)) {
-        asteroids_update(game_ms);
+        rocks_update_world();
+    } else if (boss.mini && boss.active && prestige_for_wave(wave_number) >= 1) {
+        rocks_update_prestige_wave();
     }
+    coop_sync_prestige_base();
     coop_prune_assists();
     for (unsigned p = 0; p < 2; p++) {
         coop_respawn(p);
@@ -623,7 +651,7 @@ static void coop_update() {
     }
     loadout_award_hook = previous_award;
     for (unsigned p = 0; p < 2; p++) {
-        if (asteroid_hits_ship(coop_players[p].hull)) {
+        if (rocks_hit_ship(coop_players[p].hull)) {
             coop_hit(p);
         }
     }

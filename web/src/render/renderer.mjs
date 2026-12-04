@@ -18,7 +18,7 @@ import {
 } from './layers/world.mjs';
 import { PlayersLayer } from './layers/players.mjs';
 import { EffectsLayer, FinaleLayer, CueLayer } from './layers/effects.mjs';
-import { TitleScreen, SummaryScreen, Countdown } from './layers/screens.mjs';
+import { TitleScreen, SummaryScreen, Countdown, PrestigeCardLayer } from './layers/screens.mjs';
 
 export { WIDTH, HEIGHT };
 export { loadArt } from './art.mjs';
@@ -70,6 +70,7 @@ export class PixelRenderer {
             new EffectsLayer(),
             new FinaleLayer(),
             new CueLayer(),
+            new PrestigeCardLayer(),
         ];
     }
     // The scene the observer last saw (the boss gallery seeds this to stage a death).

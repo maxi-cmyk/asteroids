@@ -33,19 +33,28 @@ export class Pilot {
             steadyOnlyInDanger: true,
         });
     }
-    // Every live rock as { x, y, r, vx, vy }, read straight from the scene.
+    // Every live solid rock as { x, y, r, vx, vy, kind, hp }, read straight from the scene.
+    // Intangible ghost phase rocks (kind 8, state 2 or 3) are skipped cleanly.
     #readRocks(scene) {
         const { at, stride, count } = BLOCKS.ROCKS;
+        const exBlock = BLOCKS.ROCK_EXTRA;
         const rocks = [];
         for (let i = 0; i < count; i++) {
             const rock = at + i * stride;
             if (!scene[rock]) continue;
+            const ex = exBlock.at + i * exBlock.stride;
+            const kind = scene[ex] | 0,
+                hp = scene[ex + 1] || 1,
+                state = scene[ex + 2] | 0;
+            if (kind === 8 && (state === 2 || state === 3)) continue;
             rocks.push({
                 x: scene[rock + 1],
                 y: scene[rock + 2],
                 r: scene[rock + 3],
                 vx: scene[rock + 6],
                 vy: scene[rock + 7],
+                kind,
+                hp,
             });
         }
         return rocks;
@@ -95,8 +104,11 @@ export class Pilot {
         let best = null,
             bestScore = Infinity;
         for (const rock of this.rocks) {
-            if (rock.x < sx + 14 || rock.x > WIDTH || claimed.has(rock)) continue;
-            const score = rock.x - sx + Math.abs(rock.y - sy) * 0.6;
+            if (rock.kind === 10) continue; // mine burst pellets are not shootable
+            if (rock.x < sx + 14 || rock.x > WIDTH || (rock.hp <= 1 && claimed.has(rock))) continue;
+            // Prioritize homing missiles (2) and pulsing mines (5) slightly ahead of normal rocks.
+            const urgency = rock.kind === 2 ? -90 : rock.kind === 5 ? -50 : 0;
+            const score = rock.x - sx + Math.abs(rock.y - sy) * 0.6 + urgency;
             if (score < bestScore) {
                 best = rock;
                 bestScore = score;
@@ -165,7 +177,7 @@ export class Pilot {
         if (!this.laserTicks && !charging) {
             const ability = scene[S.LOADOUT_ENABLED] ? SECONDARIES[scene[S.SECONDARY_TYPE]] : null;
             const distance = target ? Math.hypot(target.x - sx, target.y - sy) : Infinity;
-            const shortRange = ability && ['nova-pulse', 'mine-rack'].includes(ability.id);
+            const shortRange = ability && ability.id === 'nova-pulse';
             const bossOpportunity = !!ability && !!target && (!shortRange || distance < 85);
             const ready = scene[S.LASER_COOLDOWN_MS] === 0 && (!state.active || bossOpportunity);
             const ahead = this.rocks.filter((rock) => rock.x > sx + 40 && rock.x < WIDTH).length;

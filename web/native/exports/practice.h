@@ -101,11 +101,11 @@ void web_practice_config(int rocks_mode,
                          int drops,
                          int hold_wave) {
 #ifdef WEB_HD
-    uint8_t mode = uint8_t(constrain(rocks_mode, 0, int(PRACTICE_NONE)));
-    uint16_t start = uint16_t(constrain(wave, 1, 30));
+    uint8_t mode = uint8_t(constrain(rocks_mode, 0, int(PRACTICE_ROCK_SINGLE)));
+    uint16_t start = uint16_t(constrain(wave, 1, 300));
     bool restart = mode != practice_rocks
                    || (mode != PRACTICE_TARGETS && mode != PRACTICE_NONE
-                       && start != practice_wave);
+                       && mode != PRACTICE_ROCK_SINGLE && start != practice_wave);
     practice_rocks = mode;
     practice_wave = start;
     practice_speed_pct = uint16_t(constrain(speed_pct, 50, 150));
@@ -122,6 +122,17 @@ void web_practice_config(int rocks_mode,
     (void)refill;
     (void)drops;
     (void)hold_wave;
+#endif
+}
+void web_practice_rock(int kind) {
+#ifdef WEB_HD
+    practice_rock_kind = uint8_t(constrain(kind, int(RK_COMET), int(RK_PHASE)));
+    practice_rocks = PRACTICE_ROCK_SINGLE;
+    if (practice_mode && !boss.practice) {
+        practice_apply_rocks();
+    }
+#else
+    (void)kind;
 #endif
 }
 // Puts a pickup (0 multishot, 1 shield, 2 2x fire) just ahead of the ship,

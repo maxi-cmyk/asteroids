@@ -62,8 +62,9 @@ export const REGIONS = Object.freeze([
 ]);
 
 export function regionIndexForWave(wave) {
-    const number = Number.isFinite(wave) ? Math.floor(wave) : 1;
-    return Math.min(REGIONS.length - 1, Math.max(0, Math.floor((number - 1) / WAVES_PER_REGION)));
+    const number = Number.isFinite(wave) ? Math.max(1, Math.floor(wave)) : 1;
+    const lapWave = ((number - 1) % (REGIONS.length * WAVES_PER_REGION)) + 1;
+    return Math.min(REGIONS.length - 1, Math.max(0, Math.floor((lapWave - 1) / WAVES_PER_REGION)));
 }
 export const regionForWave = (wave) => REGIONS[regionIndexForWave(wave)];
 
@@ -85,6 +86,7 @@ export class RegionTimeline {
     }
     reset() {
         this.index = 0;
+        this.lastWave = 0;
         this.transition = null;
         this.cueUntil = -1;
         this.seen = false;
@@ -99,19 +101,28 @@ export class RegionTimeline {
         const target = regionIndexForWave(wave);
         if (!this.seen) {
             this.index = target;
+            this.lastWave = wave;
             this.seen = true;
             this.cueUntil = time + CUE_MS;
             return;
         }
-        if (target === this.index) return;
-        // A later region than the next one, or a lower wave, snaps to the truth.
-        if (target === this.index + 1 && !this.transition) {
-            const enter = REGIONS[target].enter;
+        if (target === this.index) {
+            this.lastWave = wave;
+            return;
+        }
+        // A later region than the next one, or a lower wave (retry), snaps to the truth —
+        // except Outer rift (5) wrapping forward into Celestial frontier (0) on a new prestige lap.
+        const wrapping = this.index === REGIONS.length - 1 && target === 0 && wave > this.lastWave;
+        if ((target === this.index + 1 || wrapping) && !this.transition) {
+            const enter = wrapping
+                ? { gesture: 'fade', ms: 650, ready: true }
+                : REGIONS[target].enter;
             const ms = this.reduced ? REDUCED_MS : enter.ms;
             const gesture = this.reduced || !enter.ready ? 'fade' : enter.gesture;
             this.transition = { from: this.index, to: target, start: time, ms, gesture };
         } else this.transition = null;
         this.index = target;
+        this.lastWave = wave;
         this.cueUntil = time + CUE_MS;
     }
     progress(time) {

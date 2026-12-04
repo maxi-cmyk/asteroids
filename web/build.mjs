@@ -56,6 +56,7 @@ const exports = [
     'web_height',
     'web_actions',
     'web_start',
+    'web_start_prestige',
     'web_start_level',
     'web_loadout',
     'web_demo',
@@ -70,6 +71,7 @@ const exports = [
     'web_practice_multishot',
     'web_practice_hold',
     'web_practice_config',
+    'web_practice_rock',
     'web_practice_spawn',
     'web_practice_clear',
     'web_practice_respawn',
@@ -78,6 +80,7 @@ const exports = [
     'web_practice_double_fire',
     'web_stats',
     'web_coop_start',
+    'web_coop_start_prestige',
     'web_coop_pause',
     'web_coop_input',
     'web_coop_player',
@@ -88,6 +91,8 @@ if (test)
         'web_test_coop',
         'web_test_overlap',
         'web_test_pickup',
+        'web_test_spawn_rock',
+        'web_test_set_wave',
         'web_test_boss',
         'web_test_boss_stats',
         'web_test_boss_body',
@@ -215,7 +220,9 @@ if (!test && !oled) {
         // drafts stay in the repo; only the art and audio ship.
         filter: (source) =>
             !source.endsWith('.md') &&
-            !/\/assets\/(screenshots$|inspo$|bosses\/attacks-|bosses\/draft-)/.test(source),
+            !/\/assets\/(screenshots$|inspo$|bosses\/attacks-|bosses\/draft-|rocks\/drafts$)/.test(
+                source,
+            ),
     });
     copyFileSync(
         resolve(root, 'vendor/LICENSE.txt'),

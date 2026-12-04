@@ -2,6 +2,7 @@ import { loadoutText } from '../ship/catalogue.mjs';
 import { element, setData, setHidden } from '../app/dom.mjs';
 import { accuracyText } from '../state/records.mjs';
 import { regionForWave } from '../render/regions.mjs';
+import { formatWave } from '../render/rocks-data.mjs';
 import { bossNames } from '../boss/scene.mjs';
 import { LEVELS, STAR_BITS, clock, starCount } from '../state/campaign-data.mjs';
 
@@ -49,9 +50,11 @@ export function renderResultsScreen({
             renderLevelResult(result, update);
             return;
         }
+        const fromTag =
+            result.rules?.startPrestige > 0 ? ` · from P${result.rules.startPrestige}` : '';
         update(
             element('resultRegion'),
-            `Wave ${result.wave} · ${regionForWave(result.wave).name}${coop ? ` · ${elapsed}` : ''}`,
+            `${formatWave(result.wave, { short: true })} · ${regionForWave(result.wave).name}${fromTag}${coop ? ` · ${elapsed}` : ''}`,
         );
         if (coop) {
             update(element('continueResults'), 'Continue');

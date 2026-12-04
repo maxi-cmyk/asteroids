@@ -16,8 +16,8 @@ export function createRecordsActions({ getRuntime, profileStore, draw, storage }
         element('cancelResetRecords').hidden = true;
     }
     element('cancelResetRecords').addEventListener('click', disarmRecordsReset);
-    for (const id of ['recordsProfile', 'recordsType', 'recordsMode'])
-        element(id).addEventListener('change', () => {
+    for (const id of ['recordsProfile', 'recordsType', 'recordsMode', 'recordsPrestige'])
+        document.getElementById(id)?.addEventListener('change', () => {
             disarmRecordsReset();
             draw();
         });

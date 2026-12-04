@@ -4,7 +4,7 @@ import { element } from './dom.mjs';
 import { FLIGHT_STATES } from '../state/navigation.mjs';
 
 const ARROWS = ['ArrowLeft', 'ArrowUp', 'ArrowRight', 'ArrowDown'];
-const ADJUSTABLE = 'select,input[type=range]';
+const ADJUSTABLE = 'select,.px-select-trigger,input[type=range]';
 
 // Routes physical keys to one of three modes: a modal decision, a menu (Settings has a few
 // extras), or the flight itself.
@@ -52,9 +52,10 @@ export class KeyboardRouter {
             app.practiceRange?.open &&
             event.code === TOOLS_KEY &&
             !event.repeat &&
-            !event.target.matches?.('select')
+            !event.target.matches?.('select,.px-select-trigger')
         ) {
             event.preventDefault();
+            app.customSelects?.close(false);
             app.practiceRange.close();
             return;
         }
@@ -71,12 +72,12 @@ export class KeyboardRouter {
         }
         if (event.code === 'Escape') menu.back(event);
         else if (['ArrowUp', 'ArrowDown'].includes(event.code)) menu.vertical(event);
-        else if (event.code === 'Enter' && event.target.matches(ADJUSTABLE)) {
+        else if (event.code === 'Enter' && event.target.matches('select,input[type=range]')) {
             event.preventDefault();
             menu.toggleEditing();
         } else if (['ArrowLeft', 'ArrowRight'].includes(event.code)) {
             const step = event.code === 'ArrowLeft' ? -1 : 1;
-            if (event.target.matches('select')) {
+            if (event.target.matches('select,.px-select-trigger')) {
                 event.preventDefault();
                 adjustField(event.target, step);
             } else if (event.target.matches('[data-category]')) {
@@ -103,7 +104,7 @@ export class KeyboardRouter {
             event.preventDefault();
             if (event.target.matches(ADJUSTABLE)) adjustField(event.target, step);
             else menu.focus.moveToward(step, 0);
-        } else if (event.code === 'Enter' && event.target.matches(ADJUSTABLE)) {
+        } else if (event.code === 'Enter' && event.target.matches('select,input[type=range]')) {
             event.preventDefault();
             menu.toggleEditing();
         } else if (event.code === 'Enter' && !event.target.closest('button,a,input,select')) {

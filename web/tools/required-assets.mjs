@@ -3,7 +3,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-export const REQUIRED_ASSETS = ['assets/weapons/icons.png'];
+export const REQUIRED_ASSETS = ['assets/weapons/icons.png', 'assets/rocks.png', 'assets/rocks.json'];
 
 export function assertRequiredAssets(root) {
     const missing = REQUIRED_ASSETS.filter((file) => !existsSync(join(root, file)));

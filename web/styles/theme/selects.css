@@ -1,0 +1,247 @@
+/* Custom pixel-themed dropdowns (replacing native OS <select> popups across every screen).
+   All geometry is crisp 0-radius pixel borders with theme-matched colours and fonts. */
+.px-select-native {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0 0 0 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+.px-select-trigger {
+    --px-bg: var(--background);
+    --px-border: var(--edge);
+    --px-hover-border: var(--muted);
+    --px-open-border: var(--accent);
+    --px-ink: var(--ink);
+    --px-caret: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 40px;
+    min-width: 120px;
+    padding: 6px 10px;
+    font-family: var(--font-body);
+    font-size: var(--size-body);
+    line-height: 1.25;
+    color: var(--px-ink);
+    background: var(--px-bg);
+    border: 2px solid var(--px-border);
+    border-radius: 0;
+    text-align: left;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition:
+        border-color 0.12s ease-out,
+        background-color 0.12s ease-out,
+        color 0.12s ease-out;
+}
+.px-select-trigger:hover:not(:disabled) {
+    background: var(--surface);
+    border-color: var(--px-hover-border);
+}
+.px-select-trigger[data-open='true'] {
+    background: var(--surface);
+    border-color: var(--px-open-border);
+}
+.px-select-trigger:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+}
+.px-select-trigger:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+.px-select-value {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+/* Crisp pixel chevron built with pure CSS border triangles (no blurry emoji/OS glyph). */
+.px-select-caret {
+    flex: 0 0 auto;
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 6px solid var(--px-caret);
+    transition: transform 0.1s ease-out;
+}
+.px-select-trigger[data-open='true'] .px-select-caret {
+    transform: rotate(180deg);
+}
+
+/* Context-specific trigger sizing & colours matching each screen's existing palette. */
+[data-view='settings'] .px-select-trigger,
+[data-view='lobby'] .crew-slot .px-select-trigger {
+    --px-bg: #120a2c;
+    --px-border: #3a2a64;
+    --px-hover-border: #ffbe6e;
+    --px-open-border: #ffbe6e;
+    --px-ink: #ffe9c4;
+    --px-caret: #ffbe6e;
+    border-width: 1px;
+}
+[data-view='lobby'] .crew-slot .px-select-trigger {
+    --px-ink: #e8dcfa;
+    width: 100%;
+}
+[data-view='settings'] .px-select-trigger:hover:not(:disabled),
+[data-view='settings'] .px-select-trigger:focus-visible,
+[data-view='settings'] .px-select-trigger[data-open='true'] {
+    box-shadow: 0 0 0 1px #ffbe6e;
+}
+[data-view='mode'] .mode-prestige {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+[data-view='mode'] .px-select-trigger,
+[data-view='drills'] .px-select-trigger,
+[data-view='records'] .px-select-trigger {
+    --px-bg: #0f0a24;
+    --px-border: #3a2a64;
+    --px-hover-border: #ffbe6e;
+    --px-open-border: #ffbe6e;
+    --px-ink: #ffe9c4;
+    --px-caret: #ffd68c;
+    min-height: 36px;
+    padding: 5px 10px;
+}
+.practice-drawer .px-select-trigger {
+    --px-bg: #120a2c;
+    --px-border: #3a2a64;
+    --px-hover-border: #ffd68c;
+    --px-open-border: #ffd68c;
+    --px-ink: #ffe9c4;
+    --px-caret: #ffd68c;
+    min-height: 30px;
+    min-width: 112px;
+    padding: 2px 8px;
+    font-size: var(--size-small);
+    border-width: 1px;
+}
+
+/* Themed popover listbox */
+.px-select-menu {
+    --menu-bg: #0c0820;
+    --menu-border: #4d3b82;
+    --menu-ink: #eef2ff;
+    --menu-muted: #be96e6;
+    --menu-hover-bg: #1e1342;
+    --menu-active-bg: #271a54;
+    --menu-accent: #ffd68c;
+    --menu-selected-bg: #182a54;
+    --menu-selected-ink: #6ef0ff;
+    position: fixed;
+    z-index: 2000;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 4px 0;
+    background: var(--menu-bg);
+    border: 2px solid var(--menu-border);
+    border-radius: 0;
+    box-shadow:
+        0 10px 28px rgba(3, 5, 16, 0.88),
+        inset 0 1px 0 rgba(255, 214, 140, 0.14);
+    font-family: var(--font-body);
+    font-size: var(--size-body);
+    color: var(--menu-ink);
+    scrollbar-width: thin;
+    scrollbar-color: var(--menu-border) var(--menu-bg);
+}
+.px-select-menu[data-context='drawer'] {
+    font-size: var(--size-small);
+}
+.px-select-menu[data-context='settings'],
+.px-select-menu[data-context='lobby'],
+.px-select-menu[data-context='mode'],
+.px-select-menu[data-context='drills'],
+.px-select-menu[data-context='records'],
+.px-select-menu[data-context='drawer'] {
+    --menu-bg: #0e0824;
+    --menu-border: #55408f;
+    --menu-ink: #ffe9c4;
+    --menu-active-bg: #26174f;
+    --menu-selected-bg: #1d1240;
+    --menu-selected-ink: #ffbe6e;
+    --menu-accent: #ffd68c;
+}
+
+.px-select-group + .px-select-group {
+    margin-top: 4px;
+    padding-top: 4px;
+    border-top: 1px dashed #322459;
+}
+.px-select-group-label {
+    padding: 4px 12px 2px;
+    font-family: var(--font-display);
+    font-size: var(--size-small);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--menu-muted);
+    user-select: none;
+}
+
+.px-select-option {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px 6px 8px;
+    border-left: 3px solid transparent;
+    color: var(--menu-ink);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+}
+.px-select-menu[data-context='drawer'] .px-select-option {
+    padding: 4px 10px 4px 7px;
+}
+.px-select-option[aria-selected='true'] {
+    background: var(--menu-selected-bg);
+    color: var(--menu-selected-ink);
+    border-left-color: var(--menu-selected-ink);
+}
+.px-select-option[data-active='true'] {
+    background: var(--menu-active-bg);
+    color: var(--menu-accent);
+    border-left-color: var(--menu-accent);
+}
+.px-select-option[aria-disabled='true'] {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+.px-select-mark {
+    width: 12px;
+    flex: 0 0 12px;
+    text-align: center;
+    color: var(--menu-accent);
+    font-size: 0.85em;
+}
+.px-select-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .px-select-menu:not([hidden]) {
+        animation: px-select-pop 0.09s ease-out;
+    }
+}
+@keyframes px-select-pop {
+    from {
+        opacity: 0;
+        transform: translateY(-3px);
+    }
+}

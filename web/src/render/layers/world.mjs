@@ -2,6 +2,7 @@ import { S, BLOCKS } from '../../runtime/scene-layout.mjs';
 import { WIDTH, COLOUR } from '../constants.mjs';
 import { glow } from '../fx.mjs';
 import { drawCollect } from './collect.mjs';
+import { ROCK_KINDS } from '../rocks-data.mjs';
 
 // The things that drift through the playfield. Each layer draws from `frame`:
 // { ctx, px, scene, time, players, hulls, observer, reduced, bossArt, shake, cue }.
@@ -14,35 +15,175 @@ const ROCK_SPRITES = Array.from({ length: 3 }, (_, size) =>
 );
 const ROCK_DIAMETER = [32, 20, 12];
 
+function spriteForSpecial(kind, hp, state, angle, timer, time, calm) {
+    const rot8 = ((Math.floor(angle / (Math.PI / 4)) % 8) + 8) % 8;
+    const rot16 = ((Math.round((angle * 8) / Math.PI) % 16) + 16) % 16;
+    const anim = Math.floor(time / 100);
+    switch (kind) {
+        case ROCK_KINDS.COMET:
+            return { name: `c2-comet-${anim % 3}`, w: 40, h: 20, ox: -8, oy: -10 };
+        case ROCK_KINDS.MISSILE:
+            return {
+                name:
+                    state === 1
+                        ? `c2-missile-sputter-${rot16}`
+                        : `c2-missile-${anim % 2 === 0 ? 'a' : 'b'}-${rot16}`,
+                w: 28,
+                h: 28,
+                ox: -14,
+                oy: -14,
+            };
+        case ROCK_KINDS.CLUSTER:
+            return {
+                name: state === 1 ? 'c2-cluster-fracture' : `c2-cluster-${rot8}`,
+                w: 36,
+                h: 36,
+                ox: -18,
+                oy: -18,
+            };
+        case ROCK_KINDS.IRON: {
+            if (state === 1) return { name: 'c2-iron-clang', w: 36, h: 36, ox: -18, oy: -18 };
+            const clampedHp = Math.max(1, Math.min(3, Math.round(hp || 3)));
+            return { name: `c2-iron-${clampedHp}-${rot8}`, w: 36, h: 36, ox: -18, oy: -18 };
+        }
+        case ROCK_KINDS.MINE: {
+            const st = Math.max(0, Math.min(3, Math.round(state || 0)));
+            return { name: `c2-mine-${st}`, w: 32, h: 32, ox: -16, oy: -16 };
+        }
+        case ROCK_KINDS.MAGNET:
+            return {
+                name: calm || state === 1 ? `c2-magnet-calm-${rot8}` : `c2-magnet-${rot8}`,
+                w: 38,
+                h: 38,
+                ox: -19,
+                oy: -19,
+            };
+        case ROCK_KINDS.SWARM:
+            return {
+                name:
+                    state === 1
+                        ? 'c2-swarm-up'
+                        : state === 2
+                          ? 'c2-swarm-down'
+                          : `c2-swarm-${(anim + Math.floor(timer / 160)) % 2}`,
+                w: 14,
+                h: 12,
+                ox: -7,
+                oy: -6,
+            };
+        case ROCK_KINDS.PHASE: {
+            const name =
+                state === 1
+                    ? 'c2-phase-out'
+                    : state === 2
+                      ? `c2-phase-ghost-${rot8}`
+                      : state === 3
+                        ? 'c2-phase-in'
+                        : `c2-phase-solid-${rot8}`;
+            return { name, w: 32, h: 32, ox: -16, oy: -16 };
+        }
+        case ROCK_KINDS.SHARD:
+            return { name: `c2-shard-${rot8 % 4}`, w: 12, h: 12, ox: -6, oy: -6 };
+        case ROCK_KINDS.MINE_SHOT:
+            return { name: 'c2-mine-shot', w: 8, h: 8, ox: -4, oy: -4 };
+        default:
+            return null;
+    }
+}
+
 // The layers below read the scene by index: it is the hot path, and a view per record would
 // allocate dozens of typed arrays every frame.
 export class RockLayer {
-    draw({ px, scene }) {
+    draw({ ctx, px, scene, time, reduced }) {
         const { at, stride, count } = BLOCKS.ROCKS;
+        const extraBlock = BLOCKS.ROCK_EXTRA;
+        const calm = !!scene[S.CALM_FORCES];
         for (let i = 0; i < count; i++) {
             const rock = at + i * stride;
             if (!scene[rock]) continue;
-            const size = scene[rock + 5],
-                diameter = ROCK_DIAMETER[size];
-            const frame = ((Math.floor(scene[rock + 4] / (Math.PI / 4)) % 8) + 8) % 8;
-            px.sprite(
-                ROCK_SPRITES[size][i % 3][frame],
-                scene[rock + 1] - diameter / 2,
-                scene[rock + 2] - diameter / 2,
-            );
+            const ex = extraBlock.at + i * extraBlock.stride;
+            const kind = scene[ex] | 0;
+            const x = scene[rock + 1],
+                y = scene[rock + 2];
+            if (kind === 0) {
+                const size = scene[rock + 5],
+                    diameter = ROCK_DIAMETER[size];
+                const frame = ((Math.floor(scene[rock + 4] / (Math.PI / 4)) % 8) + 8) % 8;
+                px.sprite(ROCK_SPRITES[size][i % 3][frame], x - diameter / 2, y - diameter / 2);
+                continue;
+            }
+            const hp = scene[ex + 1],
+                state = scene[ex + 2] | 0,
+                timer = scene[ex + 3];
+            // Magnet pull field rings (drawn behind the magnet sprite unless calm forces is on).
+            if (kind === ROCK_KINDS.MAGNET && !calm && state !== 1) {
+                const phase = reduced ? 0 : (time / 600) % 1;
+                const rOuter = 24 - phase * 9;
+                const rInner = 16 - phase * 6;
+                ctx.strokeStyle = 'rgba(112, 217, 237, 0.45)';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.arc(Math.round(x), Math.round(y), Math.max(8, rOuter), 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.strokeStyle = 'rgba(198, 243, 255, 0.35)';
+                ctx.beginPath();
+                ctx.arc(Math.round(x), Math.round(y), Math.max(6, rInner), 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+            if (kind === ROCK_KINDS.COMET) glow(ctx, x, y, 14, '112,217,237', 0.45);
+            if (kind === ROCK_KINDS.MINE && state >= 2)
+                glow(ctx, x, y, 16 + state * 3, '237,118,89', state === 3 ? 0.55 : 0.3);
+            const spec = spriteForSpecial(kind, hp, state, scene[rock + 4], timer, time, calm);
+            if (spec) {
+                px.sprite(spec.name, x + spec.ox, y + spec.oy);
+            }
         }
     }
 }
 
-// The notch on the right edge that says where the next rock will enter.
+// The notch on the right edge that says where the next rock will enter, plus
+// C2 Comet streak warnings (0.8 s) and Missile lock warnings (0.7 s).
 export class SpawnWarningLayer {
-    draw({ ctx, px, scene }) {
-        if (!scene[S.SPAWN_WARNING]) return;
-        const y = Math.round(scene[S.SPAWN_Y]);
-        ctx.fillStyle = scene[S.PENDING_FAST] ? COLOUR.hot : COLOUR.amber;
-        if (scene[S.PENDING_FAST])
-            px.text('FAST', WIDTH - 8, Math.max(0, y - 14), COLOUR.hot, 1, 'right');
-        for (let i = 0; i < 4; i++) ctx.fillRect(WIDTH - 2 - i, y - i, 1, i * 2 + 1);
+    draw({ ctx, px, scene, time }) {
+        if (scene[S.SPAWN_WARNING]) {
+            const y = Math.round(scene[S.SPAWN_Y]);
+            ctx.fillStyle = scene[S.PENDING_FAST] ? COLOUR.hot : COLOUR.amber;
+            if (scene[S.PENDING_FAST])
+                px.text('FAST', WIDTH - 8, Math.max(0, y - 14), COLOUR.hot, 1, 'right');
+            for (let i = 0; i < 4; i++) ctx.fillRect(WIDTH - 2 - i, y - i, 1, i * 2 + 1);
+        }
+        const { at, stride, count } = BLOCKS.ROCK_WARNS;
+        for (let i = 0; i < count; i++) {
+            const w = at + i * stride;
+            if (!scene[w]) continue;
+            const kind = scene[w + 1] | 0,
+                y = Math.round(scene[w + 2]),
+                left = scene[w + 3];
+            if (kind === ROCK_KINDS.COMET) {
+                const imminent = left < 260;
+                ctx.fillStyle = imminent ? 'rgba(112,217,237,0.35)' : 'rgba(28,79,105,0.35)';
+                ctx.fillRect(0, y - 1, WIDTH - 10, 3);
+                ctx.fillStyle = imminent ? '#c6f3ff' : COLOUR.cyan;
+                if (imminent) {
+                    ctx.fillRect(0, y, WIDTH - 10, 1);
+                } else {
+                    for (let x = ((time / 25) | 0) % 16; x < WIDTH - 12; x += 16)
+                        ctx.fillRect(x, y, 9, 1);
+                }
+                for (let step = 0; step < 5; step++)
+                    ctx.fillRect(WIDTH - 10 + step, y - step, 1, step * 2 + 1);
+            } else if (kind === ROCK_KINDS.MISSILE) {
+                const blink = Math.floor(time / 90) % 2 === 0;
+                const tone = blink ? '#ff8a85' : '#e0424f';
+                px.box(WIDTH - 14, y - 5, 11, 11, tone);
+                ctx.fillStyle = tone;
+                ctx.fillRect(WIDTH - 11, y, 5, 1);
+                ctx.fillRect(WIDTH - 9, y - 2, 1, 5);
+                for (let x = WIDTH - 38; x < WIDTH - 16; x += 6) ctx.fillRect(x, y, 3, 1);
+            }
+        }
     }
 }
 

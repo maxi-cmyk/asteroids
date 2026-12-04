@@ -23,7 +23,7 @@ export const requirementText = (hull) => {
     return need ? `Defeat ${need.boss} on wave ${need.wave}` : '';
 };
 
-export function createUnlocks(storage) {
+export function createUnlocks(storage, { unlockAll = false } = {}) {
     let state = { version: 1, all: false, profiles: [[], []] };
     let loaded = false;
     try {
@@ -67,6 +67,7 @@ export function createUnlocks(storage) {
     if (!loaded) save();
     return {
         isUnlocked: (profile, hull) =>
+            unlockAll ||
             hull === DEFAULT_HULL ||
             !REQUIREMENTS[hull] ||
             state.all ||
@@ -74,7 +75,12 @@ export function createUnlocks(storage) {
         // Returns true the first time a hull is earned.
         grant(profile, hull) {
             const index = profile === 1 ? 1 : 0;
-            if (!REQUIREMENTS[hull] || state.all || state.profiles[index].includes(hull))
+            if (
+                unlockAll ||
+                !REQUIREMENTS[hull] ||
+                state.all ||
+                state.profiles[index].includes(hull)
+            )
                 return false;
             state.profiles[index].push(hull);
             save();
@@ -84,7 +90,7 @@ export function createUnlocks(storage) {
         hullsFor: (mask) =>
             KINDS.filter((kind, i) => kind.hull && mask & (1 << i)).map((kind) => kind.hull),
         get all() {
-            return state.all;
+            return unlockAll || state.all;
         },
     };
 }

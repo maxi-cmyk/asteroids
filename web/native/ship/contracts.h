@@ -13,7 +13,7 @@ enum Kind {
     DRONE
 };
 struct ShotSpec {
-    float angle = 0, lateral = 0, speed = 18.75f;
+    float angle = 0, lateral = 0, forward = 0, speed = 18.75f;
     unsigned damage = 1, kind = BOLT, pierce = 1, delay = 0, life = 1800;
 };
 inline ShotSpec primary_spec(unsigned id) {

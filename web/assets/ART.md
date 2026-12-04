@@ -8,6 +8,7 @@ Every shipped asset is original, and every image is regenerable from a script in
 | File | What it is | Rebuilt by |
 | --- | --- | --- |
 | `sprites.png` / `sprites.json` | Stock atlas: Vanguard ship (24×16 and 16 aiming cells), 72 rock cells, two pickups, 8 explosion frames (99 cells) | `tools/make-assets.py` (no dependencies) |
+| `rocks.png` / `rocks.json` | C2 special rock atlas: all approved states for Comet, Missile (16 headings), Cluster rock + shards, Iron rock (3/2/1 HP + clang), Mine (4 pulse stages + burst pellet), Magnet rock (active + calm forces), Swarm drones, and Phase rock (solid, phase-out, ghost, phase-in) (134 cells) | `tools/make-rocks.py` (from `tools/make-rock-drafts.py`, no dependencies) |
 | `font.png` | Adafruit 5×8 bitmap font used by canvas text | `tools/make-assets.py` |
 | `ships.png` / `ships.json` | Six Hangar hulls: 16 aiming cells and a 24×16 icon each | `tools/make-ships.py` (Pillow, NumPy) |
 | `worlds.png` / `worlds.json` | Region scenery: 16 rotation frames per world plus a static Sagittarius A*; also the tier 3+ boss backdrops (static quasi-star, 16-frame pulsar and magnetar) | `tools/make-worlds.py` (Pillow, NumPy) |

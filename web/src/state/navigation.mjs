@@ -106,9 +106,9 @@ export class Navigation {
             this.set('home');
         }
     }
-    start(practice = false) {
+    start(practice = false, options = {}) {
         this.pending = null;
-        this.runtime.start(practice);
+        this.runtime.start(practice, options);
         this.origin = 'home';
         this.set('play');
     }

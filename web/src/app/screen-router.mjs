@@ -74,6 +74,7 @@ export class ScreenRouter {
     };
     #resetInput(screen, previous) {
         const { app } = this;
+        app.customSelects?.close(false);
         app.coopScreen.resetMenu();
         app.coopInput.clear();
         app.coopSession.resumeReady = false;

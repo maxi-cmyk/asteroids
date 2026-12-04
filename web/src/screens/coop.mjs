@@ -1,4 +1,5 @@
 import { SECONDARIES, loadoutText } from '../ship/catalogue.mjs';
+import { formatWave } from '../render/rocks-data.mjs';
 import { S } from '../runtime/scene-layout.mjs';
 import { element, setData, setHidden, setProp, setText } from '../app/dom.mjs';
 import { accuracyText } from '../state/records.mjs';
@@ -17,12 +18,14 @@ class CoopScreen {
         getRuntime,
         getNavigation,
         getLevel = () => 0,
+        getStartPrestige = () => 0,
         launch,
         profiles,
         hangar = null,
     }) {
         this.input = input;
         this.getLevel = getLevel; // the campaign level the lobby is starting, or 0 for Endless
+        this.getStartPrestige = getStartPrestige;
         // { store, storage, unlocks, getArt }: the hull step after both pilots ready up.
         this.hangar = hangar;
         this.hullChoice = [null, null];
@@ -84,6 +87,7 @@ class CoopScreen {
                 profiles: [...input.profileIds],
                 friendlyFire: element('coopFriendly').checked,
                 level: this.getLevel(),
+                startPrestige: this.getStartPrestige?.() ?? 0,
             };
             this.launch(() => this.getNavigation().startCoop(options));
         });
@@ -278,7 +282,7 @@ class CoopScreen {
             setProp(element('reconnectDevice' + i), 'value', input.devices[i]);
         });
         setText(element('coopTeamScore'), `TEAM ${players[0].teamScore}`);
-        setText(element('coopWave'), `WAVE ${players[0].scene[S.WAVE]}`);
+        setText(element('coopWave'), formatWave(players[0].scene[S.WAVE]));
         setText(element('coopRules'), `FRIENDLY FIRE ${runtime.coop.friendlyFire ? 'ON' : 'OFF'}`);
         if (navigation.screen === 'pause') {
             setProp(element('resume'), 'disabled', !input.valid(pads));

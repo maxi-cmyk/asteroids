@@ -25,6 +25,16 @@ export class PracticeTools {
             +c.drops,
             +c.hold,
         );
+        if (c.rocks === 'rock') this.api.web_practice_rock?.(c.rockKind || 1);
+    }
+    practiceRock(kind) {
+        this.practiceConfig = sanitizePractice({
+            ...this.practiceConfig,
+            drill: 'rocks',
+            rocks: 'rock',
+            rockKind: kind,
+        });
+        this.api.web_practice_rock?.(this.practiceConfig.rockKind);
     }
     practiceSpawn(kind) {
         this.api.web_practice_spawn(kind);

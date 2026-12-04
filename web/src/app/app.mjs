@@ -14,6 +14,7 @@ import { createSettingsScreen } from '../screens/settings.mjs';
 import { Navigation, routeFromHash } from '../state/navigation.mjs';
 import { createServices } from './bootstrap.mjs';
 import { BossUnlockToast } from './boss-unlock-toast.mjs';
+import { CustomSelects } from './custom-selects.mjs';
 import { element } from './dom.mjs';
 import { GameLoop } from './game-loop.mjs';
 import { PracticeRange } from '../screens/practice-range.mjs';
@@ -74,6 +75,7 @@ export class App {
         this.settingsController = new SettingsController(this);
         this.bossUnlocks = new BossUnlockToast(this);
         this.bossUi = createBossUi();
+        this.customSelects = new CustomSelects();
 
         this.calibration = setupCalibration({
             settings: this.settings,
@@ -128,6 +130,7 @@ export class App {
             getRuntime: () => this.runtime,
             getNavigation: () => this.navigation,
             getLevel: () => this.pendingLevel,
+            getStartPrestige: () => this.pendingStartPrestige || 0,
             launch: (go) => this.launch.begin(go),
             profiles: () => this.profileStore.profiles,
             hangar: {
@@ -243,6 +246,7 @@ export class App {
         this.layout.observe(element('coopHud'));
         installActions(this);
         this.practiceRange.install();
+        this.customSelects.install();
         try {
             await this.#loadEngine();
         } catch (error) {
@@ -263,6 +267,7 @@ export class App {
             scoreKey: 'asteroids.web.hd.scores-v3',
             loadouts: this.loadouts,
             profile: () => this.profileStore.activeProfile,
+            devUnlock: this.devUnlock,
         });
         this.hangarScreen.setPreview(
             await createPreviewRuntime(bytes),

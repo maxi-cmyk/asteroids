@@ -1,7 +1,7 @@
 // The scene ABI: one table of float offsets shared by the engine and the UI.
 // `build.mjs` turns it into native/scene_layout.h, so a field can only be moved here.
 // Nothing outside this file (and the generated header) may use a bare scene offset.
-export const SCENE_FLOATS = 2070;
+export const SCENE_FLOATS = 2184;
 
 // Single floats, in memory order. Names become SCENE_<NAME> in C++.
 export const S = Object.freeze({
@@ -116,6 +116,19 @@ export const S = Object.freeze({
     BONUS_X: 537,
     BONUS_Y: 538,
     BONUS_SEQ: 539, // increments on each bonus event for edge detection
+    // prestige & C2 rock telemetry (nextSteps.md C2)
+    PRESTIGE: 540, // (wave - 1) / 30
+    LAP_WAVE: 541, // (wave - 1) % 30 + 1
+    START_PRESTIGE: 542, // prestige level this run started at
+    PRESTIGE_CARD_MS: 543, // elapsed ms into active prestige / region rock intro card (0 inactive)
+    PRESTIGE_CARD_DURATION: 544, // total ms of active card
+    PRESTIGE_CARD_KIND: 545, // 0 none, 1..8 single rock, 9 swarm+phase (P2), 10 title-only (P3+)
+    PRESTIGE_CARD_NUM: 546, // prestige number for title phase (0 for mid-lap P1 region card)
+    CALM_FORCES: 547, // 1 when calm forces assist is on (disables magnet pull)
+    ROCK_EVENT_SEQ: 548, // increments on special rock audio/fx event
+    ROCK_EVENT_KIND: 549, // 1..8 rock kind, 9 shard, 10 mine burst, 11 iron clang
+    ROCK_EVENT_X: 550,
+    ROCK_EVENT_Y: 551,
     // co-op player wrapper
     COOP_VERSION: 552,
     COOP_ID: 553,
@@ -134,6 +147,10 @@ export const BLOCKS = Object.freeze({
     PARTICLES: { at: 328, stride: 5, count: 30 },
     HIGHSCORES: { at: 486, stride: 5, count: 5 },
     COOP_STATS: { at: 560, stride: 1, count: 16 },
+    // Per-rock C2 metadata parallel to ROCKS: [kind, hp, state, timer_ms].
+    ROCK_EXTRA: { at: 2070, stride: 4, count: 24 },
+    // Active special rock warnings (comet streak / missile lock): [active, kind, y, ms_left].
+    ROCK_WARNS: { at: 2166, stride: 4, count: 4 },
 });
 
 // Boss detail block. Offsets inside it are relative to BOSS.at.

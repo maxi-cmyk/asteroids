@@ -41,16 +41,35 @@ static void bs_setup(uint8_t kind,
     boss.x = boss.home_x + 160;
     boss.y = boss.home_y;
 }
-static unsigned bs_tier_for(unsigned wave) {
-    return wave >= 5 && wave % 5 == 0   ? (wave / 5 - 1) / 6
-           : wave >= 3 && wave % 5 == 3 ? ((wave - 3) / 5) / 6
-                                        : 0;
+static unsigned prestige_for_wave(unsigned wave) {
+    return wave > 0 ? (wave - 1) / 30 : 0;
 }
+static unsigned lap_wave_for(unsigned wave) {
+    return wave > 0 ? ((wave - 1) % 30) + 1 : 1;
+}
+static unsigned bs_tier_for(unsigned wave) {
+    unsigned raw = wave >= 5 && wave % 5 == 0   ? (wave / 5 - 1) / 6
+                   : wave >= 3 && wave % 5 == 3 ? ((wave - 3) / 5) / 6
+                                                : 0;
+    return min(raw, 3u); // clamp at Tier IV (prestige 3+)
+}
+// C3 boss roster hook:
+//   prestige 0: Act 1 bosses & minis
+//   prestige 1: Campaign 2 (Act 2) bosses & minis (falls back to Act 1 until C3 defines them)
+//   prestige 2+: Act 1 + Act 2 mixed roster (falls back to Act 1 until C3 defines them)
 static uint8_t bs_kind_for(unsigned wave) {
-    if (wave % 5 == 0) {
-        return (wave / 5 - 1) % 6;
+    unsigned lap = lap_wave_for(wave);
+    unsigned prestige = prestige_for_wave(wave);
+    bool is_full = (lap % 5 == 0);
+    unsigned slot = is_full ? (lap / 5 - 1) % 6 : ((lap - 3) / 5) % 6;
+    uint8_t act1 = is_full ? uint8_t(slot) : uint8_t(BK_PICKET + slot);
+    if (prestige == 1) {
+        return act1; // C3 Act 2 roster slot
     }
-    return BK_PICKET + ((wave - 3) / 5) % 6;
+    if (prestige >= 2) {
+        return act1; // C3 Act 1 + Act 2 mix slot
+    }
+    return act1;
 }
 // A wave boss starts with its wave; a mini shares the wave with half the rocks.
 static void boss_begin(unsigned players = 1) {

@@ -18,7 +18,7 @@ import {
 const run = (timeline, wave, time, extra = {}) =>
     timeline.observe({ wave, time, run: true, ...extra });
 
-test('regions cover five waves each, with the last continuing past wave 30', () => {
+test('regions cover five waves each and wrap on every 30-wave prestige lap', () => {
     const edges = [
         [1, 0],
         [5, 0],
@@ -32,8 +32,10 @@ test('regions cover five waves each, with the last continuing past wave 30', () 
         [25, 4],
         [26, 5],
         [30, 5],
-        [31, 5],
-        [400, 5],
+        [31, 0], // Prestige 1 wraps back to Celestial frontier
+        [40, 1], // Prestige 1 wave 10 = Violet orbit
+        [60, 5], // Prestige 1 wave 30 = Outer rift
+        [61, 0], // Prestige 2 wraps back to Celestial frontier
     ];
     for (const [wave, index] of edges)
         assert.equal(regionIndexForWave(wave), index, `wave ${wave}`);
@@ -65,9 +67,11 @@ test('each boundary starts exactly one transition, with the planned gesture or t
         time += 2000;
         assert.equal(lines.progress(time), null);
     }
+    // Wave 30 -> 31 wraps from Outer rift (5) to Celestial frontier (0) with a wrap transition.
     run(lines, 31, (time += 1000));
-    assert.equal(lines.transition, null);
-    assert.equal(lines.index, 5);
+    assert.equal(lines.index, 0);
+    assert.equal(lines.transition.to, 0);
+    assert.equal(lines.transition.from, 5);
 });
 
 test('transitions settle in 450–700 ms and stay frozen while the clock is frozen', () => {

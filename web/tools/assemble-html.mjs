@@ -13,15 +13,20 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // <meta name="build"> the page reads its version from.
 export function assembleHtml(
     file = resolve(root, 'index.html'),
-    { developer = false, build = null } = {},
+    { developer = false, devUnlock = false, build = null } = {},
 ) {
     const include = (_, name) => readFileSync(resolve(root, name), 'utf8');
-    const meta = build
-        ? `<meta name="build" content="${build.id}" data-version="${build.version}" data-commit="${build.commit}" />`
-        : '';
+    const tags = [];
+    if (build)
+        tags.push(
+            `<meta name="build" content="${build.id}" data-version="${build.version}" data-commit="${build.commit}" />`,
+        );
+    if (devUnlock) tags.push('<meta name="dev-unlock" content="1" />');
+    const meta = tags.join('\n        ');
     return readFileSync(file, 'utf8')
         .replace('<!-- @build -->', meta)
         .replace(/^[ \t]*<!-- @include-dev (\S+) -->\n/gm, developer ? include : '')
         .replace(/^[ \t]*<!-- @include (\S+) -->\n/gm, include)
+        .replace(/<!-- @dev-unlock -->([\s\S]*?)<!-- @end-dev-unlock -->/g, devUnlock ? '$1' : '')
         .replace(/<!-- @dev -->([\s\S]*?)<!-- @end-dev -->/g, developer ? '$1' : '');
 }

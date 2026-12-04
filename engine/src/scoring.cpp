@@ -2,10 +2,27 @@
 #include "core/scoring.h"
 
 static ScoringState score_state
-        = {1, SCORE_DEFAULT_MAX_MULTIPLIER, 0, false, 0, 0};
+        = {1, SCORE_DEFAULT_MAX_MULTIPLIER, 0, false, 0, 0, 1};
 
 void scoring_reset() {
     score_reset(&score_state);
+}
+
+void scoring_set_base(uint8_t base_multiplier) {
+    score_set_base(&score_state, base_multiplier);
+}
+
+uint8_t scoring_base() {
+    return score_state.base_multiplier ? score_state.base_multiplier : 1;
+}
+
+uint8_t scoring_max() {
+    return score_state.max_multiplier ? score_state.max_multiplier
+                                      : SCORE_DEFAULT_MAX_MULTIPLIER;
+}
+
+uint32_t scoring_add(uint32_t total, uint32_t delta) {
+    return score_add_clamped(total, delta);
 }
 
 void scoring_update(unsigned long game_ms) {

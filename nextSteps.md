@@ -1,6 +1,6 @@
 # Next steps
 
-Updated 2026-11-23. This file contains remaining work in priority order. Completed work and the
+Updated 2026-12-02. This file contains remaining work in priority order. Completed work and the
 previous full plan are in [the 2026-11-23 archive](docs/nextSteps-2026-11-23.archive.md);
 earlier snapshots remain in `docs/nextSteps-*.archive.md`.
 
@@ -100,126 +100,72 @@ the co-op assist logic belongs in `web/native/coop.h`.
 
 ---
 
-## C2. Endless mode with prestige (planned 2026-11-22, was H5)
+## C2. Endless mode with prestige (completed 2026-12-02, was H5)
 
-**Endless opens once Act 1 is finished.** It is today's 30-wave run that never ends, with the
-prestige rules below. The new rock types are built here first; Act 2 (C3) reuses them.
+**Endless opens once Act 1 is finished.** It is the 30-wave run that never ends, with the
+prestige rules below. The 8 new rock types are built here first (6 Campaign 2 rocks + 2
+Endless-only rocks); Act 2 (C3) reuses the 6 Campaign 2 rocks.
 
-**Today:** after wave 30 the run stays in the Outer rift forever. Bosses come back one tier
-harder every 30 waves (`bs_tier_for` in `native/boss/lifecycle.h` already works out tier
-= (wave − 1) / 30 on boss waves). Rock difficulty stops rising at wave 24, and the chain
-multiplier always restarts at ×1 and caps at ×5 (`engine/core/scoring.c`).
-
-**New rule:** clearing wave 30 starts **prestige 1** at wave 1 in the Celestial frontier, with
-the region themes and music in order again, and **new rock types and patterns**, so no lap
-plays like the one before. Each lap after that is prestige n + 1, with no end. At prestige *n*
-the **base multiplier is n + 1** and the **cap is ×(5 + n)** (settled 2026-11-22): the chain
-starts at ×(n + 1) and drops back to it, never to ×1. A player who has **cleared** a prestige
-level can start a new run there.
+**Implemented layout (settled 2026-12-02):**
+- **Prestige 0 (waves 1–30):** Act 1 rocks and Act 1 bosses.
+- **Prestige 1 (waves 31–60):** Introduces all 6 Campaign 2 rocks across the six 5-wave regions
+  (Region 1 Comet, Region 2 Missile, Region 3 Cluster rock, Region 4 Iron rock, Region 5 Mine,
+  Region 6 Magnet rock), with a C3 boss-roster hook in `native/boss/lifecycle.h` (falling back
+  to Act 1 bosses until C3 adds the 6 Act 2 bosses).
+- **Prestige 2 (waves 61–90):** Adds the 2 Endless-only rocks (Swarm & Phase rock) alongside all
+  6 Campaign 2 rocks, and wires the C3 Act 1 + Act 2 mixed boss-roster hook (Act 1 fallback
+  until C3).
+- **Prestige 3+ (waves 91+):** Remix laps mixing all 8 rock types + formations and +8% speed per
+  prestige up to cap; boss tier clamps at Tier IV.
+- At prestige *n*, the **base multiplier is `n + 1`** (clamped at ×99) and the **cap is `×(5 + n)`**,
+  with 32-bit saturating score arithmetic.
+- Also fixed the `"LASER READY"` flash bug (`src/render/layers/players.mjs` now displays the
+  equipped secondary's name) and added `npm start dev` (port `4174`, isolated storage, subtle
+  `DEV` badge, test WASM enabled, and all Act 1 levels, Endless, ships/weapons/hulls, and
+  Prestige starts P0–P9 unlocked).
 
 **C2.1 Engine: the lap and the multiplier**
-- [ ] Keep one absolute wave count inside the engine (wave 37 = prestige 1, wave 7), so boss
-  tiers, records and replays need no second counter. Derive `prestige = (wave − 1) / 30` and
-  `lap_wave = (wave − 1) % 30 + 1`; regions, boss kinds and mini-bosses use `lap_wave`. Boss
-  tiers already follow the prestige level, but nothing caps them today (wave 121 would ask for
-  tier V): clamp at IV, or decide what tier V+ means.
-- [ ] Scoring (`engine/core/scoring.c`, so the ESP32 can reuse it): `score_set_base(state, base)`;
-  `score_reset` returns to the base; the cap is base + 4. Clamp the base at ×99 and the score
-  at the 32-bit maximum (saturating, never wrapping). Host tests.
-- [ ] Scene: `PRESTIGE` and `LAP_WAVE` fields (named in `scene-layout.mjs`); `WAVE` stays
-  absolute. Scene golden updated.
+- [x] One absolute wave count inside the engine (`prestige = (wave - 1) / 30`, `lap_wave = (wave - 1) % 30 + 1`); regions, boss kinds and mini-bosses read `lap_wave`; boss tiers clamp at IV (`tier = 3`); C3 boss-roster hook wired in `web/native/boss/lifecycle.h`.
+- [x] Scoring (`engine/core/scoring.c`, shared with ESP32): `score_set_base(state, base)`, `score_reset` returns to base, cap is `base + 4`, base clamped at ×99, 32-bit saturating `score_add_clamped` and `score_award_ex`. Host tests in `engine/tests/host/core_test.c`.
+- [x] Scene: `PRESTIGE`, `LAP_WAVE`, `START_PRESTIGE`, `PRESTIGE_CARD_*`, `CALM_FORCES`, `ROCK_EVENT_*`, plus `ROCK_EXTRA` and `ROCK_WARNS` blocks in `scene-layout.mjs` and `web/native/scene.h`. Scene golden updated.
 
-**C2.2 New rock types, one per prestige level.** Each lap adds one new type on top of the
-ones before, and shows it from its first waves. Every type follows the fairness rules: a warning
-of at least 700 ms before it can hurt, a shape that reads without colour, one hit or a clearly
-shown health, nothing lethal off-screen. Proposed order (to tune; each is one engine kind plus a
-painter and a sound):
+**C2.2 New rock types (approved pixel-art drafts in `web/assets/rocks/drafts/`, shipped atlas `web/assets/rocks.png` + `rocks.json`).**
 
-| Prestige | New type | What it does | Counterplay |
-| --- | --- | --- | --- |
-| 14 | **Comet** | small, fast, straight; a glowing streak warns of its line 0.8 s ahead | step off the line; one hit |
-| 15 | **Missile** | launched from the right edge, turns toward the ship at a limited rate, burns out after 4 s | outturn it or shoot it (one hit) |
-| 16 | **Cluster rock** | a big rock that bursts into a ring of 6 fast shards when it breaks | break it far away, or dodge the ring |
-| 17 | **Iron rock** | takes 3 hits (cracks show each one); the laser breaks it at once | focus fire or spend the laser |
-| 18 | **Mine** | drifts slowly, pulses, then bursts into a short ring of shots unless shot first | shoot it early, or keep away from the ring |
-| 19 | **Magnet rock** | pulls the ship gently toward it (none under calm forces) | fly against the pull; shoot it first |
-| 20 | **Swarm** | 5–8 tiny drones flying in formation (line, V, wave) | sweep them; multishot shines |
-| 21 | **Phase rock** | blinks between solid and ghost on a visible rhythm; only solid ones hurt or can be hit | time the shots |
-| 9+ | **Remix** | no new type: every type so far, in new mixes and heavier waves | |
+| Group | Debut | Type | What it does | Counterplay |
+| --- | --- | --- | --- | --- |
+| Campaign 2 | P1 R1 (W1–5) | **Comet** | small, fast, straight; 0.8 s glowing streak line warning | step off the line; one hit (2×) |
+| Campaign 2 | P1 R2 (W6–10) | **Missile** | 0.7 s lock warning, homes at limited turn rate, sputters & burns out at 4 s | outturn or shoot it (one hit, 3×) |
+| Campaign 2 | P1 R3 (W11–15) | **Cluster rock** | 6 clumped mini-rocks bursting into a ring of 6 fast shards | break far away or dodge ring (2× + 1×/shard) |
+| Campaign 2 | P1 R4 (W16–20) | **Iron rock** | riveted steel boulder taking 3 hits (dents/cracks per hit); Beam breaks it at once | focus fire or spend Beam (4×) |
+| Campaign 2 | P1 R5 (W21–25) | **Mine** | drifts slowly, pulses warning stages, bursts into 8 short-range shots | shoot early or stay clear (2×) |
+| Campaign 2 | P1 R6 (W26–30) | **Magnet rock** | horseshoe magnet gently pulling ship (off under calm forces) | fly against pull; shoot first (2×) |
+| Endless-only | P2 (W1) | **Swarm** | 5–6 tiny drones flying in Line, V or Wave formation | sweep them; multishot shines (1×/drone) |
+| Endless-only | P2 (W1) | **Phase rock** | blinks solid / phase-out / intangible ghost / 0.8 s phase-in telegraph | time shots while solid (2×) |
 
-- [ ] **Patterns never repeat a lap:** each wave's spawn list comes from `(lap_wave, prestige)`
-  and the run seed. Each prestige also adds formations (walls with a gap, V, spirals, crossing
-  streams, an escort of comets around an iron rock). The share of new types rises over the
-  lap, and the overall speed rises 8 % per prestige up to a cap. Still deterministic, so
-  replays hold.
-- [ ] **Engine:** rock kinds live in the web layer (`native/`), not `engine/src/asteroid.cpp`, which the
-  ESP32 shares (M8 decides later whether any move to the handheld). The scene's rock block
-  (stride 8) has no spare slot: put the kind in the `active` value (0 empty, 1 + kind), or
-  widen the stride to 10 with a health and a timer slot (scene golden and layout test change).
-- [ ] **Scoring per kind** (proposed): comet 2×, missile 3×, iron 4×, mine 2×, swarm drone 1×
-  of a small rock, all times the multiplier.
-- [ ] **Art and sound:** pixel painters in `src/render/layers/` (generated where it fits),
-  one sound per type, the death bursts; the field guide gets a "Rocks" page.
-- [ ] **First meeting:** the prestige card shows each new type (C2.4); Help explains them all.
+- [x] **Patterns never repeat a lap:** deterministic wave & formation generator in `web/native/rocks.h` keyed on `(run_seed, prestige, lap_wave, spawn_idx)` (+8% speed per prestige capped at +64%); lazy seed draw preserves bit-exact Act 1 / P0 PRNG streams.
+- [x] **Engine:** rock kinds live in `web/native/rocks.h` (`engine/src/asteroid.cpp` untouched for ESP32); scene carries parallel `ROCK_EXTRA` (kind, hp, state, timer) and `ROCK_WARNS` blocks.
+- [x] **Scoring per kind:** Comet 2×, Missile 3×, Cluster 2× (+ 1×/shard), Iron 4×, Mine 2×, Magnet 2×, Swarm drone 1×, Phase 2× of `SCORE_SMALL`, times multiplier.
+- [x] **Art and sound:** `tools/make-rock-drafts.py` → `tools/make-rocks.py` → `assets/rocks.png` + `rocks.json`; `RockLayer` & `SpawnWarningLayer` in `src/render/layers/world.mjs`; per-kind synth cues in `src/audio/audio.mjs`; demo pilot (`src/demo/pilot.mjs`) skips ghost Phase rocks and prioritizes missiles/mines.
+- [x] **First meeting:** prestige & P1 region cards (`PrestigeCardLayer`) introduce each rock; Help explains all 8 rock types.
 
 **C2.3 Starting at a prestige level**
-- [ ] A level counts as **cleared** when its wave 30 falls in a real run (not practice, not the
-  demo). Each profile stores its highest cleared prestige (records, a new part of the R4 save;
-  merge keeps the larger).
-- [ ] Play → Endless shows **Start at** only once a level is cleared: *Prestige 0* and
-  every cleared level (cleared prestige 1 → you may start at prestige 1). It remembers the last
-  choice. Local co-op offers the lower of the two profiles' levels.
-- [ ] Starting at prestige *n* begins at wave 1 of that lap (absolute wave 30n + 1) with the
-  normal lives and no pickups, and the base multiplier ×(n + 1) from the first rock.
-  `web_start` gains the start level (recorded in replays).
-- [ ] Records: the top-five tables stay one list per mode, with each entry marked by its start
-  level ("from P2"); personal bests note it too. Open question: separate boards per start level
-  instead?
+- [x] Reaching Prestige *N* (clearing wave `30*N` in a real run, never practice or demo) unlocks starting at Prestige *N*. Stored per profile (`maxPrestige`, `clearedPrestige`, `lastStartPrestige` in campaign save; merge keeps larger).
+- [x] Play → Endless shows **Start at** (`Prestige 0`..`Prestige N`) once unlocked, remembers last choice, and uses the lower of the two profiles' levels in local co-op.
+- [x] Starting at Prestige *N* begins at absolute wave `30N + 1` with normal lives, no pickups, and base multiplier `×(N + 1)` via `web_start_prestige` / `web_coop_start_prestige` (recorded & replayed bit-for-bit).
+- [x] Records: **separate top-five leaderboards per starting prestige level** (`P0` uses legacy tables unchanged; `P1+` stored in `src/state/prestige-boards.mjs`, exported/imported/merged in `src/state/save.mjs`).
 
 **C2.4 Presentation**
-- [ ] **The prestige card** (settled 2026-11-22), after the Zodiarch on wave 30. Rocks are
-  held off while it shows:
-  - **0–5 s:** **PRESTIGE 1**, nothing else (the same family as the boss intro card).
-  - **Then, briefly (about 2.5 s):** the new rock type, animated as it flies in play, with one
-    sentence of **six words or fewer**. Proposed lines:
+- [x] **Prestige & P1 region cards** (`PrestigeCardLayer` in `src/render/layers/screens.mjs`):
+  - **0–5 s:** `PRESTIGE N` title alone (unskippable by fire).
+  - **Then ~2.5 s (skippable by fire):** P1 shows Comet (then brief skippable cards at P1 regions 2–6 for Missile, Cluster, Iron, Mine, Magnet); P2 shows Swarm & Phase rock together; P3+ ends at 5 s. Reduced motion holds sprites still. Every line is one sentence of six words or fewer (checked by test).
+  - Region wrap Outer rift → Celestial frontier in `src/render/regions.mjs` (`regionIndexForWave` wraps via `lap_wave`; `RegionTimeline` wraps forward on wave 30 → 31 without firing on backward retries).
+- [x] HUD: `P1 · WAVE 07` at prestige ≥ 1 (`WAVE 07` at prestige 0), in both solo and co-op.
+- [x] `regionForWave`, music (`soundtrack.mjs`), and `MenuLook` (`regionsReached`) handle wrapped lap waves cleanly.
+- [x] Results and Records format waves as `P2 · W14`, note `from P#`, show separate prestige leaderboards, and display `Highest prestige` & `Cleared prestige`.
+- [x] Practice (H3): Waves drill accepts Prestige + Wave (`P0`–`P4`, wave 1–30), and the new **Rocks** drill spawns any of the 8 new rock types solo (`web_practice_rock`).
+- [x] Help: updated Endless & Prestige card plus full Prestige rocks guide.
 
-    | Prestige | Rock | Line |
-    | --- | --- | --- |
-    | 1 | Comet | Comets streak by on glowing trails. |
-    | 2 | Missile | Missiles chase you until shot down. |
-    | 3 | Cluster rock | Cluster rocks burst into shards. |
-    | 4 | Iron rock | Iron rocks take three hits. |
-    | 5 | Mine | Shoot mines before they burst. |
-    | 6 | Magnet rock | Magnet rocks pull your ship. |
-    | 7 | Swarm | Swarms fly in tight formation. |
-    | 8 | Phase rock | Phase rocks hurt only when solid. |
-    | 9+ | none | no second panel; the card ends at 5 s |
-
-  - Then the region transition Outer rift → Celestial frontier, which needs a wrap gesture in
-    `src/render/regions.mjs` (today `regionForWave` stops at the rift).
-  - A run started at a prestige level shows the same card. A start at P3 shows comets,
-    missiles and cluster rocks together under one line ("Watch out for these new rocks.").
-  - Any fire press skips the explanation, never the 5 s title. With reduced motion the rock is
-    shown still. A test checks every line is one sentence of six words or fewer.
-  - This replaces the open question about a first-meeting tag: the card is the introduction.
-- [ ] HUD: "P1 · WAVE 7" (just "WAVE 7" before prestige 1).
-- [ ] `regionForWave`, music and menu look "furthest region reached" read the lap wave.
-- [ ] Results and Records: highest wave shown as "P2 · W14"; personal bests "highest prestige"
-  and "highest prestige cleared". The stored wave stays absolute, so old saves need no change.
-- [ ] Practice (H3): the Waves drill takes a prestige level, and a "Rocks" drill shows each
-  type on its own.
-- [ ] Help: prestige, the base multiplier, starting levels and the rock types.
-
-**Interactions:** co-op shares the lap and both chains use the same base; S2's maximum-combo
-bonus keys on the current cap (5 + n), not ×5; the demo keeps lives forever, so it will reach
-prestige and the new rocks (the demo pilot, H4, must learn to read rock kinds and dodge
-missiles); the boss bot gets a run with new rock types in its wave tests.
-
-**Tests:** wave 30 → prestige 1 wave 1 (region, boss kind, tier); no two laps produce the same
-spawn list; each rock type's warning, health, scoring and burst; magnet off under calm forces;
-multiplier base, cap and reset at n = 0, 1, 4, 98, 99; score saturation; start-at-level
-unlocking (practice and demo never clear a level), its replay, and the save merge; old saves load
-with nothing cleared.
+**Tests:** `tests/prestige-c2.test.mjs`, `tests/dev-and-secondary.test.mjs`, `engine/tests/host/core_test.c`, plus updated `regions.test.mjs`, `audio.test.mjs`, `practice-range.test.mjs`, `practice-ui.test.mjs`, `campaign/saves.mjs`, and `scene-golden.test.mjs`.
 
 ---
 
@@ -234,6 +180,247 @@ with nothing cleared.
   the usual storyboard → your approval → build steps. Not before.
 - [ ] Endless adds the Act 2 bosses to its rotation once they exist.
 - [ ] Stars, progress, saves and screens as in Act 1.
+
+### C3.1 Act 2 boss storyboard (draft 2026-12-04, awaiting approval)
+
+Names are working names. Every design is original: no names, looks or lines borrowed from
+existing characters or franchises. The level's rock appears in the fight as support (ammo,
+debris, scenery); it does not set the boss's mechanic. All Act 1 rules in `web/COMBAT.md`
+(*Bosses and mini-bosses*) hold unless an entry below lists an **exception** for approval.
+
+| # | Region remix | Rock | Boss | Signature rule | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Celestial frontier | Comet | **Syzygy** | three bodies; kill order picks the final phase | draft |
+| 2 | Violet orbit | Missile | **Puppeteer** | cut the strings, then fight the hands | draft |
+| 3 | Ember orbit | Cluster | **Hourglass** | damage rewinds unless locked in at the neck | draft (chosen 2026-12-04) |
+| 4 | Ruined moon | Iron | **Ironclad** (mech) | armour plates take 3 hits each; Beam strips one | draft |
+| 5 | Lunar passage | Mine | **Umbra** (evil twin) | copies your loadout; mirrors, then echoes, then hunts | draft |
+| 6 | Outer rift | Magnet | **Arbiter** (three-faced judge) | only the face turned to you can be hurt; scales pull | draft |
+
+Arc: three bodies open the act and three faces close it. Puppeteer, Hourglass and Umbra all ask
+who is in control (strings, time, your own ship) on the way to the verdict.
+
+#### 1. Syzygy: three bodies (Celestial frontier remix, comet)
+
+**Look:** three small stars of different kinds looping round each other in a chaotic,
+figure-eight-ish dance, faint orbit trails behind them. Red giant (big, slow, glowing), blue
+dwarf (small, fast, crystalline), white remnant (tiny, dense, ringed, light bends round it).
+
+**Health:** the design-hit pool is split across the bodies (red 40%, blue 30%, white 30%). Any
+body can be shot at any time. The orbit is scripted but looks chaotic (deterministic per seed),
+kept inside the right 55%.
+
+**States:**
+- **Entrance (1.4 s):** the three fall in from the right and lock into orbit; harmless.
+- **Three bodies:** each body fires its own attack on its own timer (staggered so two never start
+  together), and the dance brings them into line about every 10–14 s.
+- **Alignment (syzygy):** a faint line joins the bodies as they converge, brightening over
+  900 ms (dashed amber lane warning along that line); then a **solar flare** lane fires along
+  the line across the whole field, ~1 s. During the flare all three bodies are exposed and take
+  double.
+- **Body destroyed:** it bursts into a **shockwave** ring (700 ms ring warning, gap facing the
+  open field) and throws out 3–5 **comets** (normal comet streak warnings, 0.8 s). Comets score
+  as comets.
+- **Two bodies (binary):** alignment no longer means anything (two bodies are always in line),
+  so it is replaced by the **tether**: a beam strung between the two bodies that sweeps as
+  they circle (900 ms dashed warning on the tether segment; it only exists between the bodies,
+  never edge to edge). Remaining bodies' timers speed up 15%.
+- **One body (final phase, set by which survives):**
+  - **Red survives, Nova:** swells to ~1.6× size (bigger target), flares more often, and a nova
+    countdown (10 s, shown as a ring of sunspots going out) begins. Kill it before zero, or
+    survive the **nova**: three expanding rings, each with one gap in a different place (700 ms
+    warnings, 0.8 s apart). After a nova it shrinks to an ember with whatever health it had and
+    restarts a longer countdown.
+  - **Blue survives, Shatter:** breaks into 5 crystal shards orbiting an empty centre. Each shard
+    has a small health pool; shards fire needle shots in turn; the last shard alive is the
+    "heart" and takes double. Shards reform into one body (and regain 20% of the pool) if fewer
+    than 2 are broken within 15 s.
+  - **White survives, Well:** collapses into a gravity well: gently pulls the ship toward it
+    (off under calm forces) and bends your shots and nearby rocks around it, so you aim off-centre.
+    Emits accretion rings (700 ms) and flings captured comets back out along their marked streaks.
+
+**Projectiles and hazards:**
+| Source | Attack | Telegraph | Notes |
+| --- | --- | --- | --- |
+| Red | **Prominence arc**: 8–10 shots loop out and fall back toward the body | dotted arc | slow, wide; blocks space |
+| Red | **Sunspot burst**: 3-way spread from a spot on its surface | dotted arc | |
+| Blue | **Needles**: 3 fast aimed shots | thin red line | the precision threat |
+| Blue | **Crystal spray**: 6 shards in a fan that split once | dotted arc | |
+| White | **Pulsar sweep**: two opposed beams rotate a quarter turn | dashed amber, 900 ms | at most one beam pair live |
+| White | **Lensing**: nearby shots (yours and its own) curve round it for 2 s | ring shimmer | not lethal by itself |
+| All | **Solar flare** (alignment), **tether** (binary), **shockwave + comets** (body death) | as above | |
+
+**Tiers:** II, shorter alignment gaps; III, flares leave a 2 s afterglow lane (non-lethal, blocks
+shots); IV, the dead body's comets home slightly.
+**Defeat:** the last body goes out in its own way (red novas harmlessly, blue scatters, white winks
+out with a lensing flash). **Achievement idea:** "Kill order": finish with each of the three as
+the survivor.
+
+#### 2. Puppeteer (Violet orbit remix, missile)
+
+**Look:** a jointed wooden-and-brass marionette fighter in the arena; above it, two large
+gloved hands at the top edge of the field (right side) hold a crossbar with five glowing strings
+(head, two arms, two legs).
+
+**Health:** phase 1 health is the **strings**; the puppet's body is unhurt by shots (it
+flinches but takes nothing). Phase 2 health is the **two hands** (equal pools; the laser counts
+fully on a hand).
+
+**States:**
+- **Entrance:** the crossbar lowers from the top; the puppet is jerked upright.
+- **Phase 1, the show:** the hands work the puppet. Each string is a thin target with its own
+  pool (laser cuts every string it crosses). Cutting a string makes that part go limp and
+  **silences the attacks it drives** (arms: missiles/blade; legs: kicks; head: spin).
+  Tier II+: once per phase a hand slowly reaches to re-tie a cut string (1.5 s, visible): shoot
+  the hand to stop it.
+- **Collapse:** when the last string goes, the puppet drops in a heap (harmless, 1.5 s) and the
+  hands let go of the bar.
+- **Phase 2, the hands:** the hands come down into the arena and fight themselves.
+- **One hand left:** the other hand clenches and speeds up 20%. Optional (decide at storyboard):
+  it picks up the broken puppet by one string and swings it as a **flail**.
+
+**Projectiles and hazards:**
+| Phase | Attack | Telegraph | Notes |
+| --- | --- | --- | --- |
+| 1 (arms) | **Arm missiles**: 2–4 homing missiles, limited turn, burn out at 4 s (as missile rocks) | 0.7 s lock warning | shootable, one hit |
+| 1 (arms) | **Blade swing**: the puppet slashes a short arc in front of it | dotted arc | close range |
+| 1 (legs) | **Kick lane**: the puppet is yanked across a lane | dashed amber, 900 ms | body crosses the field (exception, like the Bastion run) |
+| 1 (head) | **Spin**: head spins, 12-shot ring | 700 ms ring | |
+| 2 | **Grab**: a hand closes over an area near you | pink ring, 900 ms | caught = hit |
+| 2 | **Flick**: flicks 3 missiles or a missile rock across the field | thin red line | |
+| 2 | **Slam**: palm comes down along a lane | dashed amber, 900 ms | leaves no hazard |
+| 2 | **Snap**: finger snap, ring of shots | 700 ms ring | |
+| 2 (one hand) | **Flail** (optional): circular sweep with the puppet on a string | dotted arc of the swing | at most one revolution per attack |
+
+**Exceptions to approve:** the hands sit at the top edge in phase 1 and leave the right 55% in
+phase 2 (grab and slam reach toward you); the repel rule applies to the hands, not the puppet.
+**Defeat:** the hands go limp, the strings drop, a curtain falls across the screen.
+**Achievement idea:** cut every string before any arm missile is fired.
+
+#### 3. Hourglass (Ember orbit remix, cluster)
+
+**Look:** a tall brass hourglass with glowing ember sand; a pendulum below it.
+
+**Signature rule:** damage dealt shows as ghost health for 3 s. A hit on the **neck** (narrow,
+between the bulbs) within that time locks in everything in ghost; otherwise the ghost health
+rewinds. The laser locks in what it deals.
+
+**States:** entrance; **phase 1** (sand falls top→bottom, ~14 s); **flip** (it turns over, harmless
+1.5 s, the neck is exposed and takes double); **phase 2** (faster sand, adds echo); **phase 3** (cracked
+glass, sand leaks as cluster rocks, rewind window drops to 2 s).
+
+**Projectiles:** **sand rain** (cluster rocks fall from marked columns and burst into shards);
+**pendulum** (a lane sweeps in an arc, dashed warning); **time echo** (your shots from 3 s ago are
+replayed back at you from its side, shown as faded copies 700 ms before they turn hostile);
+**slow field** (a marked circle where your ship and shots slow down for 3 s; not lethal).
+
+**Defeat:** the glass cracks across, the sand freezes mid-fall, then everything pours out at
+once. **Achievement idea:** never let any damage rewind.
+
+#### 4. Ironclad: the mech (Ruined moon remix, iron)
+
+**Look:** an original humanoid war mech, blocky riveted plates, a shield on one arm, a rifle and
+an energy blade on the other, thrusters on its back. Original design; no borrowed silhouettes.
+
+**Health:** the core sits under **six armour plates** (chest, two shoulders, two thighs,
+helmet). Each plate takes 3 hits (dents, cracks, falls; like iron rocks), and the **Beam strips a
+plate at once**. Shots on armour deal nothing to the core; a stripped area exposes the core
+behind it (half damage, chest full damage). Losing a shoulder plate weakens that arm's attacks.
+
+**States:**
+- **Entrance:** drops in on thrusters, lands with a dust ring (harmless).
+- **Phase 1, armoured:** slow and heavy; rifle, missiles, shield.
+- **Phase 2 (chest exposed or 50% health):** draws the blade; adds the dash.
+- **Phase 3, armour purge (25%):** blows off all remaining plates (each flies off as a small
+  **iron rock** you can break for score), core fully exposed; moves faster, shorter rests.
+
+**Projectiles and hazards:**
+| Attack | Telegraph | Notes |
+| --- | --- | --- |
+| **Rifle burst**: 3 aimed bursts of 3 shots | thin red line | |
+| **Missile salvo**: 6 homing missiles from the shoulders, burn out at 4 s | 0.7 s lock | a missing shoulder plate halves it |
+| **Shield wall**: raises the shield; your shots reflect for 2 s | shield glows | the core is safe; aim at plates |
+| **Blade dash**: thrusts across a lane edge to edge | dashed amber, 900 ms | body crosses the field (exception, as Bastion) |
+| **Blade sweep** (phase 3): a wide arc in front | dotted arc | |
+| **Ground pound**: shock ring with one gap | 700 ms ring | |
+
+**Defeat:** the core overloads, the thrusters sputter, and it topples, coming apart in a chain of
+explosions. **Achievement idea:** strip all six plates with the Beam only.
+
+#### 5. Umbra: the evil twin (Lunar passage remix, mine)
+
+**Look:** your own hull, primary and secondary, drawn in inverted colours with a dark outline and
+a trail; it copies your current loadout at the start of the fight (hull, primary, secondary,
+paint inverted). In co-op each pilot gets their own Umbra with half the health pool.
+
+**Health:** ordinary design hits; it can use your **L1 shield** (it raises it when your shots
+line up for 0.5 s; the shield glows 300 ms first). Your laser counts as usual.
+
+**States:**
+- **Entrance:** a reflection forms in the moon's surface and peels off; harmless.
+- **Phase 1, mirror:** it moves as your mirror image across the field's vertical centre line
+  (you set its position; it stays at your height). It fires your primary at you on a beat, with
+  a red aim line.
+- **Phase 2, echo:** it flies the path you flew 2 s ago, firing where you fired; you dodge your
+  own past.
+- **Phase 3, hunt:** it moves on its own, keeps to range, uses your secondary and lays **mines**.
+
+**Projectiles and hazards:**
+| Attack | Telegraph | Notes |
+| --- | --- | --- |
+| **Mirror fire**: your primary, aimed | thin red line | rate below yours |
+| **Echo fire**: replays your shots from 2 s ago | faded copies, 700 ms | |
+| **Secondary copy**: whatever you have equipped (laser = full-length beam) | that weapon's own telegraph, never under 900 ms for beams | |
+| **Mine field**: drops 3–5 mines (as mine rocks: pulse warnings, 8-shot burst) | mine pulses | at most 6 live hazards still holds |
+| **Shield** | 300 ms glow | blocks your shots for 1.5 s, then a cooldown |
+
+**Exceptions to approve:** it leaves the right 55% (phase 1 sits on the mirror side; phases 2–3
+roam freely); the repel rule is off for this fight; contact with it is a hit.
+**Defeat:** it shatters like a mirror, the pieces showing your ship from different angles.
+**Achievement idea:** win without using your secondary.
+
+#### 6. Arbiter: the three-faced judge (Outer rift remix, magnet), final boss
+
+**Look:** a huge robed head with three faces on a slowly turning crown (Wrath red, Law blue,
+Mercy gold), hovering over a set of cosmic scales whose two pans hang at the top and bottom of
+the right side.
+
+**Health:** only the **face turned toward you** can be hurt; the head turns to a new face every
+verdict (about 12 s, a chime and a 900 ms turn). Wrath and Law take damage; **Mercy cannot**:
+shooting Mercy adds weight to your pan ("contempt"), which strengthens the next pull.
+
+**The scales:** after each verdict the scales tip (900 ms arrow warning) and **pull** the ship
+gently toward the heavier pan for 3 s (off under calm forces, like Libra). The pans drop
+**magnet rocks**.
+
+**States:**
+- **Entrance:** the scales lower in, the faces open their eyes one by one.
+- **Phase 1, hearing:** faces rotate in order; one attack set per face.
+- **Phase 2, sentencing (50%):** faces rotate in random order; verdicts shorten to 9 s.
+- **Phase 3, final judgement (25%):** the three faces separate into three heads (an echo of
+  Syzygy) that fight together, each with its face's attacks at reduced rate. Mercy's head can now
+  be hurt. Destroying a head removes its attack set.
+
+**Projectiles and hazards:**
+| Face | Attack | Telegraph | Notes |
+| --- | --- | --- | --- |
+| Wrath | **Gavel slam**: a lane slams down | dashed amber, 900 ms | |
+| Wrath | **Fury barrage**: 3 waves of 8-shot spreads | dotted arc | |
+| Law | **Cell**: bars (lanes) close round you with one marked exit | dashed amber, 900 ms | the 42 px channel is the exit |
+| Law | **Sentence**: marks your row; after 1.5 s a line of shots fills it | thin red line | |
+| Mercy | **Pardon orbs**: slow, wide, gentle spread that crowds space | dotted arc | dense but slow |
+| Mercy | **Absolution**: heals 5% unless you break its orb within 4 s | glowing orb | the orb is a target |
+| Scales | **Pull** toward the heavier pan; **magnet rocks** from the pans | arrow, 900 ms | calm forces turns the pull off |
+
+**Defeat:** the scales level, the faces close one by one, and the head breaks into light. Act 2
+end card. **Achievement idea:** never shoot Mercy before phase 3.
+
+#### Still to do before build
+- [ ] Approve or reject each **exception** above (Puppeteer hands, Umbra roaming, kick and
+  dash lanes).
+- [ ] Storyboards with art per boss (look, every state, every projectile), then approval.
+- [ ] Six Act 2 minis, designed after the bosses.
+- [ ] Bot times and the difficulty table once built (`node tests/boss-baseline.mjs`).
 
 ---
 

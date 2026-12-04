@@ -94,6 +94,18 @@ static void scene_core(float *scene) {
     scene[SCENE_BONUS_X] = combat.bonus_x;
     scene[SCENE_BONUS_Y] = combat.bonus_y;
     scene[SCENE_BONUS_SEQ] = combat.bonus_seq;
+    scene[SCENE_PRESTIGE] = prestige_for_wave(wave_number);
+    scene[SCENE_LAP_WAVE] = lap_wave_for(wave_number);
+    scene[SCENE_START_PRESTIGE] = run_start_prestige;
+    scene[SCENE_PRESTIGE_CARD_MS] = prestige_card_ms;
+    scene[SCENE_PRESTIGE_CARD_DURATION] = prestige_card_duration;
+    scene[SCENE_PRESTIGE_CARD_KIND] = prestige_card_kind;
+    scene[SCENE_PRESTIGE_CARD_NUM] = prestige_card_num;
+    scene[SCENE_CALM_FORCES] = boss_assist_calm ? 1 : 0;
+    scene[SCENE_ROCK_EVENT_SEQ] = rock_event_seq;
+    scene[SCENE_ROCK_EVENT_KIND] = rock_event_kind;
+    scene[SCENE_ROCK_EVENT_X] = rock_event_x;
+    scene[SCENE_ROCK_EVENT_Y] = rock_event_y;
     scene[SCENE_PRACTICE_GOALS] = practice_goals;
     scene[SCENE_PRACTICE_ROCKS] = practice_mode ? practice_rocks : 0;
     scene[SCENE_PRACTICE_HITS] = practice_mode ? practice_hits : 0;
@@ -287,6 +299,24 @@ static void scene_fill(float *scene) {
             out[9] = p.vy;
         }
     }
+        for (int i = 0; i < SCENE_ROCK_EXTRA_COUNT; i++) {
+            float *out = scene + SCENE_ROCK_EXTRA_AT + i * SCENE_ROCK_EXTRA_STRIDE;
+            if (rocks[i].active) {
+                out[0] = rock_meta[i].kind;
+                out[1] = rock_meta[i].hp;
+                out[2] = rock_meta[i].state;
+                out[3] = rock_meta[i].timer_ms;
+            }
+        }
+        for (unsigned i = 0; i < SCENE_ROCK_WARNS_COUNT; i++) {
+            float *out = scene + SCENE_ROCK_WARNS_AT + i * SCENE_ROCK_WARNS_STRIDE;
+            if (i < ROCK_WARN_MAX && rock_warns[i].active) {
+                out[0] = 1;
+                out[1] = rock_warns[i].kind;
+                out[2] = rock_warns[i].y;
+                out[3] = rock_warns[i].ms_left;
+            }
+        }
 #endif
     scene_highscores(scene);
 }

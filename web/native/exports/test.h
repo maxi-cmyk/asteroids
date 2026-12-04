@@ -236,6 +236,29 @@ void web_test_boss_set(int field, float value) {
 void web_test_pickup(int kind) {
     pickup = {ship.position_x, ship.position_y, PickupKind(kind), true};
 }
+void web_test_spawn_rock(int kind, float x, float y, float vx, float vy) {
+#ifdef WEB_HD
+    rock_spawn_special(uint8_t(kind), x, y, vx, vy);
+#else
+    (void)kind;
+    (void)x;
+    (void)y;
+    (void)vx;
+    (void)vy;
+#endif
+}
+void web_test_set_wave(int wave) {
+#ifdef WEB_HD
+    wave_number = uint16_t(constrain(wave, 1, 60000));
+    prepare_wave(game_ms);
+    rock_sync_scoring_base();
+    if (coop_active) {
+        coop_sync_prestige_base();
+    }
+#else
+    (void)wave;
+#endif
+}
 void web_test_overlap() {
     ship.invincible_left = 0;
     spawn_asteroid(ship.position_x, ship.position_y, AST_SMALL, 0, 0);
@@ -248,6 +271,7 @@ void web_scenario(int scenario) {
     ship.invincible_left = 0;
 #ifdef WEB_HD
     combat_reset();
+    rocks_clear_meta();
     boss = {};
 #endif
     if (scenario == 1) {

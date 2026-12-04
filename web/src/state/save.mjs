@@ -11,6 +11,12 @@ import { HANGAR_KEY, loadHangar, isHull, DEFAULT_HULL } from './hangar.mjs';
 import { SETTINGS_KEY, loadProfiles } from './settings.mjs';
 import { UNLOCKS_KEY } from '../boss/unlocks.mjs';
 import { CAMPAIGN_KEY, normalizeProfile, mergeProfiles } from './campaign-data.mjs';
+import {
+    PRESTIGE_SCORES_KEY,
+    PrestigeBoards,
+    mergePrestigeBoards,
+    sanitizePrestigeBoards,
+} from './prestige-boards.mjs';
 
 export const SAVE_FORMAT = 1;
 export const SAVE_GAME = 'asteroids-oled-web';
@@ -101,6 +107,7 @@ export function readSave(storage) {
             oled: decodeScores(readJson(storage, SCORE_KEYS.oled)),
         },
         coopScores: COOP_SCORE_KEYS.map((_, ff) => new CoopLeaderboard(storage, !!ff).entries),
+        prestigeScores: new PrestigeBoards(storage).data,
         records: new PersonalBests(storage).profiles,
         bossDefeats: new BossRecords(storage).profiles,
         campaign: [0, 1].map((i) =>
@@ -142,6 +149,7 @@ export function parseSave(text) {
     COOP_SCORE_KEYS.forEach((key, ff) =>
         put(key, { version: 1, entries: mergeTopFive(list(data.coopScores?.[ff]), [], 1999998) }),
     );
+    if (data.prestigeScores) put(PRESTIGE_SCORES_KEY, sanitizePrestigeBoards(data.prestigeScores));
     put(RECORDS_KEY, { version: 1, profiles: pair(data.records) });
     put(BOSS_RECORDS_KEY, { version: 1, profiles: pair(data.bossDefeats) });
     // A save from before the campaign has no such part: it reads back as no progress.
@@ -184,6 +192,7 @@ export function writeSaveDetailed(storage, save) {
         [SCORE_KEYS.hd, encodeScores(save.scores.hd)],
         [SCORE_KEYS.oled, encodeScores(save.scores.oled)],
         ...COOP_SCORE_KEYS.map((key, ff) => [key, { version: 1, entries: save.coopScores[ff] }]),
+        [PRESTIGE_SCORES_KEY, sanitizePrestigeBoards(save.prestigeScores)],
         [RECORDS_KEY, { version: 1, profiles: save.records }],
         [BOSS_RECORDS_KEY, { version: 1, profiles: save.bossDefeats }],
         [CAMPAIGN_KEY, { version: 1, profiles: save.campaign }],
@@ -251,6 +260,7 @@ export function mergeSaves(a, b, { settingsFrom = 'a' } = {}) {
             oled: mergeTopFive(a.scores.oled, b.scores.oled),
         },
         coopScores: [0, 1].map((ff) => mergeTopFive(a.coopScores[ff], b.coopScores[ff], 1999998)),
+        prestigeScores: mergePrestigeBoards(a.prestigeScores, b.prestigeScores),
         records: [0, 1].map((i) => mergeBests(a.records[i], b.records[i])),
         bossDefeats: [0, 1].map((i) => {
             const out = { ...a.bossDefeats[i] };

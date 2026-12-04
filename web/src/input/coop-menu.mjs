@@ -1,4 +1,5 @@
 import { MenuInput } from '../state/navigation.mjs';
+import { nativeSelectOf, triggerOf } from '../app/custom-selects.mjs';
 import { adjustField } from './menu-fields.mjs';
 import { supportedPad } from './coop-input.mjs';
 export const READY_HOLD_MS = 1500;
@@ -94,7 +95,10 @@ export class CoopMenu {
             'coopFriendly',
             'coopStart',
         ]
-            .map(this.getElement)
+            .map((id) => {
+                const el = this.getElement(id);
+                return (el && triggerOf(el)) || el;
+            })
             .filter((el) => el && !el.disabled && !el.closest?.('[hidden]'));
         if (!nodes.includes(state.focus)) {
             state.focus = null;
@@ -102,8 +106,7 @@ export class CoopMenu {
         }
         const direction = action.direction || action.horizontal;
         if (direction) {
-            if (state.editing && state.focus?.matches('select'))
-                adjustField(state.focus, direction);
+            if (state.editing && nativeSelectOf(state.focus)) adjustField(state.focus, direction);
             else {
                 const index = nodes.indexOf(state.focus);
                 state.focus = nodes[(index + direction + nodes.length) % nodes.length];
@@ -117,7 +120,7 @@ export class CoopMenu {
                 state.focus.focus();
             } else {
                 state.focus.focus();
-                if (state.focus.matches('select')) state.editing = !state.editing;
+                if (nativeSelectOf(state.focus)) state.editing = !state.editing;
                 else state.focus.click();
             }
         }

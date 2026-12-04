@@ -12,7 +12,10 @@ export function createModeScreen({ getArt, store, activeProfile, reduced, getCam
         endless = element('modeArtEndless').getContext('2d'),
         practice = element('modeArtPractice').getContext('2d');
     const chip = element('modeHull').getContext('2d');
+    const startWrap = document.getElementById('endlessStartWrap');
+    const startSelect = document.getElementById('endlessStartPrestige');
     let pilots = 1;
+    let startPrestige = 0;
     const ship = (slot, width, height, x, y) => ({
         hull: store.profiles[slot],
         x: Math.round(width * x),
@@ -24,9 +27,12 @@ export function createModeScreen({ getArt, store, activeProfile, reduced, getCam
         pilots === 2
             ? [ship(0, width, height, 0.36, 0.34), ship(1, width, height, 0.5, 0.68)]
             : [ship(activeProfile(), width, height, 0.42, 0.5)];
-    return {
+    const screen = {
         get pilots() {
             return pilots;
+        },
+        get startPrestige() {
+            return startPrestige;
         },
         setPilots(count) {
             pilots = count === 2 ? 2 : 1;
@@ -43,10 +49,35 @@ export function createModeScreen({ getArt, store, activeProfile, reduced, getCam
                 profile = activeProfile();
             const open = this.endlessOpen();
             setAttr(element('endlessPlay'), 'aria-disabled', String(!open));
+            const maxStart = open
+                ? pilots === 2
+                    ? (progress?.maxStartPrestigeFor([0, 1]) ?? 0)
+                    : (progress?.maxStartPrestige(profile) ?? 0)
+                : 0;
+            if (startWrap && startSelect) {
+                startWrap.hidden = !open || maxStart < 1;
+                const wantedCount = maxStart + 1;
+                if (startSelect.options.length !== wantedCount) {
+                    startSelect.replaceChildren();
+                    for (let p = 0; p <= maxStart; p++) {
+                        const opt = document.createElement('option');
+                        opt.value = String(p);
+                        opt.textContent = p === 0 ? 'Prestige 0' : `Prestige ${p} (×${p + 1} base)`;
+                        startSelect.append(opt);
+                    }
+                }
+                const saved = progress?.lastStartPrestige(profile) ?? 0;
+                startPrestige = Math.min(maxStart, Math.max(0, saved));
+                startSelect.value = String(startPrestige);
+            } else {
+                startPrestige = 0;
+            }
             element('endlessNote').textContent = open
                 ? pilots === 2
                     ? 'Waves without end, together'
-                    : 'Waves without end'
+                    : startPrestige > 0
+                      ? `Starting at Prestige ${startPrestige}`
+                      : 'Waves without end'
                 : 'Finish Act 1 to unlock';
             const stars = progress?.totalStars(profile) ?? 0;
             element('campaignNote').textContent =
@@ -96,4 +127,10 @@ export function createModeScreen({ getArt, store, activeProfile, reduced, getCam
             });
         },
     };
+    startSelect?.addEventListener('change', () => {
+        startPrestige = Math.max(0, Math.floor(Number(startSelect.value) || 0));
+        getCampaign()?.setLastStartPrestige(activeProfile(), startPrestige);
+        screen.render();
+    });
+    return screen;
 }

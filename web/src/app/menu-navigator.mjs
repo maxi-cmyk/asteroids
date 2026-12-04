@@ -30,11 +30,16 @@ export class MenuNavigator {
     reset() {
         this.input.reset();
     }
-    // Up/Down: adjust an open select, otherwise move focus.
+    // Up/Down: adjust an open dropdown/select, otherwise move focus.
     vertical(event) {
         event.preventDefault();
         const direction = event.code === 'ArrowUp' ? -1 : 1;
-        if (this.editing && event.target.matches('select')) adjustField(event.target, direction);
+        if (this.app.customSelects?.isOpen) {
+            this.app.customSelects.moveActive(direction);
+            return;
+        }
+        if (this.editing && event.target.matches('select,.px-select-trigger'))
+            adjustField(event.target, direction);
         else {
             this.editing = false;
             this.focus.move(direction);
@@ -43,9 +48,13 @@ export class MenuNavigator {
     toggleEditing() {
         this.editing = !this.editing;
     }
-    // Escape: leave select-edit mode first, then go back.
+    // Escape: close an open dropdown or leave select-edit mode first, then go back.
     back(event) {
         event.preventDefault();
+        if (this.app.customSelects?.isOpen) {
+            this.app.customSelects.close(true);
+            return;
+        }
         if (this.editing) {
             this.editing = false;
             return;
@@ -82,7 +91,9 @@ export class MenuNavigator {
         if (input.horizontal && !adjustField(field, input.horizontal))
             this.focus.moveToward(input.horizontal, 0);
         if (input.direction) {
-            if (this.editing && field.matches('select')) adjustField(field, input.direction);
+            if (app.customSelects?.isOpen) app.customSelects.moveActive(input.direction);
+            else if (this.editing && field.matches('select,.px-select-trigger'))
+                adjustField(field, input.direction);
             else {
                 this.editing = false;
                 this.focus.moveToward(0, input.direction);
@@ -90,11 +101,16 @@ export class MenuNavigator {
         }
         if (input.back) {
             if (app.keyRebinder.active) app.keyRebinder.cancel();
+            else if (app.customSelects?.isOpen) app.customSelects.close(true);
             else if (this.editing) this.editing = false;
             else if (navigation.pending) navigation.resolve('stay');
             else navigation.back();
         }
         if (input.confirm) {
+            if (app.customSelects?.isOpen) {
+                app.customSelects.confirmActive();
+                return;
+            }
             const focused = document.activeElement;
             if (
                 this.scope().contains(focused) &&

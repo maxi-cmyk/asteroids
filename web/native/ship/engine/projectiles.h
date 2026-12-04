@@ -53,14 +53,14 @@ static void loadout_world_step(unsigned owner,
         if (p.kind == loadout::PULSE) {
             float radius = 80 * float(p.age) / p.life;
             for (unsigned i = 0; i < ASTEROID_MAX; i++) {
-                if (rocks[i].active && !(p.rocks & (1u << i))
+                if (rock_is_shootable(i) && !(p.rocks & (1u << i))
                     && bs_dist(p.x,
                                p.y,
                                rocks[i].position_x,
                                rocks[i].position_y)
                                < radius + rocks[i].radius) {
                     p.rocks |= 1u << i;
-                    loadout_rock(owner, i, true, weapons, false);
+                    loadout_rock(owner, i, true, weapons, false, max(uint8_t(1), uint8_t(p.damage)));
                 }
             }
             for (auto& shot : boss.shots) {
@@ -97,9 +97,36 @@ static void loadout_world_step(unsigned owner,
             continue;
         }
         if (p.kind == loadout::MINE) {
+            if (p.vx != 0.0f || p.vy != 0.0f) {
+                p.px = p.x;
+                p.py = p.y;
+                p.x += p.vx;
+                p.y += p.vy;
+                const float margin = 12.0f;
+                if (p.x < margin) {
+                    p.x = margin;
+                    p.vx = 0.0f;
+                } else if (p.x > float(SCREEN_W) - margin) {
+                    p.x = float(SCREEN_W) - margin;
+                    p.vx = 0.0f;
+                }
+                if (p.y < margin) {
+                    p.y = margin;
+                    p.vy = 0.0f;
+                } else if (p.y > float(SCREEN_H) - margin) {
+                    p.y = float(SCREEN_H) - margin;
+                    p.vy = 0.0f;
+                }
+                p.vx *= 0.91f;
+                p.vy *= 0.91f;
+                if (p.vx * p.vx + p.vy * p.vy < 0.02f) {
+                    p.vx = 0.0f;
+                    p.vy = 0.0f;
+                }
+            }
             bool near = false;
             for (int i = 0; i < ASTEROID_MAX; i++) {
-                near |= rocks[i].active
+                near |= rock_is_shootable(i)
                         && bs_dist(p.x,
                                    p.y,
                                    rocks[i].position_x,
@@ -148,7 +175,7 @@ static void loadout_world_step(unsigned owner,
         int rock = -1;
         bool friend_hit = false;
         for (unsigned i = 0; i < ASTEROID_MAX; i++) {
-            if (rocks[i].active && !(p.rocks & (1u << i))) {
+            if (rock_is_shootable(i) && !(p.rocks & (1u << i))) {
                 float t = loadout_entry(p,
                                         rocks[i].position_x,
                                         rocks[i].position_y,
@@ -186,7 +213,12 @@ static void loadout_world_step(unsigned owner,
                 p.active = false;
             } else if (rock >= 0) {
                 p.rocks |= 1u << rock;
-                loadout_rock(owner, rock, p.secondary, weapons, !p.secondary);
+                loadout_rock(owner,
+                             rock,
+                             p.secondary,
+                             weapons,
+                             !p.secondary,
+                             max(uint8_t(1), uint8_t(p.damage)));
                 if (--p.pierce == 0) {
                     p.active = false;
                 }

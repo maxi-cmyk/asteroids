@@ -180,7 +180,8 @@ test('the music chooser picks home, region and boss tracks from the scene', () =
     assert.equal(flying(sceneAt(5)), 'frontier');
     assert.equal(flying(sceneAt(6)), 'violet');
     assert.equal(flying(sceneAt(16)), 'ruins');
-    assert.equal(flying(sceneAt(40)), 'rift');
+    assert.equal(flying(sceneAt(28)), 'rift');
+    assert.equal(flying(sceneAt(40)), 'violet', 'Prestige 1 wave 10 wraps to Violet orbit');
     assert.equal(flying(sceneAt(10, 1)), 'boss_ringwarden');
     assert.equal(
         flying(sceneAt(10)),

@@ -49,6 +49,36 @@ int main(void) {
     assert(capped.multiplier == 1 && capped.max_multiplier == 7
            && capped.last_bonus == 0);
 
+    // C2: prestige base multiplier (n = 0, 1, 4, 98, 99), cap = base + 4,
+    // reset returns to base, base clamps at x99, and 32-bit score saturates.
+    const unsigned prestiges[] = {0, 1, 4, 98, 99, 150};
+    const uint8_t expected_base[] = {1, 2, 5, 99, 99, 99};
+    for (unsigned idx = 0; idx < 6; idx++) {
+        ScoringState ps = {0};
+        uint8_t req = prestiges[idx] + 1U > 255U ? 255U : (uint8_t)(prestiges[idx] + 1U);
+        score_set_base(&ps, req);
+        assert(ps.base_multiplier == expected_base[idx]);
+        assert(ps.multiplier == expected_base[idx]);
+        assert(ps.max_multiplier == expected_base[idx] + 4U);
+        for (int k = 0; k < 12; k++) {
+            score_award(&ps, 10, 100);
+        }
+        assert(ps.multiplier == expected_base[idx] + 4U);
+        uint32_t at_cap = score_award(&ps, 100, 120);
+        uint32_t base_val = 100U * (uint32_t)(expected_base[idx] + 4U);
+        assert(at_cap == base_val + base_val / 4U);
+        assert(ps.last_bonus == base_val / 4U);
+        score_update(&ps, 120 + SCORE_CHAIN_WINDOW_MS);
+        assert(ps.multiplier == expected_base[idx]);
+        assert(!ps.chain_active);
+    }
+    // 32-bit saturating arithmetic never wraps.
+    ScoringState sat = {0};
+    score_set_base(&sat, 99);
+    assert(score_award(&sat, UINT32_MAX / 2U, 100) == UINT32_MAX);
+    assert(score_add_clamped(UINT32_MAX - 10U, 50U) == UINT32_MAX);
+    assert(score_add_clamped(100U, 250U) == 350U);
+
     ScoreTable table = {0};
     uint8_t record[SCORE_RECORD_BYTES] = {0};
     assert(score_insert(&table, 1234, "ABC") == 0);

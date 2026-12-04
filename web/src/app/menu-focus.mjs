@@ -19,9 +19,13 @@ function onScreen(el) {
     return middle >= Math.max(0, clip.top) && middle <= Math.min(innerHeight, clip.bottom);
 }
 
-const FOCUSABLE = 'button,a,input,select,summary';
+const FOCUSABLE = 'button,a,input,select:not(.px-select-native),summary';
 const reachable = (el) =>
-    !el.disabled && !el.hidden && !el.closest('[inert]') && el.getClientRects().length;
+    !el.disabled &&
+    !el.hidden &&
+    !el.classList?.contains('px-select-native') &&
+    !el.closest('[inert]') &&
+    el.getClientRects().length;
 
 export class MenuFocus {
     constructor(scope) {

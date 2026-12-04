@@ -4,6 +4,7 @@ import { CoopLeaderboard } from '../state/coop-records.mjs';
 import { CoopDriver } from './coop-driver.mjs';
 import { PersonalBests } from '../state/records.mjs';
 import { CampaignProgress } from '../state/campaign.mjs';
+import { PrestigeBoards } from '../state/prestige-boards.mjs';
 import { CampaignRun } from './campaign-run.mjs';
 import { BossRecords } from '../boss/records.mjs';
 import { CoopRun } from './coop-run.mjs';
@@ -31,7 +32,10 @@ export const SCORE_KEY = 'asteroids.web.scores-v3';
 // The engine as the UI sees it: one object that steps the game, exposes the scene and
 // remembers how runs ended. Solo and co-op share it; a CoopRun exists only during co-op.
 class Runtime {
-    constructor(host, { storage, scoreKey, profile, rng, fingerprint, loadouts }) {
+    constructor(
+        host,
+        { storage, scoreKey, profile, rng, fingerprint, loadouts, devUnlock = false },
+    ) {
         this.host = host;
         this.loadouts = loadouts;
         this.runLoadouts = null;
@@ -45,7 +49,8 @@ class Runtime {
         this.scoreKey = scoreKey;
         this.records = new PersonalBests(storage);
         this.bossRecords = new BossRecords(storage);
-        this.campaign = new CampaignProgress(storage, this.records);
+        this.campaign = new CampaignProgress(storage, this.records, { unlockAll: devUnlock });
+        this.prestigeBoards = new PrestigeBoards(storage);
         this.recordActions = new RuntimeRecords(this);
         // The campaign level being flown (or just flown, until the player moves on): what
         // Retry, Next level and Restart need. null outside Act 1.
@@ -98,13 +103,23 @@ class Runtime {
         return this.coopDriver.players();
     }
     // `seed` fixes the run's randomness (tests and the replay check); normally it is fresh.
-    startCoop({ profiles = [0, 1], friendlyFire = false, seed } = {}) {
+    startCoop({ profiles = [0, 1], friendlyFire = false, seed, startPrestige = 0 } = {}) {
+        const start = Math.max(0, Math.min(99, Math.floor(Number(startPrestige) || 0)));
         this.level = null;
         this.coop = new CoopRun({ profiles, friendlyFire, storage: this.storage });
+        this.coop.startPrestige = start;
         this.resultsVisible = false;
-        this.recorder.beginCoop(friendlyFire);
-        this.replays.begin({ mode: 'co-op', friendlyFire: !!friendlyFire }, seed);
-        this.api.web_coop_start(+!!friendlyFire);
+        this.recorder.beginCoop(friendlyFire, 0, start);
+        this.replays.begin(
+            {
+                mode: 'co-op',
+                friendlyFire: !!friendlyFire,
+                ...(start > 0 ? { startPrestige: start } : {}),
+            },
+            seed,
+        );
+        if (start > 0) this.api.web_coop_start_prestige(+!!friendlyFire, start);
+        else this.api.web_coop_start(+!!friendlyFire);
         this.equipRun(profiles);
     }
     startLevel(level, options = {}) {
@@ -137,6 +152,19 @@ class Runtime {
         this.replays.finish();
         if (this.recorder.finishCoop(this.coop.profiles, this.coopPlayers())) {
             this.campaignRun.credit();
+            if (!this.level && this.result) {
+                const highestWave = Math.max(
+                    this.result.wave || 1,
+                    ...(this.result.players?.map((p) => p.wave || 1) ?? []),
+                );
+                for (const profile of this.coop.profiles)
+                    this.campaign.recordEndlessWave(profile, highestWave);
+                const sp = this.result.rules?.startPrestige || 0;
+                if (sp > 0) {
+                    const key = this.coop.friendlyFire ? 'coopOn' : 'coopOff';
+                    this.prestigeBoards.record(key, sp, this.result.score || 0, 'COP');
+                }
+            }
             this.coop.finish();
         }
     }
@@ -196,8 +224,8 @@ class Runtime {
             this.resultsReady = false;
         }
     }
-    #beginRun(practice) {
-        this.recorder.beginSolo(practice);
+    #beginRun(practice, startPrestige = 0) {
+        this.recorder.beginSolo(practice, 0, this.profile(), startPrestige);
         this.resultsVisible = false;
         this.resultsReady = false;
         this.awaitResultsRelease = false;
@@ -210,15 +238,33 @@ class Runtime {
         this.#endFight();
         this.recorder.finishSolo(this.stats(), this.scene());
         this.campaignRun.credit();
+        if (!this.level && this.result && !this.result.rules.practice) {
+            this.campaign.recordEndlessWave(this.result.profile, this.result.wave);
+            const sp = this.result.rules.startPrestige || 0;
+            if (sp > 0) {
+                this.prestigeBoards.record('solo', sp, this.result.score || 0, 'PIL');
+            }
+        }
     }
-    start(practice = false, { seed } = {}) {
+    start(practice = false, { seed, startPrestige = 0 } = {}) {
+        const start = practice
+            ? 0
+            : Math.max(0, Math.min(99, Math.floor(Number(startPrestige) || 0)));
         this.coop = null;
         this.level = null;
-        this.replays.begin({ mode: 'solo', practice: !!practice }, seed);
+        this.replays.begin(
+            {
+                mode: 'solo',
+                practice: !!practice,
+                ...(start > 0 ? { startPrestige: start } : {}),
+            },
+            seed,
+        );
         if (practice) this.practice.sendConfig();
-        this.api.web_start(+practice);
+        if (start > 0) this.api.web_start_prestige(0, start);
+        else this.api.web_start(+practice);
         this.#clearHold();
-        this.#beginRun(practice);
+        this.#beginRun(practice, start);
         this.equipRun([this.runProfile]);
     }
     // Low-level callers without a store retain legacy rules for existing replay/test clients.
@@ -377,6 +423,7 @@ export async function createRuntime(
         scoreKey = SCORE_KEY,
         profile = () => 0,
         loadouts = null,
+        devUnlock = false,
     } = {},
 ) {
     // Without injected randomness the engine draws from a seeded generator that every run
@@ -389,7 +436,15 @@ export async function createRuntime(
         scoreKey,
     });
     const fingerprint = engineFingerprint(bytes);
-    const runtime = new Runtime(host, { storage, scoreKey, profile, rng, fingerprint, loadouts });
+    const runtime = new Runtime(host, {
+        storage,
+        scoreKey,
+        profile,
+        rng,
+        fingerprint,
+        loadouts,
+        devUnlock,
+    });
     host.api.web_init();
     return runtime;
 }

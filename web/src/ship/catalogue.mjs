@@ -100,7 +100,7 @@ export const PRIMARIES = Object.freeze(
             interval: 200,
             speed: 12,
             damage: 1,
-            detail: 'A slower bolt with gentle homing.',
+            detail: 'A slower homing bolt that curves onto targets.',
         },
     ].map(Object.freeze),
 );
@@ -132,7 +132,7 @@ export const SECONDARIES = Object.freeze(
             name: 'Mine rack',
             windup: 200,
             cooldown: 6000,
-            detail: 'Three proximity mines, lasting 5 seconds.',
+            detail: 'Three wide-spread proximity mines tossed forward, lasting 5 seconds.',
         },
         {
             id: 'drone',
@@ -146,7 +146,7 @@ export const SECONDARIES = Object.freeze(
             name: 'Arc volley',
             windup: 500,
             cooldown: 6000,
-            detail: 'Five strong bolts in a forward fan.',
+            detail: 'Seven heavy bolts in a tight shotgun cluster.',
         },
     ].map(Object.freeze),
 );

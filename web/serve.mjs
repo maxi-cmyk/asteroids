@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { dirname, resolve, extname, sep } from 'node:path';
@@ -7,10 +8,17 @@ import { assembleHtml } from './tools/assemble-html.mjs';
 import { buildInfo } from './tools/build-info.mjs';
 const root = dirname(fileURLToPath(import.meta.url));
 const directory = resolve(root, 'dist');
+// `npm start dev` runs an everything-unlocked dev server on port 4174 (separate browser origin
+// so normal localStorage on 4173 stays untouched) with dev/test WASM builds enabled.
+const devUnlock = process.argv.slice(2).includes('dev') || process.env.DEV_UNLOCK === '1';
 // dist/ is disposable; a fresh checkout or cleanup must still be playable.
 if (!existsSync(resolve(directory, 'game.wasm'))) {
     console.log('Game build is missing; rebuilding for local playtesting.');
     await import('./build.mjs');
+}
+if (devUnlock && !existsSync(resolve(directory, 'test.wasm'))) {
+    console.log('Test build is missing; rebuilding for dev server.');
+    execFileSync(process.execPath, [resolve(root, 'build.mjs'), '--test'], { stdio: 'inherit' });
 }
 // Browser source is served straight from the working tree, so an edit shows on refresh. Only the
 // compiled WASM (and its generated files) still come from dist/, via `npm run build`.
@@ -30,10 +38,10 @@ function locate(path) {
     const built = resolve(directory, '.' + path);
     return inside(built, directory + sep) ? { file: built } : null;
 }
-const port = Number(process.env.PORT || 4173);
+const port = Number(process.env.PORT || (devUnlock ? 4174 : 4173));
 // The test builds carry state-editing hooks, so they are never served unless a dev page needs
-// them (`npm run stress`).
-const serveTestBuilds = process.env.SERVE_TEST_WASM === '1';
+// them (`npm run stress` or `npm start dev`).
+const serveTestBuilds = devUnlock || process.env.SERVE_TEST_WASM === '1';
 const types = {
     '.html': 'text/html; charset=utf-8',
     '.mjs': 'text/javascript; charset=utf-8',
@@ -76,7 +84,9 @@ createServer(async (request, response) => {
         }
         const file = found.page ? 'index.html' : found.file;
         const bytes = found.page
-            ? Buffer.from(assembleHtml(undefined, { developer: true, build: buildInfo() }))
+            ? Buffer.from(
+                  assembleHtml(undefined, { developer: true, devUnlock, build: buildInfo() }),
+              )
             : await readFile(file);
         const headers = {
             'Content-Type': types[extname(file)] || 'application/octet-stream',
@@ -110,4 +120,6 @@ createServer(async (request, response) => {
     } catch {
         response.writeHead(404).end('Not found');
     }
-}).listen(port, '127.0.0.1', () => console.log(`Asteroids: http://127.0.0.1:${port}`));
+}).listen(port, '127.0.0.1', () =>
+    console.log(`Asteroids${devUnlock ? ' (DEV · all unlocked)' : ''}: http://127.0.0.1:${port}`),
+);

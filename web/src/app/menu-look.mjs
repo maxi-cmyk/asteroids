@@ -17,7 +17,8 @@ export const isMenuLook = (id) => MENU_LOOKS.some((look) => look.id === id);
 export { furthestWave };
 // Regions this profile may pick: the first is always open, the rest once reached.
 export function regionsReached(wave) {
-    return wave > 0 ? regionIndexForWave(wave) + 1 : 1;
+    if (wave <= 0) return 1;
+    return wave >= 26 ? REGIONS.length : regionIndexForWave(wave) + 1;
 }
 // The region a look shows (an index into REGIONS), or -1 for Classic. A look for a region not
 // yet reached falls back to Classic, as does anything unknown.

@@ -3,11 +3,18 @@
 // Included inside bridge.cpp's extern "C" block.
 
 // Co-op ABI version 1: two independent inputs, legacy read-only player scenes.
-void web_coop_start(int friendly) {
+void web_coop_start_prestige(int friendly, int start_prestige) {
 #ifdef WEB_HD
     level_reset();
-    coop_begin(friendly != 0);
+    unsigned start = start_prestige > 0 ? unsigned(start_prestige) : 0u;
+    coop_begin(friendly != 0, start);
+#else
+    (void)friendly;
+    (void)start_prestige;
 #endif
+}
+void web_coop_start(int friendly) {
+    web_coop_start_prestige(friendly, 0);
 }
 void web_coop_pause(int pause) {
 #ifdef WEB_HD

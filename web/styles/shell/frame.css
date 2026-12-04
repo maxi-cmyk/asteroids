@@ -25,6 +25,17 @@ body {
     color: var(--muted);
     white-space: nowrap;
 }
+.dev-badge {
+    align-self: center;
+    padding: 2px 7px;
+    border: 1px solid var(--amber, #efb963);
+    border-radius: 3px;
+    color: var(--amber, #efb963);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    line-height: 1.2;
+    white-space: nowrap;
+}
 .shell-header button {
     min-height: 32px;
 }

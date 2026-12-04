@@ -27,10 +27,11 @@ const ticks = (g, n) => {
 };
 
 test('practice config is validated and clamped', () => {
-    assert.deepEqual(sanitizePractice({ rocks: 'lava', wave: 99, speed: 7, refill: 'yes' }), {
+    assert.deepEqual(sanitizePractice({ rocks: 'lava', wave: 999, speed: 7, refill: 'yes' }), {
         drill: 'targets',
         rocks: 'targets',
-        wave: 30,
+        wave: 300,
+        rockKind: 1,
         speed: 100,
         refill: true,
         drops: true,

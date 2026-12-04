@@ -7,9 +7,18 @@ import { loadHangar } from '../state/hangar.mjs';
 import { loadProfiles, sanitizeSettings, SettingsDraft } from '../state/settings.mjs';
 import { prefersReducedMotion } from './motion.mjs';
 
+// True only when served via `npm start dev` (port 4174, everything unlocked).
+export function isDevUnlock() {
+    return (
+        typeof document !== 'undefined' &&
+        document.querySelector('meta[name="dev-unlock"]')?.content === '1'
+    );
+}
+
 // The long-lived services: browser storage and everything built from it. Nothing here
 // touches the DOM or the engine.
 export function createServices() {
+    const devUnlock = isDevUnlock();
     let storage;
     try {
         storage = localStorage;
@@ -24,11 +33,12 @@ export function createServices() {
         }
     } catch {}
     return {
+        devUnlock,
         storage,
-        loadouts: new Loadouts(storage),
+        loadouts: new Loadouts(storage, { unlockAll: devUnlock }),
         profileStore,
         settings,
-        unlocks: createUnlocks(storage),
+        unlocks: createUnlocks(storage, { unlockAll: devUnlock }),
         hangarStore: loadHangar(storage),
         controls: new Controls(settings),
         coopInput: new CoopInput(profileStore.profiles),

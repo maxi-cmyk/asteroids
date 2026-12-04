@@ -33,8 +33,9 @@ export function mergeLoadoutProfiles(a, b) {
     });
 }
 export class Loadouts {
-    constructor(storage) {
+    constructor(storage, { unlockAll = false } = {}) {
         this.storage = storage;
+        this.unlockAll = unlockAll;
         this.status = '';
         this.profiles = [fresh(), fresh()];
         try {
@@ -45,7 +46,7 @@ export class Loadouts {
             const old = read(storage, HANGAR_KEY);
             this.profiles.forEach((profile, i) => {
                 for (let n = 2; n <= 6; n++)
-                    if (campaign?.profiles?.[i]?.levels?.[n]?.stars & STAR_CLEAR)
+                    if (unlockAll || campaign?.profiles?.[i]?.levels?.[n]?.stars & STAR_CLEAR)
                         profile.grants.push(n);
                 if (
                     !raw &&
@@ -58,8 +59,12 @@ export class Loadouts {
         } catch {
             /* corrupt or unavailable storage falls back safely */
         }
+        if (unlockAll) {
+            for (const profile of this.profiles) profile.grants = [1, 2, 3, 4, 5, 6];
+        }
     }
     owns(profile, slot, id) {
+        if (this.unlockAll) return indexOf(slot, id) >= 0;
         return this.profiles[profile === 1 ? 1 : 0].grants.includes(indexOf(slot, id) + 1);
     }
     get(profile) {

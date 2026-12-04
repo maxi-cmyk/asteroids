@@ -1,7 +1,9 @@
-import { S } from '../../runtime/scene-layout.mjs';
+import { SECONDARIES } from '../../ship/catalogue.mjs';
+import { S, BLOCKS } from '../../runtime/scene-layout.mjs';
 import { hullSprite } from '../../state/hangar.mjs';
 import { WIDTH, HEIGHT, COLOUR } from '../constants.mjs';
 import { glow } from '../fx.mjs';
+import { drawNovaChargeBack, drawNovaChargeCore, drawNovaPulseCore } from './nova-pulse.mjs';
 
 // Solo draws in the default colours; each co-op pilot has a colour and an owner index.
 const SOLO = Object.freeze({ colour: null, owner: null });
@@ -19,30 +21,39 @@ export class PlayersLayer {
                 const style = COOP[player.id === 0 ? 0 : 1];
                 this.laser(frame, player.scene, style);
                 if (player.alive) this.ship(frame, player.scene, style);
+                this.novaOverlay(frame, player.scene);
             }
             this.markers(frame, players);
         } else {
             this.laser(frame, scene, SOLO);
             if (scene[S.SHIP_ALIVE]) this.ship(frame, scene, SOLO);
+            this.novaOverlay(frame, scene);
         }
+    }
+    #isNova(scene) {
+        return !!scene[S.LOADOUT_ENABLED] && scene[S.SECONDARY_TYPE] === 2;
     }
     laser({ px, ctx }, scene, style) {
         const colour = style.colour || COLOUR.cyan;
         if (scene[S.CHARGING] && scene[S.SHIP_ALIVE]) {
             const progress = Math.min(1, scene[S.CHARGE_MS] / (scene[S.SECONDARY_WINDUP] || 700));
-            const x = scene[S.SHIP_X] + scene[S.AIM_X] * 13,
-                y = scene[S.SHIP_Y] + scene[S.AIM_Y] * 13;
-            px.ray(
-                x,
-                y,
-                scene[S.AIM_X],
-                scene[S.AIM_Y],
-                560,
-                progress > 0.8 ? colour : '#28536b',
-                1,
-                8,
-            );
-            px.box(Math.round(x) - 2, Math.round(y) - 2, 5, 5, colour);
+            if (this.#isNova(scene)) {
+                drawNovaChargeBack(ctx, scene[S.SHIP_X], scene[S.SHIP_Y], progress);
+            } else {
+                const x = scene[S.SHIP_X] + scene[S.AIM_X] * 13,
+                    y = scene[S.SHIP_Y] + scene[S.AIM_Y] * 13;
+                px.ray(
+                    x,
+                    y,
+                    scene[S.AIM_X],
+                    scene[S.AIM_Y],
+                    560,
+                    progress > 0.8 ? colour : '#28536b',
+                    1,
+                    8,
+                );
+                px.box(Math.round(x) - 2, Math.round(y) - 2, 5, 5, colour);
+            }
             ctx.fillStyle = colour;
             ctx.fillRect(
                 Math.round(scene[S.SHIP_X]) - 12,
@@ -56,6 +67,25 @@ export class PlayersLayer {
             px.ray(...at, 560, '#205d78', 7);
             px.ray(...at, 560, colour, 4);
             px.ray(...at, 560, COLOUR.ink, 2, style.owner === 1 ? 7 : 1);
+        }
+    }
+    novaOverlay({ ctx }, scene) {
+        if (!scene[S.LOADOUT_ENABLED]) return;
+        if (scene[S.CHARGING] && scene[S.SHIP_ALIVE] && this.#isNova(scene)) {
+            const progress = Math.min(1, scene[S.CHARGE_MS] / (scene[S.SECONDARY_WINDUP] || 600));
+            drawNovaChargeCore(ctx, scene[S.SHIP_X], scene[S.SHIP_Y], progress);
+        }
+        const { at, stride, count } = BLOCKS.LOADOUT_SHOTS;
+        for (let i = 0; i < count; i++) {
+            const n = at + i * stride;
+            if (scene[n] && scene[n + 3] === 3)
+                drawNovaPulseCore(
+                    ctx,
+                    Math.round(scene[n + 1]),
+                    Math.round(scene[n + 2]),
+                    scene[n + 5],
+                    scene[n + 6],
+                );
         }
     }
     ship({ px, ctx, hulls, paints = [], observer, players, aimMarker = true }, scene, style) {
@@ -101,9 +131,11 @@ export class PlayersLayer {
             ctx.fillStyle = colour;
             ctx.fillRect(x - 9, y + 20, Math.ceil((18 * scene[S.MULTISHOT_MS]) / 6000), 1);
         }
-        // Ability state lives in the HUD strip; only a brief flash marks the laser coming back.
-        if (!players && observer.readyUntil > scene[S.VISUAL_MS])
-            px.text('LASER READY', WIDTH / 2, 28, colour, 1, 'center');
+        // Ability state lives in the HUD strip; only a brief flash marks the secondary coming back.
+        if (!players && observer.readyUntil > scene[S.VISUAL_MS]) {
+            const ability = SECONDARIES[scene[S.SECONDARY_TYPE] || 0] ?? SECONDARIES[0];
+            px.text(`${ability.name.toUpperCase()} READY`, WIDTH / 2, 28, colour, 1, 'center');
+        }
         if (aimMarker && visible)
             this.chevron(ctx, x, y, dx, dy, scene[S.PRECISION] ? COLOUR.ink : colour);
     }

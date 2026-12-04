@@ -1,25 +1,32 @@
 import { COOP_SCORE_KEYS } from './coop-records.mjs';
 import { BOSS_RECORDS_KEY, emptyBossRecords } from '../boss/records.mjs';
 import { CAMPAIGN_KEY } from './campaign-data.mjs';
+import { PRESTIGE_SCORES_KEY } from './prestige-boards.mjs';
 export const RECORDS_KEY = 'asteroids.web.personal-bests-v1';
 export const MIN_ACCURACY_SHOTS = 50;
 const metrics = ['score', 'wave', 'peakCps', 'longestChain'];
-const validNumber = (value) => Number.isSafeInteger(value) && value >= 0 && value <= 1e9;
+const validNumber = (value) => Number.isSafeInteger(value) && value >= 0 && value <= 0xffffffff;
 export function rulesKey({
     mode = 'solo',
     friendlyFire = false,
     modifiers = [],
     practice = false,
+    startPrestige = 0,
 } = {}) {
     if (
         !['solo', 'co-op', 'versus'].includes(mode) ||
         typeof friendlyFire !== 'boolean' ||
         !Array.isArray(modifiers) ||
-        modifiers.some((value) => typeof value !== 'string' || !/^[a-z0-9-]{1,40}$/.test(value))
+        modifiers.some((value) => typeof value !== 'string' || !/^[a-z0-9-]{1,40}$/.test(value)) ||
+        !Number.isInteger(startPrestige) ||
+        startPrestige < 0 ||
+        startPrestige > 99
     ) {
         throw new TypeError('Invalid run rules');
     }
-    return JSON.stringify([mode, friendlyFire, [...new Set(modifiers)].sort(), !!practice]);
+    const base = [mode, friendlyFire, [...new Set(modifiers)].sort(), !!practice];
+    if (startPrestige > 0) base.push(startPrestige);
+    return JSON.stringify(base);
 }
 function validRecord(record) {
     return (
@@ -50,9 +57,11 @@ export class PersonalBests {
                 if (!profile || typeof profile !== 'object' || Array.isArray(profile))
                     throw new Error('Invalid profile');
                 for (const [key, record] of Object.entries(profile)) {
-                    const [mode, friendlyFire, modifiers, practice] = JSON.parse(key);
+                    const [mode, friendlyFire, modifiers, practice, startPrestige = 0] =
+                        JSON.parse(key);
                     if (
-                        rulesKey({ mode, friendlyFire, modifiers, practice }) !== key ||
+                        rulesKey({ mode, friendlyFire, modifiers, practice, startPrestige }) !==
+                            key ||
                         !validRecord(record)
                     )
                         continue;
@@ -124,6 +133,7 @@ export function clearBrowserRecords(storage, scoreKey) {
         [RECORDS_KEY, emptyBests],
         [BOSS_RECORDS_KEY, emptyBossRecords()],
         [CAMPAIGN_KEY, JSON.stringify({ version: 1, profiles: [{}, {}] })],
+        [PRESTIGE_SCORES_KEY, JSON.stringify({ version: 1, solo: {}, coopOff: {}, coopOn: {} })],
         ...COOP_SCORE_KEYS.map((key) => [key, JSON.stringify({ version: 1, entries: [] })]),
     ];
     const previous = [];

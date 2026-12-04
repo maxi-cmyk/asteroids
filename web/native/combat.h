@@ -76,6 +76,7 @@ enum PracticeRocks : uint8_t {
     PRACTICE_WAVES,
     PRACTICE_STREAM,
     PRACTICE_NONE,
+    PRACTICE_ROCK_SINGLE,
 };
 static uint8_t practice_rocks = PRACTICE_TARGETS;
 static uint16_t practice_wave = 1;
@@ -87,8 +88,22 @@ static unsigned practice_hits = 0; // hits that would have cost a life
 static unsigned long practice_last_hit_ms = 0;
 static bool practice_scaled[ASTEROID_MAX] = {};
 
+static void rocks_clear_meta();
+static void rocks_update_practice_single();
+static void rocks_update_world();
+static bool rocks_has_special();
+static bool rocks_hit_ship(const Ship& hull);
+static void rocks_check_bullets_solo(void (*on_hit)(uint32_t),
+                                     void (*on_drop)(float, float));
+static bool rock_is_shootable(int idx);
+static uint32_t rock_points_at(int idx);
+static bool rock_apply_hit(int idx, uint8_t damage, bool is_laser, bool allow_split);
+static void rock_card_tick(bool fire_pressed);
+static void rock_sync_scoring_base();
+
 static void practice_targets() {
     memset(rocks, 0, sizeof(rocks));
+    rocks_clear_meta();
     for (int i = 0; i < 3; i++) {
         spawn_asteroid(340 + i * 35, 65 + i * 70, AsteroidSize(i), 0, 0);
     }
@@ -99,9 +114,11 @@ static void practice_targets() {
 // warning.
 static void practice_begin_wave() {
     memset(rocks, 0, sizeof(rocks));
+    rocks_clear_meta();
     memset(practice_scaled, 0, sizeof(practice_scaled));
     wave_number = practice_wave;
     prepare_wave(game_ms);
+    rock_sync_scoring_base();
     practice_empty_since = 0;
 }
 static void practice_apply_rocks() {
@@ -110,7 +127,13 @@ static void practice_apply_rocks() {
         practice_targets();
     } else if (practice_rocks == PRACTICE_NONE) {
         memset(rocks, 0, sizeof(rocks));
+        rocks_clear_meta();
         pending_asteroids = 0;
+    } else if (practice_rocks == PRACTICE_ROCK_SINGLE) {
+        memset(rocks, 0, sizeof(rocks));
+        rocks_clear_meta();
+        pending_asteroids = 0;
+        next_spawn_ms = game_ms + 300;
     } else {
         practice_begin_wave();
     }
@@ -148,7 +171,7 @@ static void practice_update_rocks() {
         break;
     case PRACTICE_WAVES: {
         uint16_t before = wave_number;
-        asteroids_update(game_ms);
+        rocks_update_world();
         if (wave_number != before && practice_hold_wave) {
             wave_number = practice_wave;
             prepare_wave(game_ms);
@@ -163,7 +186,10 @@ static void practice_update_rocks() {
             next_spawn_ms
                     = game_ms; // no gap: the next rock still gets its warning
         }
-        asteroids_update(game_ms);
+        rocks_update_world();
+        break;
+    case PRACTICE_ROCK_SINGLE:
+        rocks_update_practice_single();
         break;
     default:
         break;
@@ -271,17 +297,19 @@ static void combat_award_ex(uint32_t points,
         combat.last_scoring_kill = game_ms;
     }
     if (allow_cap_bonus) {
-        award_asteroid_score(points);
-        if (!count_kill && points) {
-            run_destroyed--;
+        if (count_kill && points) {
+            run_destroyed++;
         }
+        uint32_t awarded = scoring_award(points, game_ms);
+        run_best_multiplier = max(run_best_multiplier, scoring_multiplier());
+        score = scoring_add(score, awarded);
     } else {
         if (count_kill && points) {
             run_destroyed++;
         }
         uint32_t awarded = scoring_award_no_bonus(points, game_ms);
         run_best_multiplier = max(run_best_multiplier, scoring_multiplier());
-        score += min(awarded, SCORE_MAX - score);
+        score = scoring_add(score, awarded);
     }
     if (allow_cap_bonus && scoring_last_bonus() > 0) {
         combat.bonus_points = scoring_last_bonus();
@@ -356,26 +384,24 @@ static bool combat_beam_hits(const Asteroid& rock) {
 }
 
 static void combat_destroy_laser_targets() {
-    // Damage each original target once, without producing fragments.
+    // Damage each original target once, without producing normal fragments.
+    // Ghost phase rocks are intangible; iron rocks break in one laser hit;
+    // cluster rocks still burst into shards.
     bool targets[ASTEROID_MAX] = {};
     for (int i = 0; i < ASTEROID_MAX; i++) {
-        targets[i] = rocks[i].active && combat_beam_hits(rocks[i]);
+        targets[i] = rock_is_shootable(i) && combat_beam_hits(rocks[i]);
     }
     for (int i = 0; i < ASTEROID_MAX; i++) {
         if (!targets[i]) {
             continue;
         }
-        Asteroid parent = rocks[i];
-        rocks[i].active = false;
-        particles_spawn(parent.position_x, parent.position_y);
-        combat.laser_kills++;
-        combat_award_ex(asteroid_points(parent.size),
-                        true,
-                        1,
-                        parent.position_x,
-                        parent.position_y,
-                        true);
-        combat_drop(parent.position_x, parent.position_y);
+        float px = rocks[i].position_x, py = rocks[i].position_y;
+        uint32_t pts = rock_points_at(i);
+        if (rock_apply_hit(i, 99, true, false)) {
+            combat.laser_kills++;
+            combat_award_ex(pts, true, 1, px, py, true);
+            combat_drop(px, py);
+        }
     }
 }
 
@@ -431,6 +457,7 @@ static bool combat_update_laser(bool pressed) {
 }
 
 #include "boss.h"
+#include "rocks.h"
 #include "ship/system.h"
 
 static void combat_ship_hit() {
@@ -478,7 +505,7 @@ static void combat_ship_hit() {
 }
 
 static void combat_collisions() {
-    if (asteroid_hits_ship(ship)) {
+    if (rocks_hit_ship(ship)) {
         combat_ship_hit();
     }
 }
@@ -509,8 +536,14 @@ static void combat_update_playing(bool laser_pressed) {
         }
         practice_update_rocks();
     } else {
+        rock_card_tick(input.fire_pressed);
         if (!boss_controls_wave()) {
-            asteroids_update(game_ms);
+            rocks_update_world();
+        } else if (boss.mini && boss.active) {
+            // Mini-boss shares the wave with prestige rocks too!
+            if (prestige_for_wave(wave_number) >= 1) {
+                rocks_update_prestige_wave();
+            }
         }
     }
     bool laser_fired = combat_update_laser(laser_pressed);
@@ -548,7 +581,11 @@ static void combat_update_playing(bool laser_pressed) {
         }
     }
     bullets_update();
-    bullets_check_asteroids(combat_primary_hit, combat_drop);
+    if (rocks_has_special()) {
+        rocks_check_bullets_solo(combat_primary_hit, combat_drop);
+    } else {
+        bullets_check_asteroids(combat_primary_hit, combat_drop);
+    }
     for (Bullet& bullet : bullets) {
         if (bullet.active && bullet.position_x < 0) {
             bullet.active = false;
