@@ -22,3 +22,11 @@ static void bs_guard_body(float *out, unsigned& n, float x, float y, float r) {
 static void bs_particles(float x, float y) {
     particles_spawn(x, y);
 }
+// Per-attack-cycle one-shot guard (boss.cycle increments every time a new attack starts).
+static bool bs_once(unsigned slot) {
+    if (boss.stamp[slot] == boss.cycle) {
+        return false;
+    }
+    boss.stamp[slot] = boss.cycle;
+    return true;
+}

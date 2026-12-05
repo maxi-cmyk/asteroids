@@ -2,6 +2,7 @@
 import { WIDTH, HEIGHT } from '../constants.mjs';
 import { rand, hex, ramp, Raster } from './raster.mjs';
 import { starLayer, tile, S_ORBITS, drawWorld } from './scenery.mjs';
+import { ACT2_BUILDERS } from './act2-painters.mjs';
 
 // Each builder returns { base, stars:[far, near], paint(ctx, time, motion, extra) }.
 // `motion` is 0 for reduced motion, otherwise 1.
@@ -221,4 +222,5 @@ export const BUILDERS = {
             },
         };
     },
+    ...ACT2_BUILDERS,
 };

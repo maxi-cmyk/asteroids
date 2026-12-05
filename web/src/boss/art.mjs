@@ -2,7 +2,7 @@
 // .json), loaded the first time that region's boss or mini-boss is in sight; the
 // projectile sheet is shared. Cells are cropped to their opaque pixels, so drawing
 // places a cell by the original frame's centre (see tools/make-bosses.py).
-import { KINDS, REGION_SHEETS } from './scene.mjs';
+import { ACT2_SHEETS, KINDS, REGION_SHEETS } from './scene.mjs';
 
 const loadImage = async (url) => {
     const image = new Image();
@@ -25,6 +25,18 @@ const MAIN_FRAME = [
     'gunnery-0',
     'moonjelly-0',
     'fox-sit',
+    'syzygy-red',
+    'pup-body',
+    'reck-body',
+    'iron-armour',
+    'umbra-hull',
+    'arb-icon',
+    'binary-red',
+    'mbox-open',
+    'scarab-shut',
+    'bitwing-pod',
+    'shade-body',
+    'bailiff-calm',
 ];
 
 export class BossArt {
@@ -62,7 +74,9 @@ export class BossArt {
     // projectiles, requested early so the art is ready long before an entrance.
     prepare(wave) {
         this.load('shots');
-        this.load(REGION_SHEETS[Math.floor(((wave || 1) - 1) / 5) % 6]);
+        const idx = Math.floor(((wave || 1) - 1) / 5) % 6;
+        this.load(REGION_SHEETS[idx]);
+        if ((wave || 1) > 30) this.load(ACT2_SHEETS[idx]);
     }
     ready(name) {
         return this.sheets.get(name)?.state === 'ready';

@@ -32,7 +32,9 @@ export function installActions(app) {
             return;
         }
         app.coopInput.live = false;
-        app.launch.begin(() => nav().start(false, { startPrestige: app.pendingStartPrestige }));
+        app.launch.begin(() => nav().start(false, { startPrestige: app.pendingStartPrestige }), {
+            startPrestige: app.pendingStartPrestige,
+        });
     });
     on('pilotsOne', () => app.modeScreen.setPilots(1));
     on('pilotsTwo', () => app.modeScreen.setPilots(2));

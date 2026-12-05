@@ -16,3 +16,9 @@ test('a first run has no real run on either profile; practice never ends it', ()
 test('the Home page has the How to play link the highlight is written to', () => {
     assert.match(assembleHtml(), /id="homeHelp"/);
 });
+
+test('PB1: Home shows a loading state on Play and #homeHint before the engine boots', () => {
+    const html = assembleHtml();
+    assert.match(html, /id="play"[^>]*disabled[^>]*aria-busy="true"[^>]*>Loading…</);
+    assert.match(html, /id="homeHint">Loading game…<\/span>/);
+});

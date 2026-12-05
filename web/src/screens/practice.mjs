@@ -29,7 +29,7 @@ export function renderPractice({ scene, navigation, runtime, update, practiceBut
         practice || (runtime.state === 'results' && runtime.result?.rules.practice)
             ? 'Practice flight'
             : level
-              ? `Level ${level} · Act 1`
+              ? `Level ${level} · Act ${level > 6 ? 2 : 1}`
               : 'Solo flight',
     );
     // The tools live in the Pause menu; the HUD shows a quiet tag instead of score and lives.

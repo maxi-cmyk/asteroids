@@ -63,7 +63,7 @@ test('the Home demo plays the whole game: bosses, deaths and all, until it is st
     const { S } = await import('../src/runtime/scene-layout.mjs');
     const bytes = await readFile(new URL('../dist/test.wasm', import.meta.url));
     // Seeded, so the run is the same every time (unseeded, some runs lose no life at all).
-    let seed = 1;
+    let seed = 2;
     const demo = await createDemo(bytes, undefined, {
         random: () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0),
     });

@@ -21,7 +21,7 @@ test('profile best reset persists, keeps progression and isolates the other prof
     assert.notDeepEqual(game.records.profiles[1], {});
     assert.deepEqual(game.campaign.best(0, 1), { stars: 7, bestMs: 0, bestScore: 0 });
     assert.equal(game.campaign.endlessOpen(0), true);
-    assert.equal(game.campaign.openLevels(0), 6);
+    assert.equal(game.campaign.openLevels(0), 7);
     assert.deepEqual(game.campaign.profiles[1], other);
     const reloaded = await engine(storage);
     assert.deepEqual(reloaded.campaign.profiles, game.campaign.profiles);

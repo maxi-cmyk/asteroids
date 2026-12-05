@@ -7,7 +7,7 @@ import { WIDTH, HEIGHT } from './constants.mjs';
 //   backgrounds/raster.mjs          pixel raster, noise and dithering
 //   backgrounds/scenery.mjs         star layers and rotating worlds
 //   backgrounds/region-painters.mjs one painter per region
-import { REGIONS, RegionTimeline } from './regions.mjs';
+import { ALL_REGIONS, RegionTimeline } from './regions.mjs';
 import { BUILDERS } from './backgrounds/region-painters.mjs';
 import { rand, canvasOf } from './backgrounds/raster.mjs';
 import { tile, tileX, drawWorld } from './backgrounds/scenery.mjs';
@@ -59,10 +59,10 @@ export class Backgrounds {
         let art = this.built.get(index);
         if (!art) {
             try {
-                art = BUILDERS[REGIONS[index].id](this.worlds);
+                art = BUILDERS[ALL_REGIONS[index].id](this.worlds);
                 this.built.set(index, art);
             } catch (error) {
-                console.error(`Background ${REGIONS[index].id} failed`, error);
+                console.error(`Background ${ALL_REGIONS[index].id} failed`, error);
                 this.failed.add(index);
                 return null;
             }
@@ -71,7 +71,7 @@ export class Backgrounds {
     }
     // Build the next region between frames, never in the middle of one.
     preload(index) {
-        if (index >= REGIONS.length || this.built.has(index) || this.queued.has(index)) return;
+        if (index >= ALL_REGIONS.length || this.built.has(index) || this.queued.has(index)) return;
         this.queued.add(index);
         const build = () => {
             this.art(index);
@@ -84,7 +84,7 @@ export class Backgrounds {
         const art = this.art(index);
         const motion = this.reduced ? 0 : this.motion;
         if (!art) {
-            ctx.fillStyle = REGIONS[index].fallback;
+            ctx.fillStyle = ALL_REGIONS[index].fallback;
             ctx.fillRect(0, 0, WIDTH, HEIGHT);
             return;
         }
@@ -118,9 +118,9 @@ export class Backgrounds {
         return canvas;
     }
     // Draws the scene for the current region and any transition in progress.
-    draw(ctx, { time, wave, run, practice, dim, hold = false, fight = null }) {
+    draw(ctx, { time, wave, run, practice, dim, hold = false, fight = null, act = 1 }) {
         const lines = this.timeline;
-        if (!hold) lines.observe({ wave, time, run, practice });
+        if (!hold) lines.observe({ wave, time, run, practice, act });
         const index = lines.index;
         this.preload(index + 1);
         const move = lines.progress(time);

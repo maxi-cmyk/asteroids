@@ -80,7 +80,7 @@ test('devUnlock unlocks all levels, endless, prestige starts, hulls and loadouts
     const storage = memory();
     const campaign = new CampaignProgress(storage, null, { unlockAll: true });
     for (const profile of [0, 1]) {
-        assert.equal(campaign.openLevels(profile), 6);
+        assert.equal(campaign.openLevels(profile), 12);
         assert.equal(campaign.endlessOpen(profile), true);
         assert.ok(campaign.maxStartPrestige(profile) >= 9);
     }

@@ -70,11 +70,29 @@ function playerFixture(tracks, { allowed = () => true } = {}) {
     };
     const elements = [];
     const open = (url) => {
+        const listeners = new Map();
         const element = {
             url,
+            get src() {
+                return this.url;
+            },
+            set src(value) {
+                this.url = value;
+            },
             currentTime: 0,
             ended: false,
             playing: false,
+            loads: 0,
+            addEventListener(type, fn) {
+                if (!listeners.has(type)) listeners.set(type, new Set());
+                listeners.get(type).add(fn);
+            },
+            removeEventListener(type, fn) {
+                listeners.get(type)?.delete(fn);
+            },
+            emit(type) {
+                for (const fn of listeners.get(type) ?? []) fn();
+            },
             play() {
                 if (!allowed()) return Promise.reject(new Error('NotAllowedError'));
                 this.playing = true;
@@ -85,6 +103,11 @@ function playerFixture(tracks, { allowed = () => true } = {}) {
             },
             removeAttribute() {
                 this.url = '';
+            },
+            load() {
+                this.loads++;
+                this.currentTime = 0;
+                this.ended = false;
             },
         };
         elements.push(element);
@@ -164,9 +187,12 @@ test('music pauses in place when suspended, resumes where it was, and clears whe
 
 test('the music chooser picks home, region and boss tracks from the scene', () => {
     const director = new MusicDirector();
-    const sceneAt = (wave, boss = null) => {
+    const sceneAt = (wave, boss = null, { act = 0, prestige = 0, level = 0 } = {}) => {
         const scene = new Float32Array(2000);
         scene[S.WAVE] = wave;
+        scene[S.LEVEL_ACT] = act;
+        scene[S.LEVEL_INDEX] = level;
+        scene[S.PRESTIGE] = prestige;
         if (boss !== null) {
             scene[S.BOSS_ACTIVE] = 1;
             scene[BOSS_AT + BOSS.KIND] = boss;
@@ -182,6 +208,26 @@ test('the music chooser picks home, region and boss tracks from the scene', () =
     assert.equal(flying(sceneAt(16)), 'ruins');
     assert.equal(flying(sceneAt(28)), 'rift');
     assert.equal(flying(sceneAt(40)), 'violet', 'Prestige 1 wave 10 wraps to Violet orbit');
+    assert.equal(
+        flying(sceneAt(31, null, { act: 2, level: 7 })),
+        'tauri',
+        'Act 2 level 7 plays Tauri cradle',
+    );
+    assert.equal(
+        flying(sceneAt(41, null, { act: 2, level: 9 })),
+        'mystic',
+        'Act 2 level 9 plays Mystic pillar',
+    );
+    assert.equal(
+        flying(sceneAt(56, null, { act: 2, level: 12 })),
+        'einstein',
+        'Act 2 level 12 plays Einstein ring',
+    );
+    assert.equal(
+        flying(sceneAt(40, null, { prestige: 1 })),
+        'veil',
+        'Endless Prestige 1 wave 10 plays Act 2 Veil filament',
+    );
     assert.equal(flying(sceneAt(10, 1)), 'boss_ringwarden');
     assert.equal(
         flying(sceneAt(10)),
@@ -190,12 +236,32 @@ test('the music chooser picks home, region and boss tracks from the scene', () =
     );
     assert.equal(flying(sceneAt(11)), 'ember');
     assert.equal(flying(sceneAt(12, 8)), 'ember', 'a mini-boss keeps the region track');
+    assert.equal(
+        flying(sceneAt(60, 17, { act: 2, level: 12 })),
+        'boss_arbiter',
+        'Act 2 final boss plays Arbiter theme',
+    );
+    assert.equal(
+        flying(sceneAt(35, 12, { act: 2, level: 7 })),
+        'boss_syzygy',
+        'Act 2 level 7 boss plays Syzygy theme',
+    );
     assert.equal(flying(sceneAt(25, 4)), 'boss_tidecaller');
     assert.equal(
         director.request({ screen: 'play', runtimeState: 'results', scene: sceneAt(3) }),
         null,
     );
     // The pause menu (and a window losing focus, which pauses) keeps the music going.
+    assert.equal(
+        flying(sceneAt(60, 17, { act: 2, level: 12 })),
+        'boss_arbiter',
+        'Act 2 final boss plays Arbiter theme',
+    );
+    assert.equal(
+        flying(sceneAt(35, 12, { act: 2, level: 7 })),
+        'boss_syzygy',
+        'Act 2 level 7 boss plays Syzygy theme',
+    );
     assert.equal(flying(sceneAt(25, 4)), 'boss_tidecaller');
     assert.equal(
         director.request({ screen: 'pause', runtimeState: 'paused' }).key,
@@ -213,9 +279,15 @@ test('every track the game can ask for is in the soundtrack manifest and on disk
     const dir = new URL('../assets/soundtracks/', import.meta.url);
     const { tracks } = JSON.parse(await readFile(new URL('soundtracks.json', dir), 'utf8'));
     const wanted = new Set(HOME_PLAYLIST);
-    for (let wave = 1; wave <= 30; wave += 5) wanted.add(planetRequest(wave).key);
-    for (let kind = 0; kind < 6; kind++) wanted.add(bossRequest(kind).key);
-    assert.equal(wanted.size, 3 + 6 + 6);
+    for (let wave = 1; wave <= 30; wave += 5) {
+        wanted.add(planetRequest(wave, 1).key);
+        wanted.add(planetRequest(wave, 2).key);
+    }
+    for (let kind = 0; kind < 6; kind++) {
+        wanted.add(bossRequest(kind).key);
+        wanted.add(bossRequest(12 + kind).key);
+    }
+    assert.equal(wanted.size, 3 + 6 + 6 + 6 + 6);
     for (const id of wanted) {
         const track = tracks[id];
         assert.ok(track, `${id} is in the manifest`);
@@ -267,8 +339,14 @@ test('the menu theme list is grouped, has no duplicates and matches the soundtra
         assert.equal(tracks[theme.id].title, theme.title, `${theme.id} title matches`);
     }
     // Every planet and boss theme the game plays in flight can be chosen for the menus.
-    for (let wave = 1; wave <= 30; wave += 5) assert.ok(isMenuTheme(planetRequest(wave).key));
-    for (let kind = 0; kind < 6; kind++) assert.ok(isMenuTheme(bossRequest(kind).key));
+    for (let wave = 1; wave <= 30; wave += 5) {
+        assert.ok(isMenuTheme(planetRequest(wave, 1).key));
+        assert.ok(isMenuTheme(planetRequest(wave, 2).key));
+    }
+    for (let kind = 0; kind < 6; kind++) {
+        assert.ok(isMenuTheme(bossRequest(kind).key));
+        assert.ok(isMenuTheme(bossRequest(12 + kind).key));
+    }
     assert.equal(tracks.home.title, 'Ready or Not');
 });
 
@@ -276,14 +354,24 @@ test('the menus play the chosen theme on Home, Mode, Hangar, Lobby and screens o
     const director = new MusicDirector();
     const on = (screen, extra = {}) => director.request({ screen, ...extra });
     // The default is the playlist everywhere in the menus.
-    for (const screen of ['home', 'mode', 'lobby', 'hangar', 'records', 'help', 'settings'])
+    for (const screen of [
+        'home',
+        'mode',
+        'levels',
+        'lobby',
+        'drills',
+        'hangar',
+        'records',
+        'help',
+        'settings',
+    ])
         assert.deepEqual(on(screen).tracks, HOME_PLAYLIST, screen);
     // One track loops under its own key, and the key stays put from screen to screen, so the
     // music carries on without a restart or a crossfade.
     const keys = new Set();
     for (const id of ['home', 'boss_sentinel', 'rift', 'insert-another-coin']) {
         keys.clear();
-        for (const screen of ['home', 'mode', 'hangar', 'lobby', 'settings'])
+        for (const screen of ['home', 'mode', 'levels', 'hangar', 'lobby', 'settings'])
             keys.add(on(screen, { menuTheme: id }).key);
         assert.deepEqual([...keys], [id]);
         assert.deepEqual(on('lobby', { menuTheme: id }).tracks, [id]);
@@ -346,4 +434,64 @@ test('menu look: regions open as they are reached, and matching music follows th
     };
     assert.equal(furthestWave(records, 0), 12, 'practice runs do not count');
     assert.equal(furthestWave(records, 1), 0);
+});
+
+test('PB4: music reuses at most two audio elements and calls load() on release', () => {
+    const f = playerFixture(TRACKS_FIXTURE);
+    const request = { key: 'list', tracks: ['a', 'b', 'c'] };
+    f.tick(0.016, request);
+    for (let cycle = 0; cycle < 6; cycle++) {
+        const active = f.live().find((e) => e.playing);
+        const end = Object.values(TRACKS_FIXTURE).find((t) => t.file === active.url).end;
+        active.currentTime = end - 3;
+        for (let i = 0; i < 120; i++) f.tick(0.05, request);
+    }
+    assert.equal(f.elements.length, 2, 'alternates between two long-lived elements');
+    assert.ok(
+        f.elements.every((e) => e.loads > 0),
+        'load() is called when releasing/reloading elements',
+    );
+});
+
+test('PB4: music recovers when a voice errors and holds crossfade until readyState >= 3', () => {
+    // Error recovery on a playlist advances to the next track.
+    const err = playerFixture(TRACKS_FIXTURE);
+    const request = { key: 'list', tracks: ['a', 'b', 'c'] };
+    err.tick(0.016, request);
+    assert.equal(err.live()[0].url, 'a.mp3');
+    err.live()[0].emit('error');
+    err.tick(0.016, request);
+    assert.deepEqual(
+        err.live().map((e) => e.url),
+        ['b.mp3'],
+        'failed voice is discarded and next track starts',
+    );
+
+    // Crossfade guard: do not start fading out until standby has readyState >= 3.
+    const slow = playerFixture(TRACKS_FIXTURE);
+    slow.tick(0.016, single('a'));
+    slow.elements[0].currentTime = 16; // within PREPARE window
+    slow.tick(0.016, single('a'));
+    assert.equal(slow.elements.length, 2, 'standby preloaded');
+    slow.elements[1].readyState = 1; // HAVE_METADATA only
+    slow.elements[0].currentTime = 19.8; // inside loop crossfade window
+    slow.tick(0.016, single('a'));
+    assert.equal(slow.elements[1].playing, false, 'waits while readyState < 3');
+    slow.elements[1].readyState = 3; // HAVE_FUTURE_DATA
+    slow.tick(0.016, single('a'));
+    assert.equal(slow.elements[1].playing, true, 'crossfades once buffered');
+});
+
+test('PB1: MusicPlayer.prepare preloads a region track during warp for instant start', () => {
+    const f = playerFixture(TRACKS_FIXTURE);
+    f.tick(0.016, single('a'));
+    f.tick(1, single('a')); // menu track is audible
+    f.tick(0.016, null); // warp begins fading menu music out
+    f.player.prepare(single('b'));
+    assert.equal(f.elements.length, 2);
+    assert.equal(f.elements[1].url, 'b.mp3');
+    assert.equal(f.elements[1].playing, false);
+    f.tick(0.016, single('b'));
+    assert.equal(f.elements.length, 2, 'reuses the preloaded element');
+    assert.equal(f.elements[1].playing, true);
 });

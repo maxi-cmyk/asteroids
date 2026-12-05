@@ -179,5 +179,5 @@ test('the sound golden covers the whole book', () => {
         Object.keys(current.book).length > 60,
         `only ${Object.keys(current.book).length} sounds`,
     );
-    assert.equal(Object.keys(current.observer).length, 12);
+    assert.equal(Object.keys(current.observer).length, KINDS.length);
 });

@@ -9,7 +9,11 @@
 // (`deathMs` in src/boss/death.mjs), then the engine enters STATE_LEVEL_CLEAR and stops. The
 // rocks are held back while it plays, so the wave counter never moves on. Running out of
 // lives ends the level through the ordinary game-over, without the leaderboard.
-static const unsigned LEVEL_COUNT = 6;
+// Campaign levels (nextSteps.md C1 + C3). Act 1 is levels 1-6 (waves 1-30); Act 2 is
+// levels 7-12 (waves 31-60). Level n covers waves 5n-4 to 5n, so the waves, regions,
+// special rocks, minis and bosses are the ones an Endless run meets at those numbers.
+static const unsigned LEVEL_COUNT = 12;
+static const unsigned ACT1_LEVEL_COUNT = 6;
 static const unsigned LEVEL_WAVES = 5;
 static const unsigned long LEVEL_CLEAR_DELAY_MS = 3200;
 

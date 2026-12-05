@@ -74,11 +74,11 @@ test('every boss has its own death that draws for its whole length', async () =>
     }
     assert.equal(
         new Set(signatures.values()).size,
-        12,
-        'twelve different sequences, twelve different sprite sets',
+        KINDS.length,
+        'every boss and mini has its own death sprite sequence',
     );
     for (const kind of KINDS.keys()) assert(deathMs(kind) >= 1500 && deathMs(kind) <= 3000);
-    assert.equal(DEATH_MS.length, 12);
+    assert.equal(DEATH_MS.length, KINDS.length);
 });
 
 test('reduced motion keeps the sequence but drops flashes and shakes', async () => {

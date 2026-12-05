@@ -1,6 +1,6 @@
 import { element, setHidden } from '../app/dom.mjs';
 import { accuracyText } from '../state/records.mjs';
-import { KINDS, REGION_SHEETS } from '../boss/scene.mjs';
+import { ALL_BOSS_SHEETS, KINDS } from '../boss/scene.mjs';
 import { renderLeaderboard } from './leaderboard.mjs';
 import { LEVELS, STAR_BITS, STAR_NAMES, clock } from '../state/campaign-data.mjs';
 import { formatWave } from '../render/rocks-data.mjs';
@@ -52,7 +52,7 @@ function buildBossLog(bossArt) {
         tile.append(canvas, name);
         log.append(tile);
     }
-    for (const sheet of REGION_SHEETS) bossArt?.load(sheet);
+    for (const sheet of ALL_BOSS_SHEETS) bossArt?.load(sheet);
     return log;
 }
 function renderBossLog(runtime, profile, bossArt) {

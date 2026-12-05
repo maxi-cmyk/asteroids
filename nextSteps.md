@@ -1,13 +1,13 @@
 # Next steps
 
-Updated 2026-12-02. This file contains remaining work in priority order. Completed work and the
+Updated 2026-12-05. This file contains remaining work in priority order. Completed work and the
 previous full plan are in [the 2026-11-23 archive](docs/nextSteps-2026-11-23.archive.md);
 earlier snapshots remain in `docs/nextSteps-*.archive.md`.
 
 **Priority: finish the game features first, then playtest and tune, then LAN, then website
 features and deployment.** No early public-site launch or v0.3 release blocks feature work.
 Version numbers and release tags will be chosen at release time rather than determining this order.
-Existing local co-op is the base for new multiplayer gameplay; build local versus before adding LAN.
+Local co-op is the only multiplayer mode; LAN and online play reuse its rules.
 Optional items remain optional and need an explicit build-or-defer decision before the feature phase ends.
 
 The implemented rules live in `web/COMBAT.md`; art in `web/assets/ART.md`; architecture in
@@ -18,499 +18,172 @@ The implemented rules live in `web/COMBAT.md`; art in `web/assets/ART.md`; archi
 
 | Order | Stage | Remaining outcome |
 | --- | --- | --- |
-| 1 | HG1 | Complete controller/input acceptance of the showroom, ship drafts and colour controls; before S2 |
-| 2 | S2 | Maximum-combo bonuses and co-op assists |
-| 3 | C2 | Endless prestige, new rock types, starting prestige and presentation |
-| 4 | C3 | Act 2, new bosses and minis using the new rock types |
-| 5 | S6 local | Versus and sabotage on one machine |
-| 6 | S7 | Run modifiers using the shared effect system |
-| 7 | C4 | Achievements across the completed gameplay features |
-| 8 | S8 | Barebones handheld features; decide on optional portability |
-| 9 | Maintenance / B1 | Remaining refactors and reliable local/CI checks |
-| 10 | R1 | **Still pending:** final feature-complete playtest and tuning, before LAN |
-| 11 | S3 → S4 | Network foundation, LAN co-op/versus, diagnostics and two-machine acceptance |
-| 12 | W1 → W2/S5 → optional W3 | Website, online rooms, optional accounts/saves/leaderboards |
-| 13 | R6 → R8 | Final browser/hardware checks, release tag and production deployment |
+| 1 | S7 | Endless special power-ups (wingmen, overclock, anchor); likely merged into S9 |
+| 1b | S9 | Endless upgrade bay: points from minis and bosses, spent on permanent upgrades |
+| 2 | C4 | Achievements across the completed gameplay features |
+| 3 | S8 | Barebones handheld features; decide on optional portability |
+| 4 | Maintenance / B1 | Remaining refactors and reliable local/CI checks |
+| 5 | R1 | **Still pending:** final feature-complete playtest and tuning, before LAN |
+| 6 | S3 → S4 | Network foundation, LAN co-op, diagnostics and two-machine acceptance |
+| 7 | W1 → W2/S5 → optional W3 | Website, online rooms, optional accounts/saves/leaderboards |
+| 8 | R6 → R8 | Final browser/hardware checks, release tag and production deployment |
 
 Stage IDs are retained for existing references. Within each stage, implement its remaining
 checklist in order. Routine automated verification continues throughout; R1 is the deferred
 human playtest, not a reason to skip checks while building features.
 
-## HG1. Hangar redesign (before S2)
+## S7. Endless special power-ups (planned 2026-12-04)
 
-The showroom reference layout was selected and implemented with six showroom ship drafts in
-`web/assets/ships/drafts/`, separate browsing/equipping, a draggable six-stop rail, three
-independent loadout slots, a test range, profile paint controls and retained legacy appearances.
-Completed implementation is archived; final acceptance remains before S2.
+Endless only. These are **run upgrades**: unlike the timed pickups (multishot, shield, 2× fire),
+each one lasts for the rest of the run and is earned at a fixed moment, so a long Endless run
+visibly grows stronger to meet prestige speed-ups. Campaign, practice and demo never award them.
+The ESP32 build is out of scope (web engine only, `web/native/`). The previous S7 plan (run
+modifiers: faster asteroids, one life, power-ups only) is dropped; it is in git history.
 
-- [x] Complete desktop acceptance of profile switching, save failures and short-window fit;
-  the reference composition and draft-art scale have been visually checked. Recheck
-  contrast, readable comparisons, locked/equipped states and save-failure feedback.
-  *(Verified in built-in Chromium at 1280×800, 1024×620 and 960×540; fixed short-window
-  sidebar/card overlap in `hangar-carousel.css`, rebuilt stale `game.wasm` so stage art and
-  Test loadout update cleanly; save-failure recovery covered by automated tests.)*
-- [x] Exercise dragging, horizontal scrolling, touch swipes, keyboard and controller focus;
-  verify profile switching, all three slots and six colour choices. Check reduced motion.
-  *(Dragging, wheel scrolling, swipe, 3 slots, 6 paints, profile isolation and keyboard
-  Tab/Enter/Arrow navigation verified in browser after wiring `ArrowLeft`/`ArrowRight`
-  spatial focus in `keyboard-router.mjs`; physical controller/touch hardware deferred to R1.)*
-- [xw] Review the individual aiming-state drafts in `web/assets/ships/<id>/states.png` for
-  final art approval. The six ship designs are approved; the old shared atlas is removed.
-  *(Review sheet presented for user sign-off.)*
-
-Ship customisation implementation details and tuning are in
-[the loadout specification](docs/SHIP-CUSTOMISATION-PLAN.md); completed implementation work is
-in [the archive](docs/nextSteps-2026-11-23.archive.md).
-
----
-
-   ## S2. Maximum-combo bonuses (task 7)
-
-Combo progression is per player; the configured maximum is currently ×5. The bonus rewards
-*staying* at the cap, not reaching it.
-
-**S2.1 Decide the numbers (blocks the rest).**
-- [x] Ordinary assist split: **70% killer / 30% assister** of `base_points` (`assister_base = base_points * 30 / 100`, `killer_base = base_points - assister_base`), each multiplied by that player's own combo multiplier with both chains advancing/refreshing.
-- [x] Confirm starting tuning: two-second assist window (`2000 ms` in `game_ms`); extra 25%
-  (integer floor `awarded / 4`) of each eligible player's own share; bonus only when the
-  scorer was already at `max_multiplier` *before* the event; each rock pays out once.
-- [x] Decide whether boss defeat and mini-boss defeat can earn it: **no**, they already have
-  the flawless bonus.
-
-**S2.2 Engine (`web/native/combat.h`, `coop.h`, `engine/core/scoring.c`).** Keep ESP32 and host
-builds compiling. Put the single-player combo rule in the platform-free C17 core
-(`engine/core/scoring.c`), not in `web/native/`, so the handheld gets it in S8 for free. Only
-the co-op assist logic belongs in `web/native/coop.h`.
-- [x] Solo: add the capped-bonus award keyed to `max_multiplier`, not a literal 5.
-- [x] Co-op: per-rock assist record (player, tick of last hit); a split fragment starts a
-  fresh record; expiry and the owner's death clear eligibility immediately; friendly-fire
-  hits never qualify.
-- [x] Single award per rock, credited to the right player and counted once in the team
-  total.
-- [x] Expose a `bonus` event to the scene (`BONUS_MS`, `BONUS_POINTS`, `BONUS_KIND`,
-  `BONUS_X`, `BONUS_Y`, `BONUS_SEQ` in `scene-layout.mjs`, written in `scene.h`, read by
-  name; updated scene golden; brief visual pop respecting reduced motion + subtle audio chime).
-
-**S2.3 Tests.**
-- [x] Cap boundary (reaching vs. holding), one / both players capped, window expiry,
-  simultaneous hits, death mid-window, pause mid-window, exactly-once, friendly fire,
-  split fragments. Host tests for the C module; `coop.test.mjs` for the integration.
-- [x] Record the stored-format impact (**none**: saves, leaderboards and replays are unchanged)
-  and run `npm run test` (377 tests), `sh engine/tests/run_host.sh`, and the ESP32 build (`pio run`).
-
----
-
-## C2. Endless mode with prestige (completed 2026-12-02, was H5)
-
-**Endless opens once Act 1 is finished.** It is the 30-wave run that never ends, with the
-prestige rules below. The 8 new rock types are built here first (6 Campaign 2 rocks + 2
-Endless-only rocks); Act 2 (C3) reuses the 6 Campaign 2 rocks.
-
-**Implemented layout (settled 2026-12-02):**
-- **Prestige 0 (waves 1–30):** Act 1 rocks and Act 1 bosses.
-- **Prestige 1 (waves 31–60):** Introduces all 6 Campaign 2 rocks across the six 5-wave regions
-  (Region 1 Comet, Region 2 Missile, Region 3 Cluster rock, Region 4 Iron rock, Region 5 Mine,
-  Region 6 Magnet rock), with a C3 boss-roster hook in `native/boss/lifecycle.h` (falling back
-  to Act 1 bosses until C3 adds the 6 Act 2 bosses).
-- **Prestige 2 (waves 61–90):** Adds the 2 Endless-only rocks (Swarm & Phase rock) alongside all
-  6 Campaign 2 rocks, and wires the C3 Act 1 + Act 2 mixed boss-roster hook (Act 1 fallback
-  until C3).
-- **Prestige 3+ (waves 91+):** Remix laps mixing all 8 rock types + formations and +8% speed per
-  prestige up to cap; boss tier clamps at Tier IV.
-- At prestige *n*, the **base multiplier is `n + 1`** (clamped at ×99) and the **cap is `×(5 + n)`**,
-  with 32-bit saturating score arithmetic.
-- Also fixed the `"LASER READY"` flash bug (`src/render/layers/players.mjs` now displays the
-  equipped secondary's name) and added `npm start dev` (port `4174`, isolated storage, subtle
-  `DEV` badge, test WASM enabled, and all Act 1 levels, Endless, ships/weapons/hulls, and
-  Prestige starts P0–P9 unlocked).
-
-**C2.1 Engine: the lap and the multiplier**
-- [x] One absolute wave count inside the engine (`prestige = (wave - 1) / 30`, `lap_wave = (wave - 1) % 30 + 1`); regions, boss kinds and mini-bosses read `lap_wave`; boss tiers clamp at IV (`tier = 3`); C3 boss-roster hook wired in `web/native/boss/lifecycle.h`.
-- [x] Scoring (`engine/core/scoring.c`, shared with ESP32): `score_set_base(state, base)`, `score_reset` returns to base, cap is `base + 4`, base clamped at ×99, 32-bit saturating `score_add_clamped` and `score_award_ex`. Host tests in `engine/tests/host/core_test.c`.
-- [x] Scene: `PRESTIGE`, `LAP_WAVE`, `START_PRESTIGE`, `PRESTIGE_CARD_*`, `CALM_FORCES`, `ROCK_EVENT_*`, plus `ROCK_EXTRA` and `ROCK_WARNS` blocks in `scene-layout.mjs` and `web/native/scene.h`. Scene golden updated.
-
-**C2.2 New rock types (approved pixel-art drafts in `web/assets/rocks/drafts/`, shipped atlas `web/assets/rocks.png` + `rocks.json`).**
-
-| Group | Debut | Type | What it does | Counterplay |
+| Upgrade | Earned when | Effect | Cap | Lost when |
 | --- | --- | --- | --- | --- |
-| Campaign 2 | P1 R1 (W1–5) | **Comet** | small, fast, straight; 0.8 s glowing streak line warning | step off the line; one hit (2×) |
-| Campaign 2 | P1 R2 (W6–10) | **Missile** | 0.7 s lock warning, homes at limited turn rate, sputters & burns out at 4 s | outturn or shoot it (one hit, 3×) |
-| Campaign 2 | P1 R3 (W11–15) | **Cluster rock** | 6 clumped mini-rocks bursting into a ring of 6 fast shards | break far away or dodge ring (2× + 1×/shard) |
-| Campaign 2 | P1 R4 (W16–20) | **Iron rock** | riveted steel boulder taking 3 hits (dents/cracks per hit); Beam breaks it at once | focus fire or spend Beam (4×) |
-| Campaign 2 | P1 R5 (W21–25) | **Mine** | drifts slowly, pulses warning stages, bursts into 8 short-range shots | shoot early or stay clear (2×) |
-| Campaign 2 | P1 R6 (W26–30) | **Magnet rock** | horseshoe magnet gently pulling ship (off under calm forces) | fly against pull; shoot first (2×) |
-| Endless-only | P2 (W1) | **Swarm** | 5–6 tiny drones flying in Line, V or Wave formation | sweep them; multishot shines (1×/drone) |
-| Endless-only | P2 (W1) | **Phase rock** | blinks solid / phase-out / intangible ghost / 0.8 s phase-in telegraph | time shots while solid (2×) |
+| **Wingman** | every **boss** defeat (waves 5, 10, … of each lap) | an escort ship joins your formation and fires your primary | 2 | it is hit (it dies instead of you) |
+| **Overclock** (proposed) | every **mini-boss** defeat (waves 3, 8, … of each lap) | one stack: −10% secondary cooldown and +10% charge speed | 5 stacks | one stack per life lost |
+| **Anchor** (proposed) | clearing a **region without losing a life** (all 5 of its waves) | on death the multiplier halves (rounded down, never below the prestige base) instead of resetting | 1 | never (a second one pays a score bonus instead) |
 
-- [x] **Patterns never repeat a lap:** deterministic wave & formation generator in `web/native/rocks.h` keyed on `(run_seed, prestige, lap_wave, spawn_idx)` (+8% speed per prestige capped at +64%); lazy seed draw preserves bit-exact Act 1 / P0 PRNG streams.
-- [x] **Engine:** rock kinds live in `web/native/rocks.h` (`engine/src/asteroid.cpp` untouched for ESP32); scene carries parallel `ROCK_EXTRA` (kind, hp, state, timer) and `ROCK_WARNS` blocks.
-- [x] **Scoring per kind:** Comet 2×, Missile 3×, Cluster 2× (+ 1×/shard), Iron 4×, Mine 2×, Magnet 2×, Swarm drone 1×, Phase 2× of `SCORE_SMALL`, times multiplier.
-- [x] **Art and sound:** `tools/make-rock-drafts.py` → `tools/make-rocks.py` → `assets/rocks.png` + `rocks.json`; `RockLayer` & `SpawnWarningLayer` in `src/render/layers/world.mjs`; per-kind synth cues in `src/audio/audio.mjs`; demo pilot (`src/demo/pilot.mjs`) skips ghost Phase rocks and prioritizes missiles/mines.
-- [x] **First meeting:** prestige & P1 region cards (`PrestigeCardLayer`) introduce each rock; Help explains all 8 rock types.
+Pacing over one 30-wave lap: up to 6 wingman chances (capped at 2), 6 overclock stacks
+(capped at 5) and 6 anchor chances. Each upgrade arrives as a distinct pickup dropped where the
+boss or mini died (or at the region card for Anchor), next to the existing health drop, with its
+own outline and cue; uncollected it waits 8 s, then flies to the nearest pilot so it is never
+lost to bad luck.
 
-**C2.3 Starting at a prestige level**
-- [x] Reaching Prestige *N* (clearing wave `30*N` in a real run, never practice or demo) unlocks starting at Prestige *N*. Stored per profile (`maxPrestige`, `clearedPrestige`, `lastStartPrestige` in campaign save; merge keeps larger).
-- [x] Play → Endless shows **Start at** (`Prestige 0`..`Prestige N`) once unlocked, remembers last choice, and uses the lower of the two profiles' levels in local co-op.
-- [x] Starting at Prestige *N* begins at absolute wave `30N + 1` with normal lives, no pickups, and base multiplier `×(N + 1)` via `web_start_prestige` / `web_coop_start_prestige` (recorded & replayed bit-for-bit).
-- [x] Records: **separate top-five leaderboards per starting prestige level** (`P0` uses legacy tables unchanged; `P1+` stored in `src/state/prestige-boards.mjs`, exported/imported/merged in `src/state/save.mjs`).
-
-**C2.4 Presentation**
-- [x] **Prestige & P1 region cards** (`PrestigeCardLayer` in `src/render/layers/screens.mjs`):
-  - **0–5 s:** `PRESTIGE N` title alone (unskippable by fire).
-  - **Then ~2.5 s (skippable by fire):** P1 shows Comet (then brief skippable cards at P1 regions 2–6 for Missile, Cluster, Iron, Mine, Magnet); P2 shows Swarm & Phase rock together; P3+ ends at 5 s. Reduced motion holds sprites still. Every line is one sentence of six words or fewer (checked by test).
-  - Region wrap Outer rift → Celestial frontier in `src/render/regions.mjs` (`regionIndexForWave` wraps via `lap_wave`; `RegionTimeline` wraps forward on wave 30 → 31 without firing on backward retries).
-- [x] HUD: `P1 · WAVE 07` at prestige ≥ 1 (`WAVE 07` at prestige 0), in both solo and co-op.
-- [x] `regionForWave`, music (`soundtrack.mjs`), and `MenuLook` (`regionsReached`) handle wrapped lap waves cleanly.
-- [x] Results and Records format waves as `P2 · W14`, note `from P#`, show separate prestige leaderboards, and display `Highest prestige` & `Cleared prestige`.
-- [x] Practice (H3): Waves drill accepts Prestige + Wave (`P0`–`P4`, wave 1–30), and the new **Rocks** drill spawns any of the 8 new rock types solo (`web_practice_rock`).
-- [x] Help: updated Endless & Prestige card plus full Prestige rocks guide.
-
-**Tests:** `tests/prestige-c2.test.mjs`, `tests/dev-and-secondary.test.mjs`, `engine/tests/host/core_test.c`, plus updated `regions.test.mjs`, `audio.test.mjs`, `practice-range.test.mjs`, `practice-ui.test.mjs`, `campaign/saves.mjs`, and `scene-golden.test.mjs`.
-
----
-
-## C3. Act 2 (after Endless)
-
-- [ ] 6 levels with the Act 1 layout (5 waves, mini on wave 3, boss on wave 5), in remixed
-  versions of the six regions.
-- [ ] **Rock types from Endless (C2.2):** one new type taught per level, in prestige order
-  (comet, missile, cluster rock, iron rock, mine, magnet rock); swarms and phase rocks stay
-  Endless-only until a later act. Each level opens with its six-word line (C2.4).
-- [ ] **New bosses and minis** (6 and 6), designed by you once the rock types exist, through
-  the usual storyboard → your approval → build steps. Not before.
-- [ ] Endless adds the Act 2 bosses to its rotation once they exist.
-- [ ] Stars, progress, saves and screens as in Act 1.
-
-### C3.1 Act 2 boss storyboard (draft 2026-12-04, awaiting approval)
-
-Names are working names. Every design is original: no names, looks or lines borrowed from
-existing characters or franchises. The level's rock appears in the fight as support (ammo,
-debris, scenery); it does not set the boss's mechanic. All Act 1 rules in `web/COMBAT.md`
-(*Bosses and mini-bosses*) hold unless an entry below lists an **exception** for approval.
-
-| # | Region remix | Rock | Boss | Signature rule | Status |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Celestial frontier | Comet | **Syzygy** | three bodies; kill order picks the final phase | draft |
-| 2 | Violet orbit | Missile | **Puppeteer** | cut the strings, then fight the hands | draft |
-| 3 | Ember orbit | Cluster | **Hourglass** | damage rewinds unless locked in at the neck | draft (chosen 2026-12-04) |
-| 4 | Ruined moon | Iron | **Ironclad** (mech) | armour plates take 3 hits each; Beam strips one | draft |
-| 5 | Lunar passage | Mine | **Umbra** (evil twin) | copies your loadout; mirrors, then echoes, then hunts | draft |
-| 6 | Outer rift | Magnet | **Arbiter** (three-faced judge) | only the face turned to you can be hurt; scales pull | draft |
-
-Arc: three bodies open the act and three faces close it. Puppeteer, Hourglass and Umbra all ask
-who is in control (strings, time, your own ship) on the way to the verdict.
-
-#### 1. Syzygy: three bodies (Celestial frontier remix, comet)
-
-**Look:** three small stars of different kinds looping round each other in a chaotic,
-figure-eight-ish dance, faint orbit trails behind them. Red giant (big, slow, glowing), blue
-dwarf (small, fast, crystalline), white remnant (tiny, dense, ringed, light bends round it).
-
-**Health:** the design-hit pool is split across the bodies (red 40%, blue 30%, white 30%). Any
-body can be shot at any time. The orbit is scripted but looks chaotic (deterministic per seed),
-kept inside the right 55%.
-
-**States:**
-- **Entrance (1.4 s):** the three fall in from the right and lock into orbit; harmless.
-- **Three bodies:** each body fires its own attack on its own timer (staggered so two never start
-  together), and the dance brings them into line about every 10–14 s.
-- **Alignment (syzygy):** a faint line joins the bodies as they converge, brightening over
-  900 ms (dashed amber lane warning along that line); then a **solar flare** lane fires along
-  the line across the whole field, ~1 s. During the flare all three bodies are exposed and take
-  double.
-- **Body destroyed:** it bursts into a **shockwave** ring (700 ms ring warning, gap facing the
-  open field) and throws out 3–5 **comets** (normal comet streak warnings, 0.8 s). Comets score
-  as comets.
-- **Two bodies (binary):** alignment no longer means anything (two bodies are always in line),
-  so it is replaced by the **tether**: a beam strung between the two bodies that sweeps as
-  they circle (900 ms dashed warning on the tether segment; it only exists between the bodies,
-  never edge to edge). Remaining bodies' timers speed up 15%.
-- **One body (final phase, set by which survives):**
-  - **Red survives, Nova:** swells to ~1.6× size (bigger target), flares more often, and a nova
-    countdown (10 s, shown as a ring of sunspots going out) begins. Kill it before zero, or
-    survive the **nova**: three expanding rings, each with one gap in a different place (700 ms
-    warnings, 0.8 s apart). After a nova it shrinks to an ember with whatever health it had and
-    restarts a longer countdown.
-  - **Blue survives, Shatter:** breaks into 5 crystal shards orbiting an empty centre. Each shard
-    has a small health pool; shards fire needle shots in turn; the last shard alive is the
-    "heart" and takes double. Shards reform into one body (and regain 20% of the pool) if fewer
-    than 2 are broken within 15 s.
-  - **White survives, Well:** collapses into a gravity well: gently pulls the ship toward it
-    (off under calm forces) and bends your shots and nearby rocks around it, so you aim off-centre.
-    Emits accretion rings (700 ms) and flings captured comets back out along their marked streaks.
-
-**Projectiles and hazards:**
-| Source | Attack | Telegraph | Notes |
-| --- | --- | --- | --- |
-| Red | **Prominence arc**: 8–10 shots loop out and fall back toward the body | dotted arc | slow, wide; blocks space |
-| Red | **Sunspot burst**: 3-way spread from a spot on its surface | dotted arc | |
-| Blue | **Needles**: 3 fast aimed shots | thin red line | the precision threat |
-| Blue | **Crystal spray**: 6 shards in a fan that split once | dotted arc | |
-| White | **Pulsar sweep**: two opposed beams rotate a quarter turn | dashed amber, 900 ms | at most one beam pair live |
-| White | **Lensing**: nearby shots (yours and its own) curve round it for 2 s | ring shimmer | not lethal by itself |
-| All | **Solar flare** (alignment), **tether** (binary), **shockwave + comets** (body death) | as above | |
-
-**Tiers:** II, shorter alignment gaps; III, flares leave a 2 s afterglow lane (non-lethal, blocks
-shots); IV, the dead body's comets home slightly.
-**Defeat:** the last body goes out in its own way (red novas harmlessly, blue scatters, white winks
-out with a lensing flash). **Achievement idea:** "Kill order": finish with each of the three as
-the survivor.
-
-#### 2. Puppeteer (Violet orbit remix, missile)
-
-**Look:** a jointed wooden-and-brass marionette fighter in the arena; above it, two large
-gloved hands at the top edge of the field (right side) hold a crossbar with five glowing strings
-(head, two arms, two legs).
-
-**Health:** phase 1 health is the **strings**; the puppet's body is unhurt by shots (it
-flinches but takes nothing). Phase 2 health is the **two hands** (equal pools; the laser counts
-fully on a hand).
-
-**States:**
-- **Entrance:** the crossbar lowers from the top; the puppet is jerked upright.
-- **Phase 1, the show:** the hands work the puppet. Each string is a thin target with its own
-  pool (laser cuts every string it crosses). Cutting a string makes that part go limp and
-  **silences the attacks it drives** (arms: missiles/blade; legs: kicks; head: spin).
-  Tier II+: once per phase a hand slowly reaches to re-tie a cut string (1.5 s, visible): shoot
-  the hand to stop it.
-- **Collapse:** when the last string goes, the puppet drops in a heap (harmless, 1.5 s) and the
-  hands let go of the bar.
-- **Phase 2, the hands:** the hands come down into the arena and fight themselves.
-- **One hand left:** the other hand clenches and speeds up 20%. Optional (decide at storyboard):
-  it picks up the broken puppet by one string and swings it as a **flail**.
-
-**Projectiles and hazards:**
-| Phase | Attack | Telegraph | Notes |
-| --- | --- | --- | --- |
-| 1 (arms) | **Arm missiles**: 2–4 homing missiles, limited turn, burn out at 4 s (as missile rocks) | 0.7 s lock warning | shootable, one hit |
-| 1 (arms) | **Blade swing**: the puppet slashes a short arc in front of it | dotted arc | close range |
-| 1 (legs) | **Kick lane**: the puppet is yanked across a lane | dashed amber, 900 ms | body crosses the field (exception, like the Bastion run) |
-| 1 (head) | **Spin**: head spins, 12-shot ring | 700 ms ring | |
-| 2 | **Grab**: a hand closes over an area near you | pink ring, 900 ms | caught = hit |
-| 2 | **Flick**: flicks 3 missiles or a missile rock across the field | thin red line | |
-| 2 | **Slam**: palm comes down along a lane | dashed amber, 900 ms | leaves no hazard |
-| 2 | **Snap**: finger snap, ring of shots | 700 ms ring | |
-| 2 (one hand) | **Flail** (optional): circular sweep with the puppet on a string | dotted arc of the swing | at most one revolution per attack |
-
-**Exceptions to approve:** the hands sit at the top edge in phase 1 and leave the right 55% in
-phase 2 (grab and slam reach toward you); the repel rule applies to the hands, not the puppet.
-**Defeat:** the hands go limp, the strings drop, a curtain falls across the screen.
-**Achievement idea:** cut every string before any arm missile is fired.
-
-#### 3. Hourglass (Ember orbit remix, cluster)
-
-**Look:** a tall brass hourglass with glowing ember sand; a pendulum below it.
-
-**Signature rule:** damage dealt shows as ghost health for 3 s. A hit on the **neck** (narrow,
-between the bulbs) within that time locks in everything in ghost; otherwise the ghost health
-rewinds. The laser locks in what it deals.
-
-**States:** entrance; **phase 1** (sand falls top→bottom, ~14 s); **flip** (it turns over, harmless
-1.5 s, the neck is exposed and takes double); **phase 2** (faster sand, adds echo); **phase 3** (cracked
-glass, sand leaks as cluster rocks, rewind window drops to 2 s).
-
-**Projectiles:** **sand rain** (cluster rocks fall from marked columns and burst into shards);
-**pendulum** (a lane sweeps in an arc, dashed warning); **time echo** (your shots from 3 s ago are
-replayed back at you from its side, shown as faded copies 700 ms before they turn hostile);
-**slow field** (a marked circle where your ship and shots slow down for 3 s; not lethal).
-
-**Defeat:** the glass cracks across, the sand freezes mid-fall, then everything pours out at
-once. **Achievement idea:** never let any damage rewind.
-
-#### 4. Ironclad: the mech (Ruined moon remix, iron)
-
-**Look:** an original humanoid war mech, blocky riveted plates, a shield on one arm, a rifle and
-an energy blade on the other, thrusters on its back. Original design; no borrowed silhouettes.
-
-**Health:** the core sits under **six armour plates** (chest, two shoulders, two thighs,
-helmet). Each plate takes 3 hits (dents, cracks, falls; like iron rocks), and the **Beam strips a
-plate at once**. Shots on armour deal nothing to the core; a stripped area exposes the core
-behind it (half damage, chest full damage). Losing a shoulder plate weakens that arm's attacks.
-
-**States:**
-- **Entrance:** drops in on thrusters, lands with a dust ring (harmless).
-- **Phase 1, armoured:** slow and heavy; rifle, missiles, shield.
-- **Phase 2 (chest exposed or 50% health):** draws the blade; adds the dash.
-- **Phase 3, armour purge (25%):** blows off all remaining plates (each flies off as a small
-  **iron rock** you can break for score), core fully exposed; moves faster, shorter rests.
-
-**Projectiles and hazards:**
-| Attack | Telegraph | Notes |
-| --- | --- | --- |
-| **Rifle burst**: 3 aimed bursts of 3 shots | thin red line | |
-| **Missile salvo**: 6 homing missiles from the shoulders, burn out at 4 s | 0.7 s lock | a missing shoulder plate halves it |
-| **Shield wall**: raises the shield; your shots reflect for 2 s | shield glows | the core is safe; aim at plates |
-| **Blade dash**: thrusts across a lane edge to edge | dashed amber, 900 ms | body crosses the field (exception, as Bastion) |
-| **Blade sweep** (phase 3): a wide arc in front | dotted arc | |
-| **Ground pound**: shock ring with one gap | 700 ms ring | |
-
-**Defeat:** the core overloads, the thrusters sputter, and it topples, coming apart in a chain of
-explosions. **Achievement idea:** strip all six plates with the Beam only.
-
-#### 5. Umbra: the evil twin (Lunar passage remix, mine)
-
-**Look:** your own hull, primary and secondary, drawn in inverted colours with a dark outline and
-a trail; it copies your current loadout at the start of the fight (hull, primary, secondary,
-paint inverted). In co-op each pilot gets their own Umbra with half the health pool.
-
-**Health:** ordinary design hits; it can use your **L1 shield** (it raises it when your shots
-line up for 0.5 s; the shield glows 300 ms first). Your laser counts as usual.
-
-**States:**
-- **Entrance:** a reflection forms in the moon's surface and peels off; harmless.
-- **Phase 1, mirror:** it moves as your mirror image across the field's vertical centre line
-  (you set its position; it stays at your height). It fires your primary at you on a beat, with
-  a red aim line.
-- **Phase 2, echo:** it flies the path you flew 2 s ago, firing where you fired; you dodge your
-  own past.
-- **Phase 3, hunt:** it moves on its own, keeps to range, uses your secondary and lays **mines**.
-
-**Projectiles and hazards:**
-| Attack | Telegraph | Notes |
-| --- | --- | --- |
-| **Mirror fire**: your primary, aimed | thin red line | rate below yours |
-| **Echo fire**: replays your shots from 2 s ago | faded copies, 700 ms | |
-| **Secondary copy**: whatever you have equipped (laser = full-length beam) | that weapon's own telegraph, never under 900 ms for beams | |
-| **Mine field**: drops 3–5 mines (as mine rocks: pulse warnings, 8-shot burst) | mine pulses | at most 6 live hazards still holds |
-| **Shield** | 300 ms glow | blocks your shots for 1.5 s, then a cooldown |
-
-**Exceptions to approve:** it leaves the right 55% (phase 1 sits on the mirror side; phases 2–3
-roam freely); the repel rule is off for this fight; contact with it is a hit.
-**Defeat:** it shatters like a mirror, the pieces showing your ship from different angles.
-**Achievement idea:** win without using your secondary.
-
-#### 6. Arbiter: the three-faced judge (Outer rift remix, magnet), final boss
-
-**Look:** a huge robed head with three faces on a slowly turning crown (Wrath red, Law blue,
-Mercy gold), hovering over a set of cosmic scales whose two pans hang at the top and bottom of
-the right side.
-
-**Health:** only the **face turned toward you** can be hurt; the head turns to a new face every
-verdict (about 12 s, a chime and a 900 ms turn). Wrath and Law take damage; **Mercy cannot**:
-shooting Mercy adds weight to your pan ("contempt"), which strengthens the next pull.
-
-**The scales:** after each verdict the scales tip (900 ms arrow warning) and **pull** the ship
-gently toward the heavier pan for 3 s (off under calm forces, like Libra). The pans drop
-**magnet rocks**.
-
-**States:**
-- **Entrance:** the scales lower in, the faces open their eyes one by one.
-- **Phase 1, hearing:** faces rotate in order; one attack set per face.
-- **Phase 2, sentencing (50%):** faces rotate in random order; verdicts shorten to 9 s.
-- **Phase 3, final judgement (25%):** the three faces separate into three heads (an echo of
-  Syzygy) that fight together, each with its face's attacks at reduced rate. Mercy's head can now
-  be hurt. Destroying a head removes its attack set.
-
-**Projectiles and hazards:**
-| Face | Attack | Telegraph | Notes |
-| --- | --- | --- | --- |
-| Wrath | **Gavel slam**: a lane slams down | dashed amber, 900 ms | |
-| Wrath | **Fury barrage**: 3 waves of 8-shot spreads | dotted arc | |
-| Law | **Cell**: bars (lanes) close round you with one marked exit | dashed amber, 900 ms | the 42 px channel is the exit |
-| Law | **Sentence**: marks your row; after 1.5 s a line of shots fills it | thin red line | |
-| Mercy | **Pardon orbs**: slow, wide, gentle spread that crowds space | dotted arc | dense but slow |
-| Mercy | **Absolution**: heals 5% unless you break its orb within 4 s | glowing orb | the orb is a target |
-| Scales | **Pull** toward the heavier pan; **magnet rocks** from the pans | arrow, 900 ms | calm forces turns the pull off |
-
-**Defeat:** the scales level, the faces close one by one, and the head breaks into light. Act 2
-end card. **Achievement idea:** never shoot Mercy before phase 3.
-
-#### Still to do before build
-- [ ] Approve or reject each **exception** above (Puppeteer hands, Umbra roaming, kick and
-  dash lanes).
-- [ ] Storyboards with art per boss (look, every state, every projectile), then approval.
-- [ ] Six Act 2 minis, designed after the bosses.
-- [ ] Bot times and the difficulty table once built (`node tests/boss-baseline.mjs`).
+- [ ] **S7.1 Wingman.**
+  - [ ] Formation: up to two slots, above and below the ship (~28 px), following with a short
+    lag and turning with your aim. A third earned wingman pays a score bonus instead.
+  - [ ] Fire: your **primary** only, at half your rate, sharing your bullet pool and the
+    48-shot cap; it copies multishot and 2× fire. It never charges a secondary.
+  - [ ] Contact: a wingman has a small hitbox. A rock, boss shot or hazard that touches it
+    destroys it and the threat (score as if you shot the rock); it never costs you a life.
+    Boss body contact destroys it too.
+  - [ ] Persistence: wingmen survive your death and respawn protection; they are lost only by
+    being hit. They leave the field during boss entrances and return after (no free entrance
+    damage), and repels and lanes treat them as normal targets.
+  - [ ] Art: a smaller version of your hull in your paint with a dimmer trail; a wingman
+    lost shows a short break-up and sound.
+- [ ] **S7.2 Overclock.** Stacks shown as pips beside the secondary meter; cooldowns read the
+  stack count. Cap and per-stack value tuned in R1 (the Beam at 5 stacks must not trivialise
+  armoured bosses; see Ironclad in C3.1).
+- [ ] **S7.3 Anchor.** One icon on the HUD multiplier when held. Death halves the current
+  multiplier, never below `n + 1` at prestige *n*. Awarded on the region card after wave 5,
+  25, … only when no pilot lost a life in that region.
+- [ ] **S7.4 Engine and scene.** Upgrades are data (id, trigger, cap, apply, lose) in one table
+  in `web/native/`, recorded in replays bit-for-bit. Scene fields per pilot: wingman count and
+  positions, overclock stacks, anchor flag (`scene-layout.mjs`, scene golden updated).
+- [ ] **S7.5 Rules to settle.**
+  - [ ] **Prestige starts:** starting at Prestige *N* currently gives no pickups. Proposed: start
+    with no upgrades (the start-at choice stays a pure challenge).
+  - [ ] **Co-op:** each pilot keeps their own upgrades; the pilot who lands the killing hit gets
+    the boss or mini drop, and Anchor needs both pilots to stay alive through the region.
+  - [ ] **Records:** Endless boards stay as they are (every Endless run can earn upgrades).
+  - [ ] **Interaction with the boss health drop:** both drops appear; neither replaces the other.
+- [ ] **S7.6 UI.** HUD icons, a one-line first-meeting card per upgrade (six words or fewer, as
+  C2.4), Pause lists what you hold, Results shows upgrades earned and lost, Help explains all three.
+- [ ] **S7.7 Tests.** Each trigger fires only in Endless; caps and overflow bonuses; wingman
+  absorbs exactly one threat and never costs a life; wingmen and stacks across death; Anchor
+  floor at the prestige base; co-op ownership; replay determinism and the scene golden.
 
 ---
 
-## S6. Versus mode (task 10)
+## S9. Endless upgrade bay: points spent on permanent ship upgrades (planned 2026-12-05)
 
-Build and verify local versus now using the existing local lobby. Reuse its rules and UI for
-LAN and online later; those transports are not prerequisites for local versus.
+Endless only (Campaign, Practice and the demo never show it). Every mini-boss and boss wave
+pays **upgrade points**; after that wave a short **upgrade bay** opens and the pilot spends
+them on permanent upgrades for the rest of the run (damage, fire rate and the rest below).
+A long run gets stronger by the player's own choices, which offsets the prestige speed-ups.
+Web engine only (`web/native/`); the ESP32 build is out of scope.
 
-- [ ] **S6.1 Rules in the engine.** Two players in the same asteroid field, timed round with
-  a visible timer, equal starting resources, unlimited protected respawns, highest score
-  wins, equal scores draw; co-op team bonuses and boss waves disabled.
-- [ ] **S6.2 Interaction rules.** Friendly fire configurable and visible before ready;
-  shots that hit the other player award nothing in this version; explicit rules for who
-  gets the points for a rock both players hit, and for pickup contention.
-- [ ] **S6.3 Sabotage pickups.** A second pickup family, versus only. Collecting one fires
-  a harmful effect at the **opponent**, never the collector. They are the comeback and
-  chaos layer, so they must be readable, brief and counterable. Subtasks:
-  - [ ] **Effect list (first release).**
+**Relationship to S7 (decide first, blocks both).** S7 hands out fixed rewards on the same
+two triggers (Wingman on a boss, Overclock on a mini). Running both would pay twice for the same
+kill. **Proposed: fold S7 into this bay.** Overclock becomes the *Secondary cooldown* track,
+Wingman and Anchor become bay items (rows below), and S7's pickup-drop design is dropped. S7.1's
+wingman behaviour and S7.3's Anchor rule are kept unchanged as the items' specifications.
 
-    | Effect | What the victim gets | Length | Counterplay |
-    | --- | --- | --- | --- |
-    | **Rock rush** (faster asteroids) | The next 6 rocks spawn faster and aimed at the victim's height | until used up | Move off the lane; entrance warning stays at least 700 ms |
-    | **Summon mini-boss** | A small mini-boss (Picket, Shardling or Gunnery family) appears on the victim's side and attacks only the victim | 15–25 s or until killed | Kill it or outlast it; it reuses the mini-boss engine |
-    | **Jam** (disable weapon) | Primary fire stops; the laser still works | 4 s | Dodge; the laser pickup is the counter |
-    | **Slow** | Ship speed ×0.7 | 5 s | A shield absorbs the next sabotage |
+**S9.1 Points (settle the numbers; blocks the rest).**
+- [ ] Proposed: a **mini-boss** defeat pays **1 point**, a **boss** defeat **2 points**, plus
+  **+1** if the fight was flawless (reuses the existing flawless-bonus test). One 30-wave
+  lap: 6 minis + 6 bosses = **18 points**, up to 30 with every fight flawless.
+- [ ] Points can be **banked** (spent at a later bay). Unspent points are shown on Results
+  and are worth nothing at the end.
+- [ ] A mini or boss that is not defeated (wave timer or death) pays nothing. Decide whether a
+  boss fight can end any other way in Endless; if not, nothing more to settle.
+- [ ] **Prestige starts:** a run started at Prestige *N* starts with no points (matches
+  open decision 7: the start-at choice stays a pure challenge). Alternative to consider:
+  `6 × N` points so a P5 start is survivable.
 
-    Later candidates, only after the first four test well: **Fog** (HUD and far rocks dim),
-    **Swap lanes**, **Decoy pickup**, **Reverse controls** (opt-in only, see accessibility).
-  - [ ] **Shared-field problem.** Both players see one field, so "faster asteroids" cannot
-    be a global speed change. Implement effects as **targeted**: rocks and summoned bosses
-    carry a `target_player`, and only they are boosted or hostile to that player; other
-    pilots still collide with them as normal rocks. Define collision, kill credit and
-    scoring for targeted objects (proposed: the first to kill a targeted rock scores it;
-    a summoned mini-boss scores nothing for either side).
-  - [ ] **Fairness rules.** A telegraph on the victim's screen at least 700 ms before the
-    effect starts (icon, border flash and a distinct sound), the sender shown
-    ("P1 sabotage"); at most one sabotage active per victim; 8 s immunity afterwards;
-    a shield pickup also blocks one sabotage; no effect can be lethal by itself; death
-    clears all active effects like every other threat.
-  - [ ] **Spawning and balance.** Sabotage pickups share the existing "none visible"
-    pickup rule and drop at a lower rate than helpful ones; looks unmistakable by shape
-    (skull or spike outline, red-orange, white rim) not colour alone; weighted toward
-    the trailing player to keep rounds close. Tune rate and weights from play logs.
-  - [ ] **Engine.** Effects are data (id, length, apply, expire) in one table. S6 builds it
-    first; S7 run modifiers reuse it, so "faster asteroids" is one implementation.
-    The server owns them in network play; clients only see the effect in the scene
-    (add a per-player effect field to `scene-layout.mjs`, scene golden updated) and an
-    event for the cue.
-  - [ ] **Interactions to define.** Boss waves are off in versus, so a summoned mini-boss
-    is the only boss; friendly fire on or off must not change who a mini-boss targets;
-    pause freezes timers; a disconnect clears effects on the leaver and keeps theirs
-    on the opponent until they expire.
-  - [ ] **Options.** A lobby toggle, **Sabotage: on / off** (default on), plus
-    per-effect switches if tuning needs them, shown before ready and locked for the round.
-    Versus records note whether sabotage was on, so the two ranking contexts stay apart.
-  - [ ] **Accessibility.** Calm-forces style assist: sabotage can be set to *warn only* for
-    a player (shows the cue, applies nothing), and any control-reversing effect stays
-    out of the default list. Reduced motion respected for the cue.
-- [ ] **S6.4 UI.** Mode choice in the Play flow, round-length option, sabotage option,
-  countdown, effect icons and timers beside each player's HUD strip, results and rematch
-  screen listing sabotage landed and suffered, versus records separate from solo and co-op.
-- [ ] **S6.5 Settings lock.** Options fixed once players ready; identical for both local pilots; verify both machines later in S4.
-- [ ] **S6.6 Tests.** Ties, simultaneous kills, time expiry with projectiles in flight, late
-  hits, disconnects, both local input combinations, locally. Repeat over LAN in S4 and online in W2. Sabotage: each effect applies
-  only to the victim, never the collector; telegraph minimum holds; immunity and shield
-  block; one active at a time; clears on death and pause; targeted rocks and summoned
-  mini-bosses score as defined; simultaneous pickup of two sabotages; effects expire exactly
-  once and the scene golden covers the new fields.
+**S9.2 Upgrade tracks (first list; tuned in R1).** Each track has ranks with increasing cost
+(proposed **1 / 2 / 3 / 4 / 5** points), so spreading points is cheaper than maxing one track.
+All values are multipliers on the equipped loadout (`src/ship/catalogue.mjs` and the native
+registry), so every hull and weapon stays itself.
 
----
+| Track | Per rank | Max ranks | Notes |
+| --- | --- | --- | --- |
+| **Damage** | +25% primary damage | 4 (×2) | Fractions accumulate per target (sub-hits, as Cinderforge already uses). Lance stays 3 → up to 6. |
+| **Fire rate** | −8% primary interval | 5 | Repeater 160 → ~106 ms at max; keep the 48-shot bullet cap. |
+| **Shot speed** | +10% bolt speed | 3 | Helps Seeker and long lanes; cheap utility rank. |
+| **Secondary cooldown** (was Overclock) | −10% cooldown, +10% charge speed | 5 | Beam at 5 ranks must not trivialise Ironclad's plates (C3.1). |
+| **Engines** | +5% top speed and acceleration | 3 | Applied to the hull's own values (Dart stays fastest). |
+| **Combo window** | +0.4 s chain time | 3 | Chain is 3.0 s today; the max-combo bonus (S2) rewards it. |
+| **Power-up time** | +20% multishot, 2× fire and shield duration | 3 | Timed pickups only. |
+| **Magnet** | +40% pickup collection radius | 2 | Quality of life; cheap. |
 
-## S7. Run modifiers (after local versus)
+**S9.3 One-off items (not ranked).**
 
-Build local behaviour first. Network consistency is a later acceptance task in S4/W2.
+| Item | Cost | Cap | Effect |
+| --- | --- | --- | --- |
+| **Extra life** | 3, then 5, then 7 | lives ≤ 5 | +1 life now. Rising cost stops points turning straight into lives. |
+| **Wingman** (S7.1 spec) | 4 | 2 | Escort that fires your primary at half rate; dies instead of you. |
+| **Anchor** (S7.3 spec) | 3 | 1 | On death the multiplier halves (never below the prestige base) instead of resetting. |
+| **Shield reserve** | 2 | 1 | Every region starts with a stored shield (L1). |
+| **Piercing** | 4 | 1 | Every primary bolt passes through one extra rock (Lance: 3 → 4). |
 
-- [ ] **S7.1 Definitions in data.** One table: id, name, exact effect text, engine flag.
-  Start with **faster asteroids**, **one life**, **power-ups only**.
-- [ ] **S7.2 Engine.** Faster asteroids scales speeds without breaking entrance warnings
-  (700 ms minimum). One life ends the run on the first loss. Power-ups only means the
-  player starts with an offensive effect and pickups replenish it; ordinary primary
-  fire works only while it is active, and shield or laser pickups must never strand
-  play (guarantee at least one offensive pickup is always obtainable).
-- [ ] **S7.3 UI.** Choice before starting, with the exact effect shown; locked once players
-  are ready; active modifiers shown in Pause and Results.
-- [ ] **S7.4 Records.** Separate personal bests per preset; standard records unchanged.
-- [ ] **S7.5 Compatibility.** One preset at a time at first. Decide per pairing with boss
-  waves (does one-life make bosses unfair?), co-op and versus, and verify identical
-  application on every network client.
-- [ ] **S7.6 Tests.** Spawn fairness, pickup availability, life rules, boss behaviour and
-  network consistency for each supported preset and mode pair.
+**S9.4 The bay (UI).**
+- [ ] Opens after the wave that contained the mini or boss is cleared, before the next wave's
+  countdown; the game clock and the run timer are **stopped** while it is open (it is a menu,
+  like Pause). Esc / B closes it with points banked.
+- [ ] Layout: a single panel over the dimmed playfield, tracks as rows with rank pips and the
+  next rank's cost, items below; current points top right. Buy = Enter / A, refund the purchase
+  made in this visit = Backspace / X (no refunds after the bay closes). Works with keyboard,
+  controller and pointer, using the existing menu focus (`menu-navigator.mjs`).
+- [ ] Fast path: if the pilot has 0 points nothing opens; a "Skip" option and a setting
+  *Upgrade bay: open / only when I can buy something / never (bank all)*.
+- [ ] HUD: points counter next to the multiplier when non-zero; Pause lists every rank held;
+  Results shows the build (tracks and items) and unspent points.
+- [ ] Help gets one paragraph; the first bay shows a six-word card (C2.4 style).
+
+**S9.5 Co-op.**
+- [ ] Each pilot earns and spends their **own** points. A boss's points go to **every pilot
+  alive at its defeat** (not just the killer), so co-op does not race for last hits.
+- [ ] The bay opens for both pilots side by side, each on their own controller; the next wave
+  starts when both have pressed Done (or after 20 s with whatever is bought).
+
+**S9.6 Engine, replays and records.**
+- [ ] Upgrade state per pilot is engine data (one table: id, cost per rank, cap, apply), read
+  by the weapon, cooldown, movement, chain and pickup code. No JS-side stat changes.
+- [ ] Bay purchases are **inputs**: recorded in the replay with the tick they happen on, so
+  replays reproduce bit for bit (`replay-check`).
+- [ ] Scene fields: points, rank per track, items held (`scene-layout.mjs`, scene golden).
+- [ ] Records: Endless boards stay as they are (every Endless run has the same bay). The
+  rules key does not change. Fight logs record the build at each boss for tuning.
+
+**S9.7 Before building: checks and additions.**
+- [ ] **Damage model:** confirm every damage path (primaries, secondaries, wingman, boss
+  sub-hits, iron rock 3-hit, armour plates) can take a fractional multiplier without changing
+  Campaign numbers. If not, Damage becomes integer: +1 damage at ranks 2 and 4 only.
+- [ ] **Balance against prestige:** with the scripted pilot (`tests/level-baseline.mjs`), run
+  P0–P3 with a "max damage + fire rate" build and with no upgrades; the upgraded P3 boss times
+  should stay above the Act 1 tier I times. Set caps from that, not by feel.
+- [ ] **Boss health scaling:** decide whether boss health keeps scaling only with wave
+  (`COMBAT.md`, design hits) or also with total ranks held; proposed: wave only, caps do the work.
+- [ ] **Achievements (C4):** add candidates (max one track; finish a lap without buying;
+  10 ranks in one run) once the bay exists.
+- [ ] **Tests:** points per trigger and flawless bonus, Endless-only, costs and caps, extra-life
+  cost escalation, refund only inside a visit, co-op split, replay determinism with purchases,
+  bay skipped at 0 points, scene golden.
 
 ---
 
@@ -622,8 +295,8 @@ I²C refresh time that caps frame rate.
 - **In:** everything the firmware already does, the single-player combo rule from S2,
   region pacing as a simple wave counter shown on the HUD, one boss (see S8.3), the
   highscore table with initials, pause, demo.
-- **Out:** co-op, versus, any network, hulls and unlocks, settings screens beyond a
-  volume/mute toggle, music, tiers, modifiers (one-life could be a boot-time option later).
+- **Out:** co-op, any network, hulls and unlocks, settings screens beyond a
+  volume/mute toggle, music, tiers, Endless power-ups.
 Scope confirmed: the existing firmware game, the combo rule and the Sentinel-lite boss. Anything you want from the web game that is not here
 needs a one-line justification, since each feature costs flash, RAM and frame time.
 
@@ -743,7 +416,7 @@ if later networking or website changes affect gameplay.
 - [ ] **Full feature acceptance:** play all campaign levels with keyboard and controller;
   verify a co-op level on two physical input devices. Check the final results layout at
   shipped sizes, clear/failure/final-level states, new unlocks, save migration, all weapon
-  families, prestige, Act 2, achievements, versus and modifier combinations. Tune the
+  families, prestige, Act 2, achievements and Endless power-ups. Tune the
   level time targets and loadout tradeoffs from real play, including the 3+ lives star.
 - [ ] **Design questions:**
   - Event pull: keep or cut (calm forces already removes it).
@@ -755,12 +428,12 @@ if later networking or website changes affect gameplay.
 
 ## The three ways to play together
 
-All multiplayer (co-op in S4/S5, versus in S6) is offered as three options in one lobby,
+Co-op (local now, LAN in S4, online in S5) is offered as three options in one lobby,
 using one rules engine and one codebase:
 
 | Option | Where the game runs | Who needs what | Built in |
 | --- | --- | --- | --- |
-| **Local** | In each browser, one computer, no server | Two input devices on one machine | Done (local co-op); versus in S6 |
+| **Local** | In each browser, one computer, no server | Two input devices on one machine | Done (local co-op) |
 | **LAN** | The same Node server, started on one player's computer (`npm run host`) | Both on the same network; the guest opens `http://<host-ip>:<port>/` | S4 |
 | **Online** | The same server in a container on a cloud host | Internet; a room code or invite link; `wss://` | S5 |
 
@@ -849,9 +522,9 @@ the codec round-trips, and the protocol document is agreed.
 
 ---
 
-## S4. LAN co-op and versus (after S3)
+## S4. LAN co-op (after S3)
 
-First network release: the completed co-op and versus rules on two machines, one hosting.
+First network release: the completed co-op rules on two machines, one hosting.
 
 **S4.1 Server package** (`web/server/`, Node, depends on `ws`).
 - [ ] Room object: owns one headless engine, two player slots, the latched roster,
@@ -875,7 +548,7 @@ First network release: the completed co-op and versus rules on two machines, one
 - [ ] Connection state machine: connecting, lobby, playing, paused, reconnecting, closed.
 
 **S4.3 Lobby UI.**
-- [ ] Play → Co-op / Versus → **Local** / **LAN** / **Online** (see "The three ways to play
+- [ ] Play → Co-op → **Local** / **LAN** / **Online** (see "The three ways to play
   together"; only built options appear). LAN: **Host game** shows the address and a room
   code, **Join game** accepts either. Online (S5): create or join by room code. Player slots, colours, profile choice, ready states, friendly-fire
   setting visible to both, build-version mismatch message.
@@ -910,8 +583,8 @@ First network release: the completed co-op and versus rules on two machines, one
 - [ ] Optional Playwright test that opens two contexts through host → join → ready → play.
 
 **S4.9 Real-network acceptance.** Tools: second computer, net-conditioner proxy, gamepads.
-- [ ] Two machines over LAN: co-op and versus, with a gamepad on each; also verify the
-  completed loadouts, campaign progression, modifiers, achievements and scoring rules.
+- [ ] Two machines over LAN: co-op, with a gamepad on each; also verify the
+  completed loadouts, campaign progression, Endless power-ups, achievements and scoring rules.
 - [ ] Inject latency (50, 100, 200 ms), jitter, 2–5% loss, duplicate and late inputs, and a
   reconnect; scores and attribution agree on both machines.
 - [ ] Host departure and late join handled cleanly.
@@ -924,14 +597,14 @@ First network release: the completed co-op and versus rules on two machines, one
 Build W1, then W2/S5, then W3 only if selected. Prepare and test privately; public production
 deployment is the final R8 step after R6. A static-only early launch is no longer a priority.
 Use the existing planned stack (Vercel page/API, Railway rooms, Redis, optional Postgres/Clerk),
-rechecking platform behaviour and pricing when work starts. Online co-op and versus reuse the
+rechecking platform behaviour and pricing when work starts. Online co-op reuses the
 completed LAN server and local rules. Deployment must not become a prerequisite for gameplay work.
 
 ---
 
 ### W1. Static site (the completed local game)
 
-Include the completed campaign, Endless, loadouts, local co-op/versus, modifiers and achievements.
+Include the completed campaign, Endless, loadouts, local co-op, Endless power-ups and achievements.
 
 - [ ] **Host: Vercel** (chosen 2026-11-19). A `vercel.json` at the repo root with
   `buildCommand` (`cd web && npm ci && npm run build`), `outputDirectory` `web/dist/site`, and the
@@ -1188,19 +861,15 @@ decisions wait for their stages.
 
 | # | Question | Blocks | Proposed |
 | --- | --- | --- | --- |
-| Loadout | Six ship handling models, weapon identities and old cosmetic migration | SC1 | Review the detailed customisation proposal |
 | 26 | A domain name | W1 (and Clerk production) | Buy one before W1 |
 | 23 | Do we want accounts at all, and for what (cloud saves, global boards, friends)? | W3 | Optional accounts, guests keep the full game; build after W2 |
 | 24 | Auth and database provider | W3 | Clerk, with Postgres in the Railway project; only servers touch the database |
-| 1 | Ordinary assist split in co-op | S2 | The killer gets the award; the team bonus is the only assist payout |
 | 2 | Allow `ws` as the one runtime dependency, and put the server in `web/server/` | S4 | Yes |
 | 3 | Client-side prediction for the local ship | S4.6 | Decide after measuring LAN latency |
-| 6 | Versus round length and rematch rules | S6 | 3 minutes, best of one |
-| 7 | Modifier combinations | S7.5 | One at a time first |
+| 7 | Endless upgrades: do Prestige starts begin with any? | S7.5, S9.1 | No; starting prestige stays a pure challenge |
+| 27 | Merge S7's fixed rewards into the S9 upgrade bay? | S7, S9 | Yes: Overclock becomes a track, Wingman and Anchor become bay items |
+| 28 | Upgrade points per fight | S9.1 | Mini 1, boss 2, +1 if flawless |
 | 11 | Portable power and enclosure | S8.7 | Optional; do after the firmware is accepted |
-| 12 | Sabotage: who scores targeted rocks and summoned mini-bosses | S6.3 | The first to kill a rock scores it; a mini-boss scores nothing |
-| 13 | Sabotage in co-op or solo, or versus only | S6.3 | Versus only |
-| 14 | Keep or cut "Reverse controls" | S6.3 | Cut from the default list; revisit with accessibility feedback |
 
 ---
 
@@ -1219,7 +888,7 @@ built-in browser pane, Safari, Chrome, `web/tests/boss-bot.mjs` and `web/tests/b
 | Firefox | R6, W1 | Replay check and browser acceptance |
 | A domain name | W1, W3 | Clerk production needs one |
 | Vercel account (and the Vercel CLI if deploying a prebuilt `dist/site/` from CI) | W1 | Recheck plan terms and limits before provisioning |
-| Two physical gamepads, ideally an identical pair plus a different brand | S4, S6 | Same model twice is an acceptance case |
+| Two physical gamepads, ideally an identical pair plus a different brand | S4 | Same model twice is an acceptance case |
 | A second computer on the same network, and a phone hotspot for a different network | S4, W2 | Two browser tabs are not acceptance |
 | `ws` npm package | S4 | The one new runtime dependency |
 | Playwright (dev dependency, optional) | S4.8 | Two-context lobby tests |

@@ -6,6 +6,7 @@ import { cinderforge } from './cinderforge/painter.mjs';
 import { bastion } from './bastion/painter.mjs';
 import { tidecaller, moonjelly } from './tidecaller/painter.mjs';
 import { picket, shardling, cinderling, gunnery } from './minis/painter.mjs';
+import { ACT2_PAINTERS } from './act2/painters.mjs';
 
 // One painter per boss kind (the index is the engine's BossKind). Each receives `b`:
 //   ctx, art, scene, time     what to draw onto, from, and when
@@ -29,4 +30,5 @@ export const BODY_PAINTERS = [
     gunnery,
     moonjelly,
     lensimp,
+    ...ACT2_PAINTERS,
 ];

@@ -1,6 +1,7 @@
 import { S } from '../../runtime/scene-layout.mjs';
 import { WIDTH, HEIGHT, COLOUR } from '../constants.mjs';
 import { smallBlast, bossBlast } from '../fx.mjs';
+import { waveLabel } from '../rocks-data.mjs';
 import { deathMs, drawDeath } from '../../boss/death.mjs';
 import { KINDS } from '../../boss/scene.mjs';
 
@@ -47,7 +48,14 @@ export class FinaleLayer {
 export class CueLayer {
     draw({ ctx, px, scene, players, cue, reduced }) {
         if (!scene[S.PRACTICE] && scene[S.WAVE_CUE] && scene[S.STATE] === 2)
-            px.text(`WAVE ${scene[S.WAVE]}`, WIDTH / 2, 14, COLOUR.muted, 1, 'center');
+            px.text(
+                waveLabel(scene, undefined, { ascii: true }),
+                WIDTH / 2,
+                14,
+                COLOUR.muted,
+                1,
+                'center',
+            );
         if (cue && !scene[S.PRACTICE] && scene[S.STATE] !== 3) {
             ctx.globalAlpha = cue.alpha;
             px.text(cue.name.toUpperCase(), WIDTH / 2, 44, COLOUR.cyan, 1, 'center');

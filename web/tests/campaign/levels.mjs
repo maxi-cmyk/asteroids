@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createRuntime, SCORE_KEY } from '../../src/runtime/runtime.mjs';
 import { S } from '../../src/runtime/scene-layout.mjs';
-import { regionForWave } from '../../src/render/regions.mjs';
+import { regionForAct } from '../../src/render/regions.mjs';
 import { KINDS, kindForWave } from '../../src/boss/scene.mjs';
 import {
     LEVELS,
@@ -25,8 +25,9 @@ test('the six levels are five waves each, one per region, with the region’s mi
         const n = i + 1;
         assert.equal(info.firstWave, 5 * n - 4);
         assert.equal(info.bossWave, 5 * n);
-        assert.equal(regionForWave(info.firstWave).id, info.region.id);
-        assert.equal(regionForWave(info.bossWave).id, info.region.id);
+        assert.equal(regionForAct(info.firstWave, info.act).id, info.region.id);
+        assert.equal(regionForAct(info.bossWave, info.act).id, info.region.id);
+        assert.equal(info.backdropIndex, i);
         assert.equal(kindForWave(info.bossWave), info.bossKind, `level ${n} boss`);
         assert.equal(kindForWave(info.firstWave + 2), info.miniKind, `level ${n} mini on wave 3`);
         assert.ok(KINDS[info.bossKind].mini === false && KINDS[info.miniKind].mini === true);
@@ -41,6 +42,12 @@ test('the six levels are five waves each, one per region, with the region’s mi
             ['Gunnery', 'Bastion'],
             ['Moonjelly', 'Tidecaller'],
             ['Ninefold', 'Zodiarch'],
+            ['Binary', 'Syzygy'],
+            ['Music Box', 'Puppeteer'],
+            ['Scarab', 'Reckoner'],
+            ['Bitwing', 'Ironclad'],
+            ['Shade', 'Umbra'],
+            ['Bailiff', 'Arbiter'],
         ],
     );
 });
@@ -52,7 +59,7 @@ test('each level starts at its first wave with three lives, a x1 multiplier and 
         const scene = game.scene();
         assert.equal(scene[S.WAVE], info.firstWave);
         assert.equal(scene[S.LEVEL_INDEX], info.level);
-        assert.equal(scene[S.LEVEL_ACT], 1);
+        assert.equal(scene[S.LEVEL_ACT], info.act);
         assert.equal(scene[S.LEVEL_FIRST_WAVE], info.firstWave);
         assert.equal(scene[S.LEVEL_LAST_WAVE], info.bossWave);
         assert.equal(scene[S.LIVES], 3);
@@ -62,7 +69,7 @@ test('each level starts at its first wave with three lives, a x1 multiplier and 
         assert.equal(scene[S.PRACTICE], 0);
         assert.equal(game.state, 'countdown');
     }
-    assert.throws(() => game.startLevel(7), RangeError);
+    assert.throws(() => game.startLevel(13), RangeError);
     assert.throws(() => game.startLevel(0), RangeError);
     // Every other way to start a run leaves no level behind.
     game.start(false);

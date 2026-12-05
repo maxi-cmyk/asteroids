@@ -34,8 +34,8 @@ test('level 1 is open, each clear opens the next, and clearing level 6 opens End
     assert.equal(progress.endlessOpen(1), false);
     // A level that is not open, or not a level, cannot be recorded or opened.
     assert.equal(progress.isOpen(0, 0), false);
-    assert.equal(progress.isOpen(0, 7), false);
-    assert.equal(progress.record(0, 9, clear).cleared, false);
+    assert.equal(progress.isOpen(0, 13), false);
+    assert.equal(progress.record(0, 13, clear).cleared, false);
 });
 
 test('a failed level changes nothing; a clear keeps the best stars, the lowest time and the highest score', () => {
@@ -104,7 +104,7 @@ test('a storage failure keeps the progress for this visit and says so', () => {
 test('a returning player’s earlier waves open levels (no stars), and wave 30 opens Endless', () => {
     assert.deepEqual(
         [1, 5, 6, 10, 11, 25, 26, 30, 31].map(floorForWave),
-        [1, 1, 2, 2, 3, 5, 6, 6, 6],
+        [1, 1, 2, 2, 3, 5, 6, 6, 7],
     );
     assert.deepEqual([29, 30, 31].map(endlessForWave), [false, true, true]);
     const records = new PersonalBests(memory());

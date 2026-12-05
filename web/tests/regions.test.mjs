@@ -2,12 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
     REGIONS,
+    ACT2_REGIONS,
+    ALL_REGIONS,
     regionIndexForWave,
+    allRegionIndexFor,
     RegionTimeline,
     envelope,
     CUE_MS,
     PRACTICE_REGION,
 } from '../src/render/regions.mjs';
+import { BUILDERS } from '../src/render/backgrounds/region-painters.mjs';
 import {
     LaunchSequence,
     warpSpeed,
@@ -42,6 +46,20 @@ test('regions cover five waves each and wrap on every 30-wave prestige lap', () 
     assert.equal(regionIndexForWave(0), 0);
     assert.equal(regionIndexForWave(NaN), 0);
     for (const [i, region] of REGIONS.entries()) assert.equal(region.first, i * 5 + 1);
+    assert.equal(ACT2_REGIONS.length, 6);
+    assert.equal(ALL_REGIONS.length, 12);
+    assert.equal(new Set(ALL_REGIONS.map((r) => r.id)).size, 12);
+    for (const r of ALL_REGIONS) assert.equal(typeof BUILDERS[r.id], 'function', r.id);
+    for (let i = 0; i < 6; i++) {
+        assert.equal(allRegionIndexFor(31 + i * 5, 2), 6 + i);
+    }
+    const act2 = new RegionTimeline();
+    run(act2, 31, 0, { act: 2 });
+    assert.equal(act2.index, 6);
+    assert.equal(act2.cue(100).name, 'Tauri cradle');
+    run(act2, 41, 2000, { act: 2 });
+    assert.equal(act2.index, 8);
+    assert.equal(act2.cue(2100).name, 'Mystic pillar');
 });
 
 test('each boundary starts exactly one transition, with the planned gesture or the shared fade', () => {

@@ -12,7 +12,7 @@ Every shipped asset is original, and every image is regenerable from a script in
 | `font.png` | Adafruit 5×8 bitmap font used by canvas text | `tools/make-assets.py` |
 | `ships.png` / `ships.json` | Six Hangar hulls: 16 aiming cells and a 24×16 icon each | `tools/make-ships.py` (Pillow, NumPy) |
 | `worlds.png` / `worlds.json` | Region scenery: 16 rotation frames per world plus a static Sagittarius A*; also the tier 3+ boss backdrops (static quasi-star, 16-frame pulsar and magnetar) | `tools/make-worlds.py` (Pillow, NumPy) |
-| `bosses/*.png` / `*.json` | One sheet per region (`frontier`, `violet`, `ember`, `ruins`, `lunar`, `rift`) holding its boss, mini-boss, layers and two damage overlays; `shots` holds hostile projectiles | `tools/make-bosses.py` (Pillow, NumPy; toolkit in `tools/boss_art.py`, `tools/boss_sprites.py`) |
+| `bosses/*.png` / `*.json` | One sheet per region (`frontier`, `violet`, `ember`, `ruins`, `lunar`, `rift`) holding its Act 1 boss, mini-boss, layers and damage overlays; `act2-*` sheets hold Act 2 bosses and minis; `shots` holds hostile projectiles | `tools/make-bosses.py` (Act 1) and `tools/make-act2-bosses.mjs` (Act 2, no dependencies) |
 | `home-scene.png` | Home backdrop (nebula, gas giant, lit rocks) | `tools/make-home-scene.py` (Pillow, NumPy) |
 | `ui/` | HUD glyphs (bolt, shield, 2×), selection chevron, ship-life icon | hand-authored 7×7 pixel grids |
 | `fonts/` | Jersey 10 (display) and Pixelify Sans (body), SIL OFL, with licence texts | Google Fonts |

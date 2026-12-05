@@ -10,7 +10,7 @@
 // A request with one track loops until its key changes (the player passed the stage, a boss
 // arrived, the run ended). A request with several tracks plays them in turn, then starts again.
 import { S, BOSS, boss } from '../runtime/scene-layout.mjs';
-import { REGIONS, regionIndexForWave } from '../render/regions.mjs';
+import { ACT2_REGIONS, REGIONS, regionIndexForWave } from '../render/regions.mjs';
 import { groupOf, isMini } from '../boss/sound/groups.mjs';
 import { UTILITIES } from '../state/navigation.mjs';
 import { DEFAULT_MENU_THEME, SILENT_MENUS, isMenuTheme } from './menu-themes.mjs';
@@ -20,8 +20,19 @@ export const HOME = Object.freeze({ key: 'home', tracks: HOME_PLAYLIST });
 
 const single = (id) => Object.freeze({ key: id, tracks: Object.freeze([id]) });
 const PLANETS = Object.freeze(REGIONS.map((region) => single(region.id)));
-export const planetRequest = (wave) => PLANETS[regionIndexForWave(wave)];
-export const bossRequest = (kind) => single(`boss_${groupOf(kind)}`);
+const ACT2_PLANETS = Object.freeze(ACT2_REGIONS.map((region) => single(region.id)));
+const ACT2_BOSSES = Object.freeze([
+    'syzygy',
+    'puppeteer',
+    'reckoner',
+    'ironclad',
+    'umbra',
+    'arbiter',
+]);
+export const planetRequest = (wave, act = 1) =>
+    (act === 2 ? ACT2_PLANETS : PLANETS)[regionIndexForWave(wave)];
+export const bossRequest = (kind) =>
+    single(`boss_${kind >= 12 ? ACT2_BOSSES[kind % 6] : groupOf(kind)}`);
 
 // What the menus play for a chosen theme: the playlist, one track on a loop, or nothing.
 export function menuRequest(theme = DEFAULT_MENU_THEME) {
@@ -29,7 +40,7 @@ export function menuRequest(theme = DEFAULT_MENU_THEME) {
     return theme === DEFAULT_MENU_THEME || !isMenuTheme(theme) ? HOME : single(theme);
 }
 // Screens that are part of the menus; the utility screens count only when opened from a menu.
-const MENU_SCREENS = ['home', 'mode', 'lobby', 'drills'];
+const MENU_SCREENS = ['home', 'mode', 'levels', 'lobby', 'drills'];
 
 const FLYING = ['playing', 'countdown', 'death'];
 
@@ -47,12 +58,16 @@ export class MusicDirector {
     flight(scene) {
         const wave = Math.max(1, Math.floor(scene[S.WAVE]) || 1);
         const kind = scene[boss(BOSS.KIND)];
-        // Mini-bosses keep the region's own track: only the six region bosses get a theme.
+        const act =
+            scene[S.LEVEL_ACT] === 2 || (!scene[S.LEVEL_INDEX] && (scene[S.PRESTIGE] | 0) % 2 === 1)
+                ? 2
+                : 1;
+        // Mini-bosses keep the region's own track: only the region bosses get a theme.
         if (scene[S.BOSS_ACTIVE] && !isMini(kind)) {
             this.bossWave = wave;
             this.bossKind = kind;
         } else if (this.bossWave !== wave) this.bossWave = 0;
-        return this.bossWave ? bossRequest(this.bossKind) : planetRequest(wave);
+        return this.bossWave ? bossRequest(this.bossKind) : planetRequest(wave, act);
     }
     // `demoScene` is the Home demo's scene while it plays, else null. The pause menu (which
     // the game also enters when the window loses focus) keeps whatever was playing, and so do

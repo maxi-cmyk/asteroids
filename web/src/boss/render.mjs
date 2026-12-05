@@ -38,7 +38,7 @@ export class BossLayer {
     }
     body(ctx, scene, state, time) {
         const { art } = this,
-            sheet = REGION_SHEETS[state.kind % 6];
+            sheet = KINDS[state.kind]?.region ?? REGION_SHEETS[state.kind % 6];
         if (!art.ready(sheet)) {
             this.placeholder(ctx, state);
             return;

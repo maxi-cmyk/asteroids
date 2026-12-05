@@ -41,31 +41,69 @@ export class MusicPlayer {
         this.bus.gain.value = 0;
         this.bus.connect(destination);
         this.voices = [];
+        this.idle = [];
         this.standby = null;
         this.key = null;
         this.queue = [];
         this.index = 0;
         this.last = null;
+        this.retryAfter = 0;
         this.paused = false;
         this.timer = null;
+    }
+
+    #acquire(url) {
+        const deck = this.idle.pop();
+        if (deck) {
+            deck.element.src = url;
+            deck.element.currentTime = 0;
+            deck.element.load?.();
+            deck.node.gain.value = 0;
+            return deck;
+        }
+        const element = this.open(url);
+        const source = this.context.createMediaElementSource(element);
+        const node = this.context.createGain();
+        node.gain.value = 0;
+        source.connect(node).connect(this.bus);
+        return { element, source, node };
     }
 
     #voice(id) {
         const track = this.manifest()?.tracks[id];
         if (!track) return null;
-        const element = this.open(this.base + track.file);
-        const source = this.context.createMediaElementSource(element);
-        const node = this.context.createGain();
-        node.gain.value = 0;
-        source.connect(node).connect(this.bus);
-        return { id, track, element, source, node, level: 0, target: 0, rate: 1, chained: false };
+        const { element, source, node } = this.#acquire(this.base + track.file);
+        const voice = {
+            id,
+            track,
+            element,
+            source,
+            node,
+            level: 0,
+            target: 0,
+            rate: 1,
+            chained: false,
+            failed: false,
+            onError: null,
+        };
+        voice.onError = () => {
+            voice.failed = true;
+        };
+        element.addEventListener?.('error', voice.onError);
+        return voice;
     }
 
     // Loads the next file before its crossfade begins, so the fade never waits on the network.
     #prepare(id) {
-        if (this.standby?.id === id) return;
+        if (this.standby?.id === id && !this.standby.failed) return;
         this.#discard(this.standby);
         this.standby = this.#voice(id);
+    }
+
+    // Preloads the first track of an upcoming request (e.g. a region track during the launch warp).
+    prepare(request) {
+        if (this.paused || !request?.tracks?.length) return;
+        this.#prepare(request.tracks[0]);
     }
 
     // A browser may refuse play() outside a user gesture (Safari does, per element). The voice
@@ -91,15 +129,23 @@ export class MusicPlayer {
 
     #discard(voice) {
         if (!voice) return;
+        if (voice.onError) voice.element.removeEventListener?.('error', voice.onError);
         voice.element.pause();
         voice.element.removeAttribute?.('src');
-        voice.source.disconnect();
-        voice.node.disconnect();
+        voice.element.load?.();
+        voice.node.gain.value = 0;
+        // Keep two long-lived elements unlocked and reusable across loops/transitions.
+        if (this.idle.length < 2)
+            this.idle.push({ element: voice.element, source: voice.source, node: voice.node });
+        else {
+            voice.source.disconnect();
+            voice.node.disconnect();
+        }
     }
 
     // Fades the playing tracks out and starts `id`. False when the manifest is not loaded yet.
     #start(id, seconds) {
-        let voice = this.standby?.id === id ? this.standby : null;
+        let voice = this.standby?.id === id && !this.standby.failed ? this.standby : null;
         if (voice) this.standby = null;
         else voice = this.#voice(id);
         if (!voice) return false;
@@ -122,6 +168,28 @@ export class MusicPlayer {
         }
     }
 
+    // Discards any voice whose media failed to load/decode and advances or retries the request.
+    #recover(now) {
+        if (this.standby?.failed) {
+            this.#discard(this.standby);
+            this.standby = null;
+        }
+        let dropped = false;
+        this.voices = this.voices.filter((voice) => {
+            if (!voice.failed) return true;
+            this.#discard(voice);
+            dropped = true;
+            return false;
+        });
+        if (!dropped && this.voices.some((voice) => voice.target > 0)) return;
+        if (!this.key || !this.queue.length || this.voices.some((voice) => voice.target > 0))
+            return;
+        if (now < this.retryAfter) return;
+        this.retryAfter = now + 1;
+        this.index = (this.index + 1) % this.queue.length;
+        this.#start(this.queue[this.index], FADE.start);
+    }
+
     // Near the end of the newest track, move on to the next one in the request.
     #chain() {
         const head = this.voices.findLast((voice) => voice.target > 0);
@@ -130,6 +198,13 @@ export class MusicPlayer {
         const seconds = this.queue.length > 1 ? FADE.next : FADE.loop;
         const left = head.track.end - head.element.currentTime;
         if (head.element.ended || left <= seconds) {
+            this.#prepare(next);
+            // Don't fade out the current voice before the next one has buffered enough to play.
+            const ready =
+                !this.standby ||
+                typeof this.standby.element.readyState !== 'number' ||
+                this.standby.element.readyState >= 3;
+            if (!head.element.ended && left > 0 && !ready) return;
             if (this.#start(next, seconds)) this.index = (this.index + 1) % this.queue.length;
         } else if (left <= seconds + PREPARE) this.#prepare(next);
     }
@@ -210,7 +285,10 @@ export class MusicPlayer {
                 this.index = 0;
             }
         }
-        if (this.key) this.#chain();
+        if (this.key) {
+            this.#recover(now);
+            this.#chain();
+        }
         this.#advance(dt, now);
     }
 }

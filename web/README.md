@@ -342,7 +342,7 @@ records for the current visit; the next completed run retries saving.
 
 Record keys separate mode, friendly-fire setting, sorted run modifiers, and
 practice. Solo and local co-op now have separate record contexts; co-op also isolates
-friendly-fire on/off and stores team leaderboards separately. Network and versus
+friendly-fire on/off and stores team leaderboards separately. Network
 modes remain planned.
 
 Validation on 2026-10-23: all 73 web tests passed, along with the production HD

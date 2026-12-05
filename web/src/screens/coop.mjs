@@ -1,5 +1,5 @@
 import { SECONDARIES, loadoutText } from '../ship/catalogue.mjs';
-import { formatWave } from '../render/rocks-data.mjs';
+import { waveLabel } from '../render/rocks-data.mjs';
 import { S } from '../runtime/scene-layout.mjs';
 import { element, setData, setHidden, setProp, setText } from '../app/dom.mjs';
 import { accuracyText } from '../state/records.mjs';
@@ -89,7 +89,10 @@ class CoopScreen {
                 level: this.getLevel(),
                 startPrestige: this.getStartPrestige?.() ?? 0,
             };
-            this.launch(() => this.getNavigation().startCoop(options));
+            this.launch(() => this.getNavigation().startCoop(options), {
+                level: options.level,
+                startPrestige: options.startPrestige,
+            });
         });
     }
     // The confirmed hull is equipped on that pilot's profile, as if chosen in the Hangar.
@@ -282,7 +285,7 @@ class CoopScreen {
             setProp(element('reconnectDevice' + i), 'value', input.devices[i]);
         });
         setText(element('coopTeamScore'), `TEAM ${players[0].teamScore}`);
-        setText(element('coopWave'), formatWave(players[0].scene[S.WAVE]));
+        setText(element('coopWave'), waveLabel(players[0].scene));
         setText(element('coopRules'), `FRIENDLY FIRE ${runtime.coop.friendlyFire ? 'ON' : 'OFF'}`);
         if (navigation.screen === 'pause') {
             setProp(element('resume'), 'disabled', !input.valid(pads));

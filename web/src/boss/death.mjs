@@ -19,12 +19,35 @@ import { SCRIPTS as ember } from './death/ember.mjs';
 import { SCRIPTS as ruins } from './death/ruins.mjs';
 import { SCRIPTS as lunar } from './death/lunar.mjs';
 import { SCRIPTS as rift } from './death/rift.mjs';
+import { ACT2_DEATH_MS, ACT2_DEATH_SCRIPTS } from './act2/death.mjs';
 
-export const DEATH_MS = [2400, 2400, 2800, 3000, 2600, 3000, 1500, 1500, 1700, 1700, 1500, 2200];
+export const DEATH_MS = [
+    2400,
+    2400,
+    2800,
+    3000,
+    2600,
+    3000,
+    1500,
+    1500,
+    1700,
+    1700,
+    1500,
+    2200,
+    ...ACT2_DEATH_MS,
+];
 export const deathMs = (kind) => DEATH_MS[kind] ?? 2000;
 
-// One script per kind, indexed by BossKind (bosses 0-5, their minis 6-11).
-const SCRIPTS = { ...frontier, ...violet, ...ember, ...ruins, ...lunar, ...rift };
+// One script per kind, indexed by BossKind (Act 1 0-11, Act 2 12-23).
+const SCRIPTS = {
+    ...frontier,
+    ...violet,
+    ...ember,
+    ...ruins,
+    ...lunar,
+    ...rift,
+    ...ACT2_DEATH_SCRIPTS,
+};
 
 // Draws one boss's death. `finale` is {x, y, time, kind, snap}; returns false when the
 // art for it has not loaded, so the caller can fall back to the plain blast.

@@ -80,7 +80,7 @@ static void scene_core(float *scene) {
     scene[SCENE_PRECISION] = combat_input.precision && state == STATE_PLAYING;
     scene[SCENE_PRACTICE] = practice_mode;
     scene[SCENE_LEVEL_INDEX] = level_run.active ? level_run.index : 0;
-    scene[SCENE_LEVEL_ACT] = level_run.active ? 1 : 0;
+    scene[SCENE_LEVEL_ACT] = level_run.active ? (level_run.index > ACT1_LEVEL_COUNT ? 2 : 1) : 0;
     scene[SCENE_LEVEL_FIRST_WAVE] = level_run.first_wave;
     scene[SCENE_LEVEL_LAST_WAVE] = level_run.last_wave;
     scene[SCENE_LEVEL_TIME_MS] = level_run.final_fell ? level_run.time_ms : 0;

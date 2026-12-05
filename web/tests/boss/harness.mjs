@@ -43,7 +43,7 @@ export {
 
 export const bytes = await readFile(new URL('../../dist/test.wasm', import.meta.url));
 export const set = (game, field, value) => game.api.web_test_boss_set(field, value);
-export const K = [3, 6, 2, 5, 5, 2, 5, 8, 5, 8, 8, 6]; // sub-hits per design hit, mirrors BOSS_K
+export const K = [3, 6, 2, 5, 5, 2, 5, 8, 5, 8, 8, 6, 5, 4, 5, 5, 4, 5, 4, 4, 4, 4, 3, 4]; // sub-hits per design hit, mirrors BOSS_K
 export const ENTRANCE = 75; // ticks: 1.4 s plus a margin
 export async function newGame(seed = 7) {
     let state = seed;

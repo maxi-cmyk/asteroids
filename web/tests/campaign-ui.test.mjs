@@ -29,6 +29,12 @@ test('the page has the Play screen, the level select and the level result contro
         'pilotsTwo',
         'levelList',
         'levelsStars',
+        'campaignActs',
+        'actTab1',
+        'actTab2',
+        'act1Stars',
+        'act2Stars',
+        'levelsActSummary',
         'levelNext',
         'levelRetry',
         'levelSelect',
@@ -109,13 +115,13 @@ test('starting a level goes to the play screen with that level, solo or co-op', 
 
 test('Next level only follows a level that has one, and Retry restarts the same level', async () => {
     const { runtime, nav } = await setup();
-    nav.startLevel(5);
-    assert.equal(runtime.nextLevel(), 6);
-    nav.startLevel(6);
+    nav.startLevel(11);
+    assert.equal(runtime.nextLevel(), 12);
+    nav.startLevel(12);
     assert.equal(runtime.nextLevel(), null);
     runtime.restartLevel();
-    assert.equal(runtime.level.level, 6);
-    assert.equal(runtime.scene()[S.WAVE], 26);
+    assert.equal(runtime.level.level, 12);
+    assert.equal(runtime.scene()[S.WAVE], 56);
     runtime.menu();
     assert.equal(runtime.nextLevel(), null);
 });

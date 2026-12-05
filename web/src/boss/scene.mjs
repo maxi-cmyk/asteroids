@@ -10,6 +10,7 @@ import tidecaller from './tidecaller/kind.mjs';
 import zodiarch from './zodiarch/kind.mjs';
 import ninefold from './ninefold/kind.mjs';
 import { picket, shardling, cinderling, gunnery, moonjelly } from './minis/kinds.mjs';
+import { ACT2_KINDS } from './act2/kinds.mjs';
 export {
     SIGNS,
     SIGN_KEY,
@@ -75,6 +76,13 @@ export const PART = Object.freeze({
     decoy: 8, // one of Ninefold's illusions
     plate: 9, // one of the Sentinel's plates (slot = plate); state 1 warned, 2 thrown, 3 shed
     engine: 10, // one of the Bastion's engines (slot 0 top, 1 bottom); state 1 dead
+    body: 11, // Syzygy / Binary orbiting star body
+    string: 12, // Puppeteer glowing string
+    hand: 13, // Puppeteer phase 2 hand
+    armour: 14, // Ironclad destructible armour plate
+    bit: 15, // Ironclad / Bitwing orbiting funnel bit
+    head: 16, // Arbiter phase 3 floating head
+    crank: 17, // Music Box brass crank
 });
 export const ATTACK = Object.freeze({
     lance: 1,
@@ -145,6 +153,52 @@ export const ATTACK = Object.freeze({
     illusion: 92,
     foxBlink: 93,
     lunge: 94,
+    // Act 2 bosses & minis (100..159)
+    syProminence: 100,
+    syNeedles: 101,
+    syPulsar: 102,
+    syFlare: 103,
+    syTether: 104,
+    syNova: 105,
+    syShards: 106,
+    syWell: 107,
+    syComet: 108,
+    puMissiles: 110,
+    puBlade: 111,
+    puKick: 112,
+    puSpin: 113,
+    puGrab: 114,
+    puFlick: 115,
+    puSlam: 116,
+    puSnap: 117,
+    puFlail: 118,
+    puJack: 119,
+    reRain: 120,
+    rePendulum: 121,
+    reEcho: 122,
+    reSlow: 123,
+    reFlip: 124,
+    reSunball: 125,
+    reWingspread: 126,
+    irRifle: 130,
+    irMissiles: 131,
+    irShield: 132,
+    irFunnels: 133,
+    irDash: 134,
+    irSweep: 135,
+    irPound: 136,
+    umMirror: 140,
+    umEcho: 141,
+    umBeam: 142,
+    umMines: 143,
+    umShield: 144,
+    arGavel: 150,
+    arFury: 151,
+    arCell: 152,
+    arSentence: 153,
+    arPardon: 154,
+    arAbsolution: 155,
+    arScales: 156,
 });
 
 // kind order matches BossKind in native/boss/core.h: six region bosses, then their six minis.
@@ -165,6 +219,7 @@ export const KINDS = Object.freeze([
     gunnery,
     moonjelly,
     ninefold,
+    ...ACT2_KINDS,
 ]);
 export const REGION_SHEETS = Object.freeze([
     'frontier',
@@ -174,6 +229,8 @@ export const REGION_SHEETS = Object.freeze([
     'lunar',
     'rift',
 ]);
+export const ACT2_SHEETS = Object.freeze(REGION_SHEETS.map((s) => `act2-${s}`));
+export const ALL_BOSS_SHEETS = Object.freeze([...REGION_SHEETS, ...ACT2_SHEETS]);
 export const TIER_NAMES = Object.freeze(['I', 'II', 'III', 'IV']);
 // Kind indices by name, in BossKind order.
 export const BOSS_KIND = Object.freeze(
@@ -183,9 +240,18 @@ export const BOSS_KIND = Object.freeze(
 export const auxField = (kind, name) => BOSS.AUX + KINDS[kind].aux[name];
 export const kindName = (kind) => KINDS[kind]?.name ?? 'Boss';
 export const kindForWave = (wave) => {
-    if (wave >= 5 && wave % 5 === 0) return (wave / 5 - 1) % 6;
-    if (wave >= 3 && wave % 5 === 3) return 6 + (((wave - 3) / 5) % 6);
-    return -1;
+    if (!wave || wave < 3) return -1;
+    const lap = ((wave - 1) % 30) + 1;
+    const prestige = Math.floor((wave - 1) / 30);
+    const isFull = lap % 5 === 0;
+    const isMini = lap % 5 === 3;
+    if (!isFull && !isMini) return -1;
+    const slot = isFull ? (lap / 5 - 1) % 6 : ((lap - 3) / 5) % 6;
+    const act1 = isFull ? slot : 6 + slot;
+    const act2 = isFull ? 12 + slot : 18 + slot;
+    if (prestige === 1) return act2;
+    if (prestige >= 2) return (slot + prestige) & 1 ? act2 : act1;
+    return act1;
 };
 export const bossNames = (mask) => KINDS.filter((_, i) => mask & (1 << i)).map((kind) => kind.name);
 

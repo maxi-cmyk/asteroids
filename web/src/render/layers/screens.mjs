@@ -1,6 +1,6 @@
 import { S, enteredInitials, leaderboardEntries } from '../../runtime/scene-layout.mjs';
 import { WIDTH, HEIGHT, COLOUR } from '../constants.mjs';
-import { ROCK_KINDS, P2_COMBINED_LINE, rockTypeByKind } from '../rocks-data.mjs';
+import { ROCK_KINDS, P2_COMBINED_LINE, rockTypeByKind, waveLabel } from '../rocks-data.mjs';
 
 // The full-canvas screens the engine itself can show: the title card, the score summary
 // (game over, or top five with initials entry) and the pre-flight countdown.
@@ -35,7 +35,7 @@ export class SummaryScreen {
             'center',
         );
         px.text(
-            `WAVE ${scene[S.WAVE]} / ${Math.floor(scene[S.GAME_MS] / 1000)}s / ${scene[S.RUN_DESTROYED]} KILLS / x${scene[S.RUN_BEST_MULTIPLIER]}`,
+            `${waveLabel(scene, undefined, { ascii: true })} / ${Math.floor(scene[S.GAME_MS] / 1000)}s / ${scene[S.RUN_DESTROYED]} KILLS / x${scene[S.RUN_BEST_MULTIPLIER]}`,
             WIDTH / 2,
             70,
             COLOUR.muted,

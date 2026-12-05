@@ -2,6 +2,7 @@
 // the best time and score of each cleared level. Stored under its own key and carried in the
 // save file (state/save.mjs) like the other records.
 import {
+    ACT1_LEVELS,
     CAMPAIGN_KEY,
     LEVEL_COUNT,
     STAR_CLEAR,
@@ -97,7 +98,7 @@ export class CampaignProgress {
     // Endless opens when level 6 is cleared (Act 1 finished), or from an earlier wave-30 run.
     endlessOpen(profile) {
         if (this.unlockAll) return true;
-        return this.#of(profile).endless || this.cleared(profile, LEVEL_COUNT);
+        return this.#of(profile).endless || this.cleared(profile, ACT1_LEVELS);
     }
     // Highest prestige start unlocked (0..N); dev mode unlocks P0–P9 immediately.
     maxStartPrestige(profile) {
@@ -146,6 +147,9 @@ export class CampaignProgress {
         return changed;
     }
     act1Done(profile) {
+        return this.cleared(profile, ACT1_LEVELS);
+    }
+    act2Done(profile) {
         return this.cleared(profile, LEVEL_COUNT);
     }
     totalStars(profile) {

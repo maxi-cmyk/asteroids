@@ -197,6 +197,7 @@ function flyby(ctx, art, hull, t) {
 export const WARP_ACTION_MS = 2400;
 export const WARP_HOLD_MS = 800;
 export const WARP_TOTAL_MS = WARP_ACTION_MS + WARP_HOLD_MS;
+export const CAMPAIGN_WARP_TOTAL_MS = 1400;
 export const warpSpeed = (ms) => {
     if (ms <= 0) return 0;
     if (ms >= WARP_ACTION_MS) return 0;
@@ -212,8 +213,9 @@ export function warpDistance(ms) {
     }
     return distance;
 }
-export function drawWarp(ctx, ms) {
-    ms = Math.floor(ms / 40) * 40;
+export function drawWarp(ctx, ms, total = WARP_TOTAL_MS) {
+    const scaled = total > 0 && total !== WARP_TOTAL_MS ? ms * (WARP_TOTAL_MS / total) : ms;
+    ms = Math.floor(scaled / 40) * 40;
     const speed = warpSpeed(ms),
         cx = WIDTH / 2,
         cy = HEIGHT / 2;
@@ -307,14 +309,16 @@ export class LaunchSequence {
         this.active = false;
         this.start = 0;
         this.done = null;
+        this.customTotal = null;
     }
-    begin(now, done) {
+    begin(now, done, { total = null } = {}) {
         this.active = true;
         this.start = now;
         this.done = done;
+        this.customTotal = total;
     }
     get total() {
-        return this.reduced ? 250 : WARP_TOTAL_MS;
+        return this.reduced ? 250 : (this.customTotal ?? WARP_TOTAL_MS);
     }
     elapsed(now) {
         return now - this.start;

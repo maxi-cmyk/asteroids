@@ -1,10 +1,11 @@
 // Campaign Act 1 as data (nextSteps.md C1): the six levels, the three stars, and how a
 // profile's progress is validated and merged. Pure: no storage, no DOM, no engine.
-import { REGIONS } from '../render/regions.mjs';
+import { ACT2_REGIONS, REGIONS } from '../render/regions.mjs';
 import { KINDS } from '../boss/scene.mjs';
 
 export const CAMPAIGN_KEY = 'asteroids.web.campaign-v1';
-export const LEVEL_COUNT = 6;
+export const ACT1_LEVELS = 6;
+export const LEVEL_COUNT = 12;
 export const WAVES_PER_LEVEL = 5;
 
 // Stars are a bit mask: clear it, finish with at least the starting lives, clear it under par time.
@@ -22,24 +23,31 @@ export const STAR_NAMES = Object.freeze([
 // Par time per level, in seconds: the scripted pilot's time for that level times 1.5, rounded
 // to five seconds (`node tests/level-baseline.mjs`, results in web/COMBAT.md). Tuned after the
 // playtest.
-export const PAR_SECONDS = Object.freeze([75, 90, 115, 110, 95, 115]);
+export const PAR_SECONDS = Object.freeze([75, 90, 115, 110, 95, 115, 155, 195, 120, 125, 130, 160]);
 
-// Level n covers waves 5n-4 to 5n of the region of the same number: its mini-boss is on wave 3
-// and its boss on wave 5.
+// Level n covers waves 5n-4 to 5n of its region (1-6 Act 1, 7-12 Act 2): its mini-boss is on
+// wave 3 of the level and its boss on wave 5.
 export const LEVELS = Object.freeze(
-    Array.from({ length: LEVEL_COUNT }, (_, i) =>
-        Object.freeze({
+    Array.from({ length: LEVEL_COUNT }, (_, i) => {
+        const act = i < ACT1_LEVELS ? 1 : 2;
+        const regionIndex = i % ACT1_LEVELS;
+        const miniKind = (act === 1 ? 6 : 18) + regionIndex;
+        const bossKind = (act === 1 ? 0 : 12) + regionIndex;
+        return Object.freeze({
             level: i + 1,
-            region: REGIONS[i],
+            act,
+            regionIndex,
+            backdropIndex: (act === 2 ? ACT1_LEVELS : 0) + regionIndex,
+            region: act === 2 ? ACT2_REGIONS[regionIndex] : REGIONS[regionIndex],
             firstWave: i * WAVES_PER_LEVEL + 1,
             bossWave: (i + 1) * WAVES_PER_LEVEL,
-            miniKind: 6 + i,
-            bossKind: i,
-            mini: KINDS[6 + i].name,
-            boss: KINDS[i].name,
+            miniKind,
+            bossKind,
+            mini: KINDS[miniKind].name,
+            boss: KINDS[bossKind].name,
             parMs: PAR_SECONDS[i] * 1000,
-        }),
-    ),
+        });
+    }),
 );
 // Minutes and seconds, as 1:12.
 export function clock(ms) {
@@ -66,7 +74,7 @@ export const starCount = (mask) => STAR_BITS.reduce((n, bit) => n + (mask & bit 
 export function floorForWave(wave) {
     return Math.max(1, Math.min(LEVEL_COUNT, Math.floor((wave - 1) / WAVES_PER_LEVEL) + 1));
 }
-export const endlessForWave = (wave) => wave >= LEVEL_COUNT * WAVES_PER_LEVEL;
+export const endlessForWave = (wave) => wave >= ACT1_LEVELS * WAVES_PER_LEVEL;
 
 const whole = (v, max) => Number.isSafeInteger(v) && v >= 0 && v <= max;
 export const emptyProfile = () => ({

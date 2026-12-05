@@ -1,6 +1,14 @@
 {
   "target": -12,
   "tracks": {
+    "boss_arbiter": {
+      "file": "boss_arbiter.mp3",
+      "title": "Arbiter",
+      "seconds": 34.699,
+      "end": 34.699,
+      "lufs": -15.2,
+      "gain": 1
+    },
     "boss_bastion": {
       "file": "boss_bastion.mp3",
       "title": "Bastion",
@@ -15,6 +23,30 @@
       "seconds": 38.4,
       "end": 38.4,
       "lufs": -15.5,
+      "gain": 1
+    },
+    "boss_ironclad": {
+      "file": "boss_ironclad.mp3",
+      "title": "Ironclad",
+      "seconds": 37.403,
+      "end": 37.403,
+      "lufs": -14.8,
+      "gain": 1
+    },
+    "boss_puppeteer": {
+      "file": "boss_puppeteer.mp3",
+      "title": "Puppeteer",
+      "seconds": 39.452,
+      "end": 39.452,
+      "lufs": -15.1,
+      "gain": 1
+    },
+    "boss_reckoner": {
+      "file": "boss_reckoner.mp3",
+      "title": "Reckoner",
+      "seconds": 38.4,
+      "end": 38.4,
+      "lufs": -15.2,
       "gain": 1
     },
     "boss_ringwarden": {
@@ -33,6 +65,14 @@
       "lufs": -15.3,
       "gain": 1
     },
+    "boss_syzygy": {
+      "file": "boss_syzygy.mp3",
+      "title": "Syzygy",
+      "seconds": 40.563,
+      "end": 40.563,
+      "lufs": -14.9,
+      "gain": 1
+    },
     "boss_tidecaller": {
       "file": "boss_tidecaller.mp3",
       "title": "Tidecaller",
@@ -41,12 +81,36 @@
       "lufs": -14.3,
       "gain": 1
     },
+    "boss_umbra": {
+      "file": "boss_umbra.mp3",
+      "title": "Umbra",
+      "seconds": 36.456,
+      "end": 36.456,
+      "lufs": -15.7,
+      "gain": 1
+    },
     "boss_warden": {
       "file": "boss_warden.mp3",
       "title": "Zodiarch",
       "seconds": 36,
       "end": 36,
       "lufs": -15.2,
+      "gain": 1
+    },
+    "crab": {
+      "file": "crab.mp3",
+      "title": "Crab remnant",
+      "seconds": 30,
+      "end": 30,
+      "lufs": -14.4,
+      "gain": 1
+    },
+    "einstein": {
+      "file": "einstein.mp3",
+      "title": "Einstein ring",
+      "seconds": 28.235,
+      "end": 28.235,
+      "lufs": -15.8,
       "gain": 1
     },
     "ember": {
@@ -89,12 +153,28 @@
       "lufs": -11.1,
       "gain": 0.9016
     },
+    "lagoon": {
+      "file": "lagoon.mp3",
+      "title": "Dark lagoon",
+      "seconds": 40.851,
+      "end": 40.851,
+      "lufs": -16,
+      "gain": 1
+    },
     "lunar": {
       "file": "lunar.mp3",
       "title": "Lunar passage",
       "seconds": 38.4,
       "end": 38.4,
       "lufs": -14.1,
+      "gain": 1
+    },
+    "mystic": {
+      "file": "mystic.mp3",
+      "title": "Mystic pillar",
+      "seconds": 33.684,
+      "end": 33.684,
+      "lufs": -15.3,
       "gain": 1
     },
     "rift": {
@@ -111,6 +191,22 @@
       "seconds": 45.714,
       "end": 45.714,
       "lufs": -15.6,
+      "gain": 1
+    },
+    "tauri": {
+      "file": "tauri.mp3",
+      "title": "Tauri cradle",
+      "seconds": 36.226,
+      "end": 36.226,
+      "lufs": -14.1,
+      "gain": 1
+    },
+    "veil": {
+      "file": "veil.mp3",
+      "title": "Veil filament",
+      "seconds": 32.542,
+      "end": 32.542,
+      "lufs": -15.7,
       "gain": 1
     },
     "violet": {

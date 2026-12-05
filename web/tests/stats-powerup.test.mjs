@@ -206,7 +206,6 @@ test('records isolate profiles, modes, friendly fire, modifiers and practice and
     assert.equal(new PersonalBests(storage).get(0, {}).accuracy.shots, 50);
     for (const rules of [
         { mode: 'co-op' },
-        { mode: 'versus' },
         { friendlyFire: true },
         { practice: true },
         { modifiers: ['one-life'] },

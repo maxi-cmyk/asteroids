@@ -28,7 +28,7 @@ import {
 } from './harness.mjs';
 
 test('every wave fight maps to its boss, its health and its tier', async () => {
-    const base = (wave) => 18 + 6 * (Math.min(10, wave / 5) - 1);
+    const base = (wave) => 18 + 6 * (Math.min(12, wave / 5) - 1);
     for (const [wave, kind] of [
         [5, 0],
         [10, 1],
@@ -36,8 +36,8 @@ test('every wave fight maps to its boss, its health and its tier', async () => {
         [20, 3],
         [25, 4],
         [30, 5],
-        [35, 0],
-        [60, 5],
+        [35, 12],
+        [60, 17],
         [65, 0],
     ]) {
         const tier = Math.floor((wave / 5 - 1) / 6);
@@ -58,15 +58,15 @@ test('every wave fight maps to its boss, its health and its tier', async () => {
         [18, 9],
         [23, 10],
         [28, 11],
-        [33, 6],
+        [33, 18],
     ]) {
         const game = await waveGame(wave);
         const state = bossState(game.scene());
         assert.equal(state.kind, kind, `mini wave ${wave}`);
         assert.equal(state.mini, true);
-        const region = kind - 6,
+        const region = kind % 6,
             tier = Math.floor((wave - 3) / 5 / 6),
-            designed = (6 + 2 * region) * (tier >= 1 ? 12 / 10 : 1);
+            designed = ((kind >= 12 ? 10 : 6) + 2 * region) * (tier >= 1 ? 12 / 10 : 1);
         assert.equal(state.maximum, Math.floor(designed) * K[kind]);
     }
 });
@@ -309,6 +309,9 @@ test('every fight keeps its promises: warnings, caps, corridor, entrance, body r
                         // The Sentinel's thrown plates (P4.1) fly out as boomerangs: also
                         // projectiles, warned by their drawn loops (the shell comes first).
                         if (kind === 0 && i >= 1) continue;
+                        // Approved C3.1 Act 2 exceptions: Puppeteer phase 2 hands, Ironclad blade
+                        // dash, and Umbra roaming freely across the arena.
+                        if (kind === 13 || kind === 15 || kind === 16) continue;
                         if (lunging) lungeLeft = Math.min(lungeLeft, c.x - c.r);
                         else minLeft = Math.min(minLeft, c.x - c.r);
                     }
@@ -435,6 +438,7 @@ test('every boss moves: its rest point follows the pilot between attacks', async
 
 test('parking behind or beside a boss sets off a warned repel ring', async () => {
     for (const kind of KINDS.keys()) {
+        if (kind === 16) continue; // Approved C3.1 exception: Umbra has repel off
         const game = await practiceGame(kind, 0, 400 + kind);
         ticks(game, ENTRANCE);
         set(game, 5, 0); // vulnerable

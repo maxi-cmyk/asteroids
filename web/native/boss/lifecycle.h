@@ -13,7 +13,7 @@ static void bs_setup(uint8_t kind,
     boss.defeated_mask = mask;
     boss.active = true;
     boss.kind = kind;
-    boss.mini = kind >= BK_PICKET;
+    boss.mini = bs_is_mini(kind);
     boss.tier = tier;
     boss.practice = practice;
     boss.wave = wave;
@@ -21,12 +21,13 @@ static void bs_setup(uint8_t kind,
     unsigned region = kind % 6;
     unsigned base;
     if (boss.mini) {
-        base = 6 + 2 * region;
+        base = (bs_is_act2(kind) ? 10u : 6u) + 2 * region;
     } else {
-        base = 18 + 6 * (min(10u, wave ? wave / 5 : region + 1) - 1);
+        unsigned stage = wave ? wave / 5 : (bs_is_act2(kind) ? 7u + region : region + 1u);
+        base = 18 + 6 * (min(12u, stage) - 1);
     }
     if (practice && !boss.mini) {
-        base = 18 + 6 * region;
+        base = 18 + 6 * ((bs_is_act2(kind) ? 6u : 0u) + region);
     }
     if (tier >= 1) {
         base = base * 12 / 10;
@@ -48,26 +49,30 @@ static unsigned lap_wave_for(unsigned wave) {
     return wave > 0 ? ((wave - 1) % 30) + 1 : 1;
 }
 static unsigned bs_tier_for(unsigned wave) {
+    if (level_run.active) {
+        return 0; // Campaign levels (Act 1 & Act 2) always fight at Tier I
+    }
     unsigned raw = wave >= 5 && wave % 5 == 0   ? (wave / 5 - 1) / 6
                    : wave >= 3 && wave % 5 == 3 ? ((wave - 3) / 5) / 6
                                                 : 0;
     return min(raw, 3u); // clamp at Tier IV (prestige 3+)
 }
-// C3 boss roster hook:
-//   prestige 0: Act 1 bosses & minis
-//   prestige 1: Campaign 2 (Act 2) bosses & minis (falls back to Act 1 until C3 defines them)
-//   prestige 2+: Act 1 + Act 2 mixed roster (falls back to Act 1 until C3 defines them)
+// C3 boss roster:
+//   prestige 0 (waves 1-30): Act 1 bosses & minis
+//   prestige 1 (waves 31-60): Act 2 bosses & minis (also used by Campaign Act 2 levels 7-12)
+//   prestige 2+ (waves 61+): Act 1 + Act 2 mixed roster
 static uint8_t bs_kind_for(unsigned wave) {
     unsigned lap = lap_wave_for(wave);
     unsigned prestige = prestige_for_wave(wave);
     bool is_full = (lap % 5 == 0);
     unsigned slot = is_full ? (lap / 5 - 1) % 6 : ((lap - 3) / 5) % 6;
     uint8_t act1 = is_full ? uint8_t(slot) : uint8_t(BK_PICKET + slot);
+    uint8_t act2 = is_full ? uint8_t(BK_SYZYGY + slot) : uint8_t(BK_BINARY + slot);
     if (prestige == 1) {
-        return act1; // C3 Act 2 roster slot
+        return act2;
     }
     if (prestige >= 2) {
-        return act1; // C3 Act 1 + Act 2 mix slot
+        return ((slot + prestige) & 1) ? act2 : act1;
     }
     return act1;
 }
@@ -86,9 +91,11 @@ static void boss_begin(unsigned players = 1) {
 }
 static void
 boss_begin_practice(unsigned kind, unsigned tier, unsigned players = 1) {
-    wave_number = kind >= BK_PICKET ? (kind % 6) * 5 + 3 + 30 * tier
-                                    : (kind + 1) * 5 + 30 * tier;
-    bs_setup(kind % BK_COUNT, tier, players, 0, true);
+    unsigned k = kind % BK_COUNT;
+    unsigned base_wave = bs_is_mini(k) ? (k % 6) * 5 + 3 : ((k % 6) + 1) * 5;
+    unsigned act_off = bs_is_act2(k) ? 30 : 0;
+    wave_number = base_wave + act_off + 30 * tier;
+    bs_setup(k, tier, players, 0, true);
     pending_asteroids = 0;
     memset(rocks, 0, sizeof(rocks));
 }

@@ -131,7 +131,7 @@ export class App {
             getNavigation: () => this.navigation,
             getLevel: () => this.pendingLevel,
             getStartPrestige: () => this.pendingStartPrestige || 0,
-            launch: (go) => this.launch.begin(go),
+            launch: (go, options) => this.launch.begin(go, options),
             profiles: () => this.profileStore.profiles,
             hangar: {
                 store: this.hangarStore,
@@ -176,7 +176,7 @@ export class App {
         }
         this.pendingLevel = 0;
         this.coopInput.live = false;
-        this.launch.begin(() => this.navigation.startLevel(level));
+        this.launch.begin(() => this.navigation.startLevel(level), { level });
     }
     // Next level: straight back in with the same pilots, no warp.
     runLevel(level) {
@@ -283,7 +283,10 @@ export class App {
             canResume: () => this.session.canResume(),
         });
         element('fire').disabled = false;
-        element('play').disabled = false;
+        const play = element('play');
+        play.disabled = false;
+        play.removeAttribute('aria-busy');
+        play.textContent = 'Play';
         this.settingsController.persist();
         window.asteroids = Object.freeze({
             snapshot: () => this.runtime.snapshot(),
@@ -299,6 +302,7 @@ export class App {
         element('homeHint').textContent = 'Could not load the game. Choose Reload to retry.';
         const retry = element('play');
         retry.disabled = false;
+        retry.removeAttribute('aria-busy');
         retry.textContent = 'Reload';
         retry.addEventListener('click', () => location.reload(), { once: true });
         element('hint').textContent =

@@ -14,6 +14,18 @@ static const BossOps BOSS_OPS[BK_COUNT] = {
         OPS_GUNNERY,
         OPS_MOONJELLY,
         OPS_LENSIMP,
+        OPS_SYZYGY,
+        OPS_PUPPETEER,
+        OPS_RECKONER,
+        OPS_IRONCLAD,
+        OPS_UMBRA,
+        OPS_ARBITER,
+        OPS_BINARY,
+        OPS_MUSICBOX,
+        OPS_SCARAB,
+        OPS_BITWING,
+        OPS_SHADE,
+        OPS_BAILIFF,
 };
 static const BossOps& bs_ops_for(unsigned kind) {
     return BOSS_OPS[kind % BK_COUNT];

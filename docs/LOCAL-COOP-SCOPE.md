@@ -10,7 +10,7 @@ Two ships share the entire fixed 480×270 arena, one camera and one world clock.
 No split screen, camera tracking, zoom changes or changes to movement bounds.
 Ships pass through each other without contact damage or pushing.
 Support keyboard/mouse + controller and controller + controller. Two keyboards,
-touch, LAN/server play, versus, revives and task 7 combo bonuses are outside this
+touch, LAN/server play, revives and task 7 combo bonuses are outside this
 milestone. Preserve solo, practice, demo and ESP32 behavior.
 
 Play gains Solo / Local Co-op selection. Co-op opens two device/profile slots,

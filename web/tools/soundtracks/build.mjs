@@ -92,7 +92,15 @@ if (mode === '--import') {
     run('ffmpeg', ['-y', '-loglevel', 'error', '-i', source, '-vn', '-c:a', 'copy', join(music, `${slug}.m4a`)]);
     buildManifest();
 } else if (mode === '--manifest') buildManifest();
-else {
+else if (mode === '--only') {
+    if (!slug) throw new Error('usage: --only <id1,id2,...>');
+    for (const id of slug.split(',').map((s) => s.trim()).filter(Boolean)) {
+        if (!TRACKS[id]) throw new Error(`unknown track ${id}`);
+        console.log(`rendering ${id}`);
+        encode(wav(renderTrack(id).out), join(music, `${id}.mp3`));
+    }
+    buildManifest();
+} else {
     for (const id of Object.keys(TRACKS)) {
         console.log(`rendering ${id}`);
         encode(wav(renderTrack(id).out), join(music, `${id}.mp3`));

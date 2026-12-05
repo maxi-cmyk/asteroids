@@ -14,7 +14,7 @@ export function rulesKey({
     startPrestige = 0,
 } = {}) {
     if (
-        !['solo', 'co-op', 'versus'].includes(mode) ||
+        !['solo', 'co-op'].includes(mode) ||
         typeof friendlyFire !== 'boolean' ||
         !Array.isArray(modifiers) ||
         modifiers.some((value) => typeof value !== 'string' || !/^[a-z0-9-]{1,40}$/.test(value)) ||

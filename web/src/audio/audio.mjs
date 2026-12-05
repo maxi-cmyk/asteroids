@@ -22,6 +22,12 @@ export class GameAudio {
         if (!Audio) return;
         if (!this.context) {
             this.context = new Audio();
+            this.context.addEventListener?.('statechange', () => {
+                if (this.context.state === 'suspended' || this.context.state === 'interrupted') {
+                    this.context.resume().catch(() => {});
+                }
+                this.onStateChange?.();
+            });
             this.master = this.context.createGain();
             this.master.connect(this.context.destination);
             this.music = new MusicPlayer(this.context, this.context.destination, {
@@ -176,6 +182,9 @@ export class GameAudio {
     }
     #tickMusic() {
         this.music?.update(this.request, this.settings.musicEnabled, this.settings.volume, false);
+    }
+    preloadMusic(request) {
+        if (this.settings.musicEnabled) this.music?.prepare(request);
     }
     startWarp() {
         if (!this.context || !this.settings.soundEnabled || !this.launchBuffer) return;

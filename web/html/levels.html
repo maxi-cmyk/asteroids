@@ -1,6 +1,42 @@
             <section data-view="levels" class="utility-view campaign-levels" hidden inert>
-                <h1 tabindex="-1">Campaign</h1>
-                <p class="levels-lede">Act 1: six levels, one for each region, each ending with that region’s boss. <b id="levelsStars">0 / 18</b> stars.</p>
-                <div id="levelList" class="level-list" role="list"></div>
+                <header class="levels-head">
+                    <div class="levels-title">
+                        <h1 tabindex="-1">Campaign</h1>
+                        <p class="levels-lede">
+                            <span id="levelsActSummary"
+                                >Act 1 · Inner Sectors: six levels, each ending with its region boss.</span
+                            >
+                            <b id="levelsStars">0 / 36</b> stars total.
+                        </p>
+                    </div>
+                    <div id="campaignActs" class="campaign-acts" role="tablist" aria-label="Campaign acts">
+                        <button
+                            id="actTab1"
+                            type="button"
+                            role="tab"
+                            aria-selected="true"
+                            aria-controls="levelList"
+                            data-act="1"
+                        >
+                            <strong>Act 1</strong>
+                            <span>Inner Sectors</span>
+                            <b id="act1Stars">0 / 18 ★</b>
+                        </button>
+                        <button
+                            id="actTab2"
+                            type="button"
+                            role="tab"
+                            aria-selected="false"
+                            aria-controls="levelList"
+                            data-act="2"
+                            data-locked="true"
+                        >
+                            <strong>Act 2</strong>
+                            <span>Deep Nebulae</span>
+                            <b id="act2Stars">Locked · Clear Act 1</b>
+                        </button>
+                    </div>
+                </header>
+                <div id="levelList" class="level-list" role="list" data-act="1"></div>
                 <p id="levelsNote" class="levels-note" role="status"></p>
             </section>

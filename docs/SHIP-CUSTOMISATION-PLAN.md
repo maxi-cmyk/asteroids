@@ -132,8 +132,7 @@ R1 will compare damage, uptime and defensive utility against the existing Beam b
   Pause freezes timers. Friendly fire follows the selected mode rules and never earns score.
 - Secondary bullet-clearing is useful, so it needs testing against the achievement and boss
   mechanics. It must not clear telegraphs, body contact or persistent hazard zones.
-- Versus will use the same catalogue with mode-specific damage limits if needed; its first
-  implementation comes later in the roadmap. Do not balance against unbuilt LAN behaviour now.
+- Do not balance against unbuilt LAN behaviour now.
 - Standard records remain grouped by existing mode/rules. Record the loadout and catalogue
   version in run/replay metadata; do not fragment the boards into 216 empty rankings.
 
@@ -298,5 +297,5 @@ profile loadout store; preview and demo explicitly configure their kit in isolat
   survival, primary accuracy and secondary utility. Tune the 216-loadout space from evidence.
 - Human balancing is not established by smoke tests or replay determinism. Keep the current
   handling/weapon values provisional until that scheduled final playtest.
-- The future achievements and versus stages will integrate their own rules with the captured
+- The future achievements stage will integrate their own rules with the captured
   loadout/ability fields. LAN and website work remain after features and R1.

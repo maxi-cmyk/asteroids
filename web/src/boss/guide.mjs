@@ -16,6 +16,7 @@ import cinderling from './guide/cinderling.mjs';
 import gunnery from './guide/gunnery.mjs';
 import moonjelly from './guide/moonjelly.mjs';
 import ninefold from './guide/ninefold.mjs';
+import { ACT2_GUIDE } from './act2/guide.mjs';
 
 // `phase` is the first phase an attack appears in (the gallery starts there);
 // `at` is the moment into the attack to capture, in ms; `release` is the sound
@@ -33,4 +34,5 @@ export const GUIDE = [
     gunnery,
     moonjelly,
     ninefold,
+    ...ACT2_GUIDE,
 ];

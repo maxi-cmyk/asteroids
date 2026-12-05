@@ -23,8 +23,27 @@ enum BossKind : uint8_t {
     BK_GUNNERY,
     BK_MOONJELLY,
     BK_LENSIMP,
+    // Act 2 bosses (12..17) and their six minis (18..23)
+    BK_SYZYGY,
+    BK_PUPPETEER,
+    BK_RECKONER,
+    BK_IRONCLAD,
+    BK_UMBRA,
+    BK_ARBITER,
+    BK_BINARY,
+    BK_MUSICBOX,
+    BK_SCARAB,
+    BK_BITWING,
+    BK_SHADE,
+    BK_BAILIFF,
     BK_COUNT
 };
+static inline bool bs_is_mini(unsigned kind) {
+    return (kind >= BK_PICKET && kind < BK_SYZYGY) || kind >= BK_BINARY;
+}
+static inline bool bs_is_act2(unsigned kind) {
+    return kind >= BK_SYZYGY;
+}
 enum ShotFamily : uint8_t {
     SF_NEEDLE,
     SF_SHARD,
@@ -68,8 +87,15 @@ enum PartKind : uint8_t {
     PK_TAIL,  // one of Ninefold's nine tails (slot = tail 0..8)
     PK_DECOY, // one of Ninefold's illusions
     PK_PLATE, // one of the Sentinel's plates (slot = plate 0..3)
-    PK_ENGINE // one of the Bastion's engines (slot 0 top, 1 bottom; state 1
-              // dead)
+    PK_ENGINE, // one of the Bastion's engines (slot 0 top, 1 bottom; state 1 dead)
+    // Act 2 sub-targets (11..17)
+    PK_BODY,   // Syzygy / Binary orbiting star body (slot 0 red, 1 blue, 2 white)
+    PK_STRING, // Puppeteer glowing string (slot 0..4)
+    PK_HAND,   // Puppeteer phase 2 hand (slot 0 left, 1 right)
+    PK_ARMOUR, // Ironclad destructible armour plate (slot 0..5)
+    PK_BIT,    // Ironclad / Bitwing orbiting funnel bit
+    PK_HEAD,   // Arbiter phase 3 floating head (slot 0 wrath, 1 law, 2 mercy)
+    PK_CRANK   // Music Box brass crank
 };
 // BC_DEFLECT throws player shots and the laser back at whoever fired them.
 enum CircleType : uint8_t {
@@ -135,6 +161,52 @@ enum {
     NA_FOXFIRE,
     NA_ILLUSION,
     NA_BLINK,     // Ninefold
-    ZA_LUNGE = 94 // the Zodiarch strikes down a warned lane (P3.2)
+    ZA_LUNGE = 94, // the Zodiarch strikes down a warned lane (P3.2)
+    // Act 2 bosses & minis (100..159)
+    SY_PROMINENCE = 100,
+    SY_NEEDLES,
+    SY_PULSAR,
+    SY_FLARE,
+    SY_TETHER,
+    SY_NOVA,
+    SY_SHARDS,
+    SY_WELL,
+    SY_COMET,
+    PU_MISSILES = 110,
+    PU_BLADE,
+    PU_KICK,
+    PU_SPIN,
+    PU_GRAB,
+    PU_FLICK,
+    PU_SLAM,
+    PU_SNAP,
+    PU_FLAIL,
+    PU_JACK,
+    RE_RAIN = 120,
+    RE_PENDULUM,
+    RE_ECHO,
+    RE_SLOW,
+    RE_FLIP,
+    RE_SUNBALL,
+    RE_WINGSPREAD,
+    IR_RIFLE = 130,
+    IR_MISSILES,
+    IR_SHIELD,
+    IR_FUNNELS,
+    IR_DASH,
+    IR_SWEEP,
+    IR_POUND,
+    UM_MIRROR = 140,
+    UM_ECHO,
+    UM_BEAM,
+    UM_MINES,
+    UM_SHIELD,
+    AR_GAVEL = 150,
+    AR_FURY,
+    AR_CELL,
+    AR_SENTENCE,
+    AR_PARDON,
+    AR_ABSOLUTION,
+    AR_SCALES
 };
 

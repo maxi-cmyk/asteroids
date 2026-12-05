@@ -56,7 +56,7 @@ test('progress is validated and merged without losing anything', () => {
         levels: {
             1: { stars: 3, bestMs: -5, bestScore: 'x' },
             2: { stars: 6 },
-            9: { stars: 7 },
+            19: { stars: 7 },
             3: 'no',
         },
     });

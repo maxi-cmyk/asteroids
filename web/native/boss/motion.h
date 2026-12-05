@@ -36,6 +36,20 @@ static const BossMotion BOSS_MOTION[BK_COUNT] = {
         {50, 40, 1.4f, false}, // Gunnery (bobs 20 on its own)
         {60, 35, 1.4f, false}, // Moonjelly (loops on its own)
         {0, 0, 0.0f, true},    // Ninefold (moves itself, perch to perch)
+        // Act 2 bosses (12..17)
+        {18, 34, 0.9f, false}, // Syzygy (three orbiting bodies)
+        {16, 26, 0.9f, false}, // Puppeteer (top bar + hands)
+        {18, 28, 0.85f, false}, // Reckoner (Egyptian time-god)
+        {24, 34, 0.9f, false}, // Ironclad (armoured mech)
+        {0, 0, 0.0f, true},    // Umbra (mirrors / echoes / hunts)
+        {16, 22, 0.75f, false}, // Arbiter (Living Tribunal)
+        // Act 2 minis (18..23)
+        {28, 34, 1.2f, false}, // Binary
+        {40, 36, 1.2f, false}, // Music Box
+        {45, 42, 1.3f, false}, // Scarab
+        {40, 36, 1.3f, false}, // Bitwing
+        {0, 0, 0.0f, true},    // Shade (mirrors height)
+        {35, 36, 1.1f, false}, // Bailiff
 };
 static const unsigned long BOSS_CAMP_MS
         = 1200; // level with or behind the centre this long
@@ -88,6 +102,9 @@ static void bs_motion_steer() {
 }
 
 static void bs_motion_repel() {
+    if (boss.kind == BK_UMBRA) {
+        return; // Approved C3.1 exception: Umbra roams freely, repel rule off
+    }
     bool camping = false;
     for (unsigned p = 0; p < boss_hull_n && p < 2; p++) {
         if (bs_alive(p)

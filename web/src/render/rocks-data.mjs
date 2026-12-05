@@ -1,3 +1,5 @@
+import { S } from '../runtime/scene-layout.mjs';
+
 // Shared metadata for the 8 C2 new rock types, prestige wave formatting, and
 // 6-word-or-fewer introduction lines (nextSteps.md C2.2 & C2.4).
 export const ROCK_KINDS = Object.freeze({
@@ -113,10 +115,33 @@ export function lapWaveOf(wave) {
     return ((n - 1) % 30) + 1;
 }
 
-export function formatWave(wave, { short = false, pad = false } = {}) {
+export function formatWave(wave, { short = false, pad = false, ascii = false } = {}) {
     const p = prestigeOf(wave);
     const lap = lapWaveOf(wave);
     const num = pad ? String(lap).padStart(2, '0') : String(lap);
+    const sep = ascii ? ' - ' : ' · ';
     if (p <= 0) return short ? `W${num}` : `WAVE ${num}`;
-    return short ? `P${p} · W${num}` : `P${p} · WAVE ${num}`;
+    return short ? `P${p}${sep}W${num}` : `P${p}${sep}WAVE ${num}`;
+}
+
+export function campaignWaveOf(scene, level = scene?.[S.LEVEL_INDEX] | 0) {
+    const lvl = level | 0;
+    if (lvl <= 0) return null;
+    const raw = Math.max(1, Math.floor(scene?.[S.WAVE] || 1));
+    const first = scene?.[S.LEVEL_FIRST_WAVE] | 0 || (lvl - 1) * 5 + 1;
+    const last = scene?.[S.LEVEL_LAST_WAVE] | 0 || first + 4;
+    const total = Math.max(1, last - first + 1);
+    const wave = Math.max(1, Math.min(total, raw - first + 1));
+    return { level: lvl, wave, total, boss: wave === total };
+}
+
+export function waveLabel(scene, level = scene?.[S.LEVEL_INDEX] | 0, { ascii = false } = {}) {
+    const campaign = campaignWaveOf(scene, level);
+    if (campaign) {
+        const sep = ascii ? ' - ' : ' · ';
+        return campaign.boss
+            ? `LEVEL ${campaign.level}${sep}WAVE ${campaign.wave}/${campaign.total}${sep}BOSS`
+            : `LEVEL ${campaign.level}${sep}WAVE ${campaign.wave}/${campaign.total}`;
+    }
+    return formatWave(scene?.[S.WAVE] || 1, { ascii });
 }

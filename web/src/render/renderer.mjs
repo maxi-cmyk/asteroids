@@ -107,6 +107,10 @@ export class PixelRenderer {
         const state = scene[S.STATE],
             hold = state === 5 || state === 6;
         const dim = [1, 2, 3, 4, 7].includes(state);
+        const act =
+            scene[S.LEVEL_ACT] === 2 || (!scene[S.LEVEL_INDEX] && (scene[S.PRESTIGE] | 0) % 2 === 1)
+                ? 2
+                : 1;
         this.cue = this.backgrounds.draw(this.context, {
             time: scene[S.VISUAL_MS],
             wave: scene[S.WAVE],
@@ -114,6 +118,7 @@ export class PixelRenderer {
             dim,
             run: state >= 1 && state !== 0,
             practice: !!scene[S.PRACTICE],
+            act,
             fight:
                 scene[S.BOSS_ACTIVE] && scene[BOSS_AT + BOSS.TIER] >= 3
                     ? { kind: scene[BOSS_AT + BOSS.KIND], tier: scene[BOSS_AT + BOSS.TIER] }
