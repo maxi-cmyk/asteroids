@@ -231,6 +231,9 @@ void web_test_boss_set(int field, float value) {
         boss.rest_until
                 = game_ms + (unsigned long)value; // hold the next attack off
     }
+    if (field == 12) { // the Arbiter: hold its summons off
+        boss.arb.summon_at = game_ms + (unsigned long)value;
+    }
 #endif
 }
 void web_test_pickup(int kind) {
@@ -384,4 +387,36 @@ void web_scenario(int scenario) {
         next_spawn_ms = game_ms + SPAWN_WARNING_MS;
         pending_spawn_y = SCREEN_H / 2;
     }
+}
+void web_test_upgrade(int owner, int action, int kind, float x, float y) {
+#ifdef WEB_HD
+    unsigned p = owner < 0 ? 0u : (owner > 1 ? 1u : unsigned(owner));
+    if (action == 0) {
+        upgrade_grant(p, UpgradeId(kind), x, y);
+    } else if (action == 1) {
+        upgrade_spawn_drop(UpgradeId(kind), p, x, y);
+    } else if (action == 2) {
+        wave_number = uint16_t(kind);
+        upgrade_check_region_clear();
+    } else if (action == 3) {
+        spawn_asteroid(x, y, AST_SMALL, 0, 0);
+    } else if (action == 4) {
+        score_state.multiplier = uint8_t(kind);
+        score_state.chain_active = kind > 1;
+        score_state.last_kill_ms = game_ms;
+    } else if (action == 5) {
+        ship.invincible_left = 0;
+        combat_ship_hit();
+    } else if (action == 6) {
+        if (boss.active) {
+            bs_damage(p, boss.health);
+        }
+    }
+#else
+    (void)owner;
+    (void)action;
+    (void)kind;
+    (void)x;
+    (void)y;
+#endif
 }

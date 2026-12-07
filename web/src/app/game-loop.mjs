@@ -1,4 +1,4 @@
-import { element } from './dom.mjs';
+import { element } from './ui/dom.mjs';
 
 const TICK_MS = 20;
 // The Hangar and Mode vignettes are slow ambience; 30 fps is plenty and halves their cost on

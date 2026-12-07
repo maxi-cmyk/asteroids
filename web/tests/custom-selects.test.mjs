@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CustomSelects, nativeSelectOf, triggerOf } from '../src/app/custom-selects.mjs';
+import { CustomSelects, nativeSelectOf, triggerOf } from '../src/app/ui/custom-selects.mjs';
 import { adjustField } from '../src/input/menu-fields.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');

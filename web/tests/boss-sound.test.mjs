@@ -6,6 +6,7 @@ import { createRuntime } from '../src/runtime/runtime.mjs';
 import { BossBot } from './boss-bot.mjs';
 import { BossSound, describeSounds, voice, groupOf } from '../src/boss/sound.mjs';
 import { KINDS, BOSS_AT } from '../src/boss/scene.mjs';
+import { GROUPS } from '../src/boss/sound/groups.mjs';
 const bytes = await readFile(new URL('../dist/test.wasm', import.meta.url));
 
 // A voice that records what a sound asks of the synth instead of making noise.
@@ -62,7 +63,7 @@ test('each boss has a distinct defeat sound', () => {
             ),
         );
     }
-    assert.equal(signatures.size, 6);
+    assert.equal(signatures.size, GROUPS.length);
 });
 
 test('the game plays the right sounds as each fight unfolds', async () => {

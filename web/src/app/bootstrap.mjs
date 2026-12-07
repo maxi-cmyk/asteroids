@@ -5,7 +5,7 @@ import { GameAudio } from '../audio/audio.mjs';
 import { createUnlocks } from '../boss/unlocks.mjs';
 import { loadHangar } from '../state/hangar.mjs';
 import { loadProfiles, sanitizeSettings, SettingsDraft } from '../state/settings.mjs';
-import { prefersReducedMotion } from './motion.mjs';
+import { prefersReducedMotion } from './ui/motion.mjs';
 
 // True only when served via `npm start dev` (port 4174, everything unlocked).
 export function isDevUnlock() {

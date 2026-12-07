@@ -11,7 +11,16 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from starfill import mask, draw, bezier, tube, starfill, stack  # noqa: E402
 
-FOX_RIM = (150, 230, 255)
+FOX_RIM = (255, 168, 64)
+EMBER_PALETTE = {
+    'outline': (20, 6, 8),
+    'body_top': (118, 34, 20),
+    'body_low': (38, 12, 14),
+    'line': (196, 78, 30),
+    'star_dim': (226, 118, 42),
+    'star': (255, 204, 96),
+    'star_gold': (255, 246, 198),
+}
 SIZE = (340, 236)   # the draft frame: room for streaming tails and leaps
 ORIGIN = (45, 20)   # where the game's 250 x 196 frame sits inside it
 FRONT = (27, 27)      # upper and lower front leg

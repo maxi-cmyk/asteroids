@@ -18,7 +18,9 @@ The implemented rules live in `web/COMBAT.md`; art in `web/assets/ART.md`; archi
 
 | Order | Stage | Remaining outcome |
 | --- | --- | --- |
-| 1 | S7 | Endless special power-ups (wingmen, overclock, anchor); likely merged into S9 |
+| 0 | C3.2 | Arbiter rework: built 2026-12-07 (stages 1–6); open: fight length against the Zodiarch's |
+| 1 | S7 | ~~Endless special power-ups (wingmen, overclock, anchor)~~ — implemented 2026-12-07 |
+| 1a | S10 | Ninefold Ember Wastes main-boss revamp + 2 new Act 1 mini-bosses (Wave 13 Ember & Wave 28 Rift) |
 | 1b | S9 | Endless upgrade bay: points from minis and bosses, spent on permanent upgrades |
 | 2 | C4 | Achievements across the completed gameplay features |
 | 3 | S8 | Barebones handheld features; decide on optional portability |
@@ -32,7 +34,185 @@ Stage IDs are retained for existing references. Within each stage, implement its
 checklist in order. Routine automated verification continues throughout; R1 is the deferred
 human playtest, not a reason to skip checks while building features.
 
-## S7. Endless special power-ups (planned 2026-12-04)
+## C3.2 Arbiter rework: a final boss at least as rich as the Zodiarch (planned 2026-12-07)
+
+The Arbiter (Act 2 level 12, `web/native/boss/fights/arbiter.h`, `src/boss/act2/painters.mjs`)
+plays as a much smaller fight than the Act 1 finale. The Zodiarch is the minimum bar for
+**projectiles, abilities and effects**. New look (2026-12-07, replaces the robed draft): a
+big gold titan with no robe (muscled but not bulky), and a **floating three-faced head
+with no neck** (Wrath / Law / Mercy masks on a turning carousel under a crown, inside the
+brass halo; the front mask is outlined in its colour along its own shape, no box),
+scales and gavel, chest singularity.
+
+**Where it falls short today (audit 2026-12-07)**
+
+| Dimension | Zodiarch | Arbiter now |
+| --- | --- | --- |
+| Engine code | ~2,170 lines in 10 files (`warden.h`, `zodiarch/`) | ~470 lines in `arbiter.h` (shared with the Bailiff) |
+| Movement | Steers itself: capped-rate turns, 26-segment body on its trail, five movement patterns picked from the pilot's position | Stands still; only the P3 heads move |
+| Summons | 12 signs, each a creature with its own attack, a breakable key star, a 900 ms arrival warning and a compatibility cap | 3 generic "constructs" (orbs) |
+| Own attacks | 7, phase-gated (coil-spit, eye laser, nova stars, lunge, black hole, meteor fall, starfire breath) | 7, but almost every shot leaves from one point (`boss.x - 24, boss.y`) |
+| Emitters | Every shot and wall comes from a visible point on a body that gathers light while warned (`SIGN_EMIT`) | None; shots appear from the body centre |
+| Weak point | Pearl that moves to the body part the current attack comes from, with twitch, timed open, countdown ring and slow-down | Turned face plus a 2× window after a seal break; no visible open/close |
+| Projectiles | Bespoke: fire globs that split into embers, meteors on pre-drawn curves, black hole that swallows shots, breath lanes | Shared families only (bolt, curve, needle, pellet, fireball) |
+| Effects | Per-sign constellation arcs, engraving reveal, rim colour, body flinch, bespoke rift death script, its own sound book | Static sprites, plain vector circles for seals, a dashed circle for windows, the shared Act 2 `spriteFinale`, no sound book |
+
+Also fix (done 2026-12-07: the titan is drawn in code from shaded parts, `src/boss/arbiter/art.mjs`, so the sheet's sprite is unused): the shipped sprite `arb-body` in `assets/bosses/act2-rift.png` is a bare gold
+mannequin with no halo, scales or gavel. Rebuild the sheet from the storyboard's titan
+(muscle-shaded, violet rim) with separate parts (body with walking legs, gavel arm, scales
+arm, halo, crown, three masks plus a mask back) so they can move on their own.
+
+Also fix (done 2026-12-07, Stage 1): the header comment in `arbiter.h` names a character from another franchise; the
+C3.1 rule is "no names, looks or lines borrowed". Rename it in the comment.
+
+**C3.2.1 Movement: the colossus walks the bench.**
+- [x] The body glides on a vertical rail at the right (x 330–430) in slow, weighted steps (ease
+  in and out, ~1 s per step), picking a move from the pilot's position like the Zodiarch:
+  hold, step to the pilot's row, step away, lean in (body forward 30 px for 2 s), rise (lifts
+  out of the top for a summon). Never the same move twice running.
+- [x] It walks: legs stride while it moves and stand while it holds, so it never just
+  floats. **Movement particles**: each footfall leaves a glowing plate of light and dust,
+  it sheds motes as it moves, jets fire from its soles as it rises, and fast sideways moves
+  leave speed lines.
+- [x] Separate parts with their own positions: **floating head** (no neck; bobs in the gap
+  above the shoulders), **gavel arm** (raises, strikes), **scales arm** (pans tilt and
+  swing), **halo** (rotates, spokes light), **chest singularity** (opens, closes). Body
+  contact hurts; the armoured gold skin blocks shots (gold spark).
+- [x] **Head turning**: the head turns and spins on its own, smooth (a damped spring) but
+  unpredictable: every 0.7–3 s it picks a new target, a glance, turning a face forward,
+  or 1–2 full spins. The mask facing you is the live one; masks facing away show the back.
+- [x] **Scary masks** (30 x 38, detailed; the head is about a third of the torso's height and floats just above the shoulders): **Wrath** a horned red demon with furious brows,
+  hollow sockets with burning pupils, a cracked cheek and a fanged roar; **Law** cold split
+  porcelain with deep sockets and pinpoint cyan eyes, black tears and a stitched-shut mouth;
+  **Mercy** gold with squeezed crescent eyes, tears, and a smile stretched far too wide,
+  full of small teeth.
+
+**C3.2.2 Weak point: the singularity and the turned face.**
+- [x] Keep "only the face turned to you can be hurt" for the head, and add the **chest
+  singularity** as the Zodiarch-style moving weak point: shut under the armoured skin, it
+  surfaces where the current attack comes from (gavel wrist for gavel attacks, the heavy
+  pan for scales attacks, the halo hub for halo attacks, the chest for its own). It twitches
+  for 600 ms, opens 2.2–3 s with a countdown ring, the rim turns pink and the colossus slows
+  to 0.6×. The laser reaches it any time.
+- [x] The existing Mercy seals and 2× **Conviction window** stay, drawn as wax seals with
+  a stamp crack, not circles.
+
+**C3.2.3 Summons: the ten jurors of the halo (Zodiarch's ring, Arbiter's own).** The
+brass halo carries **ten juror seats**. A beam from the Law mask wakes a seat; the juror
+arcs down to a marked spot (900 ms total, the warning), attacks, and returns. One juror out in
+phase 1, two from phase 2. Each has a pulsing **seal key**: three hits or the laser break it
+(takes its walls, pull or chain with it, costs the Arbiter 3 sub-hits). Caps as the Zodiarch:
+at most one wall-maker, one charger, one field effect and two ranged at once. All original
+designs; first list for storyboard:
+
+| Juror | Type | Attack (from) |
+| --- | --- | --- |
+| Bailiff's chain | wall | a chain stretches across the field above and below your row, then snaps toward you |
+| Ledger | ranged | pages fly out in two columns; each page folds into a dart aimed at you |
+| Quill | ranged | writes a line of ink on the field (warned), which then fires ink drops along it. Art: a white-to-violet feather, cream shaft, gold split nib dripping ink |
+| Bell | field | each toll sends a ring with one gap; three tolls, the gap moves |
+| Blindfold | field | darkens all but a circle round you for 3 s while needles cross the dark (reduced motion: dims) |
+| Coin purse | ranged | throws coins that bounce off the top and bottom edges twice |
+| Sword of judgement | charger | a great sword (about 150 px, twice the other jurors) rises point-up while the band it will cut is warned along your row (650 ms); it slashes down in a vertical arc and throws a **tall crescent of light** (88 px high) that slides across the field. Dodge by leaving the crescent's height; it slashes again at your new row. Art: long blade with a rune-marked fuller, winged gold quillons with a ruby, wrapped grip, ruby pommel |
+| Key | wall | locks two lanes shut (bars), leaving a gap that closes slowly. Art: gold key with a trefoil bow, collar and toothed bit |
+| Lantern | ranged | sweeps a light cone; anything in the cone for 0.5 s is shot at from the lantern |
+| Oath book | ranged | opens and releases a spiral of letters (shootable, burst into two sparks) |
+
+**C3.2.4 The Arbiter's own attacks (each from a visible emitter that gathers light first).**
+- [x] Phase 1: **Gavel strike** (the gavel rises, a strike line on the floor of the field,
+  a shock ring from the impact point that splits into embers), **three-mask volley** (each
+  mask fires its own pattern in turn: Wrath fireballs, Law needles, Mercy slow pellets),
+  **scales weigh-in** (pull toward the low pan; the weights are **magnet rocks** dropped from
+  the pans, the level's rock as support).
+- [x] Phase 2: **halo spokes** (the halo turns; three spokes light as beams sweeping 20°),
+  **sentence lanes** (lines of light written across the field one word at a time, gaps
+  where words break), **contempt** (shooting Mercy in P1–P2 still adds contempt; at full
+  contempt the next volley doubles).
+- [x] Phase 3 (the split, ≤35%): each floating head has **its own halo and its own set**
+  (Wrath: charges and flame lanes; Law: beams and cells; Mercy: curtains and heals the
+  others unless its seal is broken). They coordinate two-head combos, as now.
+- [x] Finale (last head or ≤15%): **final verdict**, the Zodiarch's black hole and meteor
+  fall analogue: the chest singularity becomes a gavel-shaped void that pulls (off under calm
+  forces) and swallows shots, while seals stamp down at marked spots.
+
+**C3.2.5 Bespoke projectiles and effects.**
+- [x] Projectile sprites: gavel shock ring, ink darts, coins, chain links, wax seals,
+  letters, page darts, light-word lanes (in `bosses/act2-rift.png`, warned shapes in the
+  house style).
+- [x] Effects: emitter gather and flash, juror arc from the halo, seal-key pulse and crack,
+  rim colour per mask, body flinch on a weak hit, halo spin, scales tilt shown on the field
+  (a faint tilted floor line), Conviction aura replacing the dashed circle.
+- [x] Its own death script (`src/boss/death/`): masks crack in order Mercy, Law, Wrath; the
+  halo falls and rolls; the singularity collapses, then rays (current `rays` finale as the
+  last beat). About as long as the Zodiarch's.
+- [x] Its own sound book (`src/boss/sound/book/arbiter.mjs`): gavel, toll, page, chain,
+  verdict cues. Note: no Act 2 boss has a sound book yet (the six reuse Act 1 groups via
+  `groupOf`); decide whether to do all six in this stage.
+
+**C3.2.6 Process (as C3.1).**
+- [x] Storyboard page `web/dev/arbiter-storyboard.html` (built 2026-12-07; open it on the dev
+  server at `/arbiter-storyboard.html`): 22 animated tiles (movement, weak point, faces,
+  3 phase 1 + 3 phase 2 attacks, the split, final verdict, death, and the ten jurors).
+  Redrawn the same day: titan body, floating spinning head, movement particles,
+  new sword, key and quill, Witness stand and Stamp removed. Second pass: bigger scary
+  masks with no box behind them, a slimmer build, and the Sword of judgement's arc slash. Third pass: head enlarged and lowered; lone phase 3 heads face you between spins. Code: `web/dev/arbiter-storyboard.mjs` and
+  `web/dev/arbiter-storyboard/` (kit, own attacks, jurors).
+- [x] **Approval** of the storyboard (approved 2026-12-07).
+- [x] **Build, in stages** (each leaves the game playable and `npm run check` green):
+  - [x] **Stage 1, engine core** (2026-12-07): the engine is split into
+    `web/native/boss/fights/arbiter/` (`data.h`, `walk.h`, `summons.h`, `attacks.h`, `fight.h`)
+    and the Bailiff has its own `bailiff.h`. `x, y` is now the **pelvis**; body points are in
+    `data.h` (`ARB_HEAD`, `ARB_CHEST`, wrist, pan). Done: the walk on the rail (hold, step to
+    your row, step away, lean in; never the same twice; only between attacks; slower while
+    the weak point is open), the head's spring turning (front mask in `aux[0]`, angle in
+    `aux[5]`), only the front mask hurt (Wrath 1.2x, Law 1x, Mercy 0 + contempt), the moving
+    singularity (`ARB_WEAK`: tell, open, countdown in `aux[8..11]`; shut, laser only), the
+    armoured skin blocking shots, contact over head, torso and limbs. The old attacks and
+    constructs stay for now but fire from points on the body. Decision taken: the wax seals
+    now come with **full contempt** (three pips) instead of the old Mercy stance; breaking
+    one clears contempt and opens the 3 s 2x Conviction window. Tests:
+    `tests/boss/arbiter.test.mjs`; the demo and test pilots learnt where to shoot. The old
+    sprites are only re-anchored to the pelvis (stage 5 replaces them).
+  - [x] **Stage 2, own attacks** (2026-12-07, `arbiter/own.h`): gavel strike (strike line at
+    your column, a warned shock ring, embers from its edge), three-mask volley (Wrath fireballs,
+    Law needles down aim lines, Mercy curtain with a gap; doubled at full contempt, which spends
+    it), scales weigh-in (pull toward the low pan, three magnet rocks; off under calm forces),
+    halo spokes (three beams from the halo rim, each sweeping its own 20 degree wedge; spaced
+    0.72 rad so a gap stays between wedges), sentence lanes (columns of words with one break that
+    march left). Each from an emitter that gathers light (`aux[15]`); the weak point table
+    `ARB_WEAK` now names these.
+  - [x] **Stage 3, the ten jurors** (`arbiter/jurors.h`), replacing the constructs: the rise
+    move, the Law beam, the arc from the seat to a marked spot, seal keys (3 hits or the laser,
+    3 sub-hits to the Arbiter), the class caps; shots `SF_COIN`, `SF_LETTER` (shootable),
+    `SF_INK`. Test hook field 12 holds summons.
+  - [x] **Stage 4, phase 3 and the verdict** (`arbiter/split.h`): three heads with their own
+    homes and sets (Wrath charge and flame lanes, Law cell and beam, Mercy curtains and heals
+    while its seal holds), the gavel-shaped void (pull 0.5 px a tick, off under calm forces,
+    swallows shots in 28 px) and four stamped seals.
+  - [x] **Stage 5, renderer** (`src/boss/arbiter/`: `art.mjs` shared with the storyboard,
+    `painter.mjs`, `hazards.mjs`, `juror-art.mjs`, `geometry.mjs`); shot painters for coins,
+    letters and ink; guide text in `src/boss/guide/arbiter.mjs` (21 entries); dev states page
+    `boss-states.html?kind=17` (42 tiles). The art is drawn in code from shaded shapes, so the
+    old `arb-body` sprite is no longer used by the fight or its death.
+  - [x] **Stage 6, death and sound** : `src/boss/death/arbiter.mjs` (masks crack Mercy, Law,
+    Wrath; the halo falls and rolls; the singularity collapses, then rays; 3 s like the
+    Zodiarch's) and `src/boss/sound/book/arbiter.mjs` (gavel, toll, page, chain, coin and
+    verdict cues; the Bailiff borrows it a fifth higher). Decision: the other Act 2 bosses keep
+    borrowing the Act 1 groups for now (`groupOf`); their own books are a later task.
+- [x] Scene: juror slots and emitter points mirrored in `src/boss/scene.mjs` (scene golden).
+- [x] Practice boss guide (`src/boss/act2/guide.mjs`) and Help text updated.
+- [ ] Balance: scripted-pilot times per tier within ±15% of the Zodiarch's
+  (`tests/level-baseline.mjs`, fight log); every attack has a counterplay in `COMBAT.md`.
+  Counterplay done (COMBAT.md, the Arbiter section). **Times open (2026-12-07):** practice
+  80 / 84 / 90 s at tier I and 103 s at tiers II and III, against the Zodiarch's 40 / 54 / 53;
+  the gap is the shared health curve (84 design hits at Act 2's last region, 48 for the
+  Zodiarch), and every Act 2 boss runs 48 to 113 s. Hitting the Zodiarch's times would mean
+  about half the health. Level 12: 6/6 cleared, 92 / 108 / 119 s, 0.3 lives lost (par 160 s).
+- [x] Tests: juror caps and spacing, seal-key break effects, weak-point locations per attack,
+  calm-forces disables pulls (`tests/boss/arbiter.test.mjs`, 23 tests), replay determinism
+  (`tests/replay.test.mjs`, phases 1 and 3).
+
+## S7. Endless special power-ups (implemented 2026-12-07)
 
 Endless only. These are **run upgrades**: unlike the timed pickups (multishot, shield, 2× fire),
 each one lasts for the rest of the run and is earned at a fixed moment, so a long Endless run
@@ -52,40 +232,57 @@ boss or mini died (or at the region card for Anchor), next to the existing healt
 own outline and cue; uncollected it waits 8 s, then flies to the nearest pilot so it is never
 lost to bad luck.
 
-- [ ] **S7.1 Wingman.**
-  - [ ] Formation: up to two slots, above and below the ship (~28 px), following with a short
+- [x] **S7.1 Wingman.**
+  - [x] Formation: up to two slots, above and below the ship (~28 px), following with a short
     lag and turning with your aim. A third earned wingman pays a score bonus instead.
-  - [ ] Fire: your **primary** only, at half your rate, sharing your bullet pool and the
+  - [x] Fire: your **primary** only, at half your rate, sharing your bullet pool and the
     48-shot cap; it copies multishot and 2× fire. It never charges a secondary.
-  - [ ] Contact: a wingman has a small hitbox. A rock, boss shot or hazard that touches it
+  - [x] Contact: a wingman has a small hitbox. A rock, boss shot or hazard that touches it
     destroys it and the threat (score as if you shot the rock); it never costs you a life.
     Boss body contact destroys it too.
-  - [ ] Persistence: wingmen survive your death and respawn protection; they are lost only by
+  - [x] Persistence: wingmen survive your death and respawn protection; they are lost only by
     being hit. They leave the field during boss entrances and return after (no free entrance
     damage), and repels and lanes treat them as normal targets.
-  - [ ] Art: a smaller version of your hull in your paint with a dimmer trail; a wingman
+  - [x] Art: a smaller version of your hull in your paint with a dimmer trail; a wingman
     lost shows a short break-up and sound.
-- [ ] **S7.2 Overclock.** Stacks shown as pips beside the secondary meter; cooldowns read the
+- [x] **S7.2 Overclock.** Stacks shown as pips beside the secondary meter; cooldowns read the
   stack count. Cap and per-stack value tuned in R1 (the Beam at 5 stacks must not trivialise
   armoured bosses; see Ironclad in C3.1).
-- [ ] **S7.3 Anchor.** One icon on the HUD multiplier when held. Death halves the current
+- [x] **S7.3 Anchor.** One icon on the HUD multiplier when held. Death halves the current
   multiplier, never below `n + 1` at prestige *n*. Awarded on the region card after wave 5,
   25, … only when no pilot lost a life in that region.
-- [ ] **S7.4 Engine and scene.** Upgrades are data (id, trigger, cap, apply, lose) in one table
+- [x] **S7.4 Engine and scene.** Upgrades are data (id, trigger, cap, apply, lose) in one table
   in `web/native/`, recorded in replays bit-for-bit. Scene fields per pilot: wingman count and
   positions, overclock stacks, anchor flag (`scene-layout.mjs`, scene golden updated).
-- [ ] **S7.5 Rules to settle.**
-  - [ ] **Prestige starts:** starting at Prestige *N* currently gives no pickups. Proposed: start
+- [x] **S7.5 Rules to settle.**
+  - [x] **Prestige starts:** starting at Prestige *N* currently gives no pickups. Proposed: start
     with no upgrades (the start-at choice stays a pure challenge).
-  - [ ] **Co-op:** each pilot keeps their own upgrades; the pilot who lands the killing hit gets
+  - [x] **Co-op:** each pilot keeps their own upgrades; the pilot who lands the killing hit gets
     the boss or mini drop, and Anchor needs both pilots to stay alive through the region.
-  - [ ] **Records:** Endless boards stay as they are (every Endless run can earn upgrades).
-  - [ ] **Interaction with the boss health drop:** both drops appear; neither replaces the other.
-- [ ] **S7.6 UI.** HUD icons, a one-line first-meeting card per upgrade (six words or fewer, as
+  - [x] **Records:** Endless boards stay as they are (every Endless run can earn upgrades).
+  - [x] **Interaction with the boss health drop:** both drops appear; neither replaces the other.
+- [x] **S7.6 UI.** HUD icons, a one-line first-meeting card per upgrade (six words or fewer, as
   C2.4), Pause lists what you hold, Results shows upgrades earned and lost, Help explains all three.
-- [ ] **S7.7 Tests.** Each trigger fires only in Endless; caps and overflow bonuses; wingman
+- [x] **S7.7 Tests.** Each trigger fires only in Endless; caps and overflow bonuses; wingman
   absorbs exactly one threat and never costs a life; wingmen and stacks across death; Anchor
   floor at the prestige base; co-op ownership; replay determinism and the scene golden.
+
+---
+
+## S10. Ninefold Main-Boss Revamp & 2 New Act 1 Mini-Bosses (planned 2026-12-07)
+
+Ninefold has been promoted from Wave 28 mini-boss to the **Wave 15 / Level 3 Ember Wastes main boss** (replacing Cinderforge, whose files have been removed). That leaves three design tasks:
+
+- [ ] **S10.1 Ninefold main-boss revamp (Wave 15 · Ember Wastes).**
+  - [ ] Expand Ninefold's 4-attack mini-boss kit into a full **3-phase + Tier II Frenzy** volcanic main-boss fight with escalating mechanics (Phase 1: Ember Tails, Volcanic Foxfire, Mirage Split; Phase 2: Magma Trail / Scorch Dash, Blazing Tail Fan + Twin Decoy Crossfire; Phase 3: Solar Corona / Nine-Tail Flare & rapid Ember Blink chains).
+  - [ ] Add dedicated Phase 2/3 poses, volcanic telegraph cues, and Ember sound book cues (`web/src/boss/sound/book/cinderforge.mjs` → `ember.mjs`).
+  - [ ] Tune Wave 15 HP, phase thresholds (`66% / 33%`), and Level 3 par time.
+- [ ] **S10.2 New Mini-Boss #1 — Ember Wastes (Wave 13 · replacing Cinderling).**
+  - [ ] Design & approve concept, silhouette, and attack kit matching Ninefold's Ember Wastes volcanic theme (replaces the old Cinderforge-derived Cinderling golem).
+  - [ ] Implement C++ fight, pixel art sheet, painter, death sequence, field guide, sound cues, and tests.
+- [ ] **S10.3 New Mini-Boss #2 — The Rift (Wave 28 · replacing Rift Wisp placeholder).**
+  - [ ] Design & approve concept, silhouette, and attack kit as Zodiarch's true cosmic herald (replaces the temporary Wave 28 placeholder and unlocks the **Comet** hull).
+  - [ ] Implement C++ fight, pixel art sheet, painter, death sequence, field guide, sound cues, and tests.
 
 ---
 

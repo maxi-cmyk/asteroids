@@ -136,7 +136,8 @@ void web_practice_rock(int kind) {
 #endif
 }
 // Puts a pickup (0 multishot, 1 shield, 2 2x fire) just ahead of the ship,
-// replacing any pickup already out; 3 makes the laser ready at once.
+// replacing any pickup already out; 3 makes the laser ready at once;
+// 4..6 drop Wingman, Overclock, or Anchor ahead of the ship in practice mode.
 void web_practice_spawn(int kind) {
 #ifdef WEB_HD
     if (!practice_mode) {
@@ -146,6 +147,12 @@ void web_practice_spawn(int kind) {
         combat.cooldown_left_ms = 0;
         return;
     }
+    if (kind >= 4 && kind <= 6) {
+        float x = constrain(
+                ship.position_x + 70, float(SHIP_MIN_X + 16), float(SHIP_MAX_X));
+        upgrade_spawn_drop_force(UpgradeId(kind - 4), 0, x, ship.position_y);
+        return;
+    }
     pickup.kind = PickupKind(constrain(kind, 0, int(PICKUP_DOUBLE_FIRE)));
     pickup.position_x = constrain(
             ship.position_x + 70, float(SHIP_MIN_X), float(SHIP_MAX_X));
@@ -153,6 +160,41 @@ void web_practice_spawn(int kind) {
     pickup.active = true;
 #else
     (void)kind;
+#endif
+}
+// Directly sets Endless upgrades (wingmen 0..2, overclock 0..5, anchor 0..1)
+// in Practice mode so pilots can test any combination freely.
+void web_practice_upgrades(int wingmen, int overclock, int anchor) {
+#ifdef WEB_HD
+    if (!practice_mode) {
+        return;
+    }
+    auto& u = upgrade_pilots[0];
+    unsigned want_w = unsigned(constrain(wingmen, 0, int(WINGMAN_CAP)));
+    u.wingmen = uint8_t(want_w);
+    for (unsigned i = 0; i < WINGMAN_CAP; i++) {
+        if (i < want_w) {
+            if (!u.wing[i].active) {
+                float side = (i == 0) ? -1.0f : 1.0f;
+                u.wing[i].active = true;
+                u.wing[i].x = constrain(ship.position_x + WINGMAN_OFFSET_X,
+                                        float(SHIP_MIN_X),
+                                        float(SHIP_MAX_X));
+                u.wing[i].y = constrain(ship.position_y + side * WINGMAN_OFFSET_Y,
+                                        float(SHIP_MIN_Y),
+                                        float(SHIP_MAX_Y));
+                u.wing[i].angle = bs_atan2(combat.aim_y, combat.aim_x);
+            }
+        } else {
+            u.wing[i].active = false;
+        }
+    }
+    u.overclock = uint8_t(constrain(overclock, 0, int(OVERCLOCK_CAP)));
+    u.anchor = anchor ? 1u : 0u;
+#else
+    (void)wingmen;
+    (void)overclock;
+    (void)anchor;
 #endif
 }
 // Clear field: every rock gone; the current mode refills as it normally would.

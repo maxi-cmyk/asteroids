@@ -20,12 +20,14 @@ export class PlayersLayer {
             for (const player of players) {
                 const style = COOP[player.id === 0 ? 0 : 1];
                 this.laser(frame, player.scene, style);
+                this.wingmen(frame, player.scene, style);
                 if (player.alive) this.ship(frame, player.scene, style);
                 this.novaOverlay(frame, player.scene);
             }
             this.markers(frame, players);
         } else {
             this.laser(frame, scene, SOLO);
+            this.wingmen(frame, scene, SOLO);
             if (scene[S.SHIP_ALIVE]) this.ship(frame, scene, SOLO);
             this.novaOverlay(frame, scene);
         }
@@ -86,6 +88,35 @@ export class PlayersLayer {
                     scene[n + 5],
                     scene[n + 6],
                 );
+        }
+    }
+    wingmen({ px, ctx, hulls, paints = [] }, scene, style) {
+        const { at, stride, count } = BLOCKS.WINGMEN;
+        const owner = style.owner ?? 0;
+        const time = scene[S.VISUAL_MS];
+        const flame = 2 + (Math.floor(time / 90) % 2);
+        for (let i = 0; i < count; i++) {
+            const w = at + i * stride;
+            if (!scene[w]) continue;
+            const x = Math.round(scene[w + 1]);
+            const y = Math.round(scene[w + 2]);
+            const ang = scene[w + 3] || 0;
+            const dx = Math.cos(ang);
+            const dy = Math.sin(ang);
+            const direction = ((Math.round((ang * 8) / Math.PI) % 16) + 16) % 16;
+            // Dimmer escort engine trail
+            glow(ctx, x - dx * 9, y - dy * 9, 7, '255,150,80', 0.3);
+            px.ray(x - dx * 7, y - dy * 7, -dx, -dy, flame + 2, '#7d4126', 2);
+            px.ray(x - dx * 7, y - dy * 7, -dx, -dy, flame, '#c9934c', 1);
+            // Smaller version of the pilot's hull in the pilot's paint
+            px.sprite(
+                hullSprite(hulls[owner], direction),
+                x - 10,
+                y - 10,
+                0.625,
+                0.92,
+                paints[owner] || 'cobalt',
+            );
         }
     }
     ship({ px, ctx, hulls, paints = [], observer, players, aimMarker = true }, scene, style) {

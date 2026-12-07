@@ -98,6 +98,7 @@ static void bs_defeat(unsigned owner) {
         boss_award_hook(owner, base);
     }
     bs_drop_health();
+    upgrade_on_boss_defeated(owner, boss.mini, boss.x, boss.y);
     particles_spawn(boss.x, boss.y);
     sound_play(SFX_ASTEROID_LARGE);
     display_shake(boss.mini ? 1 : 2);

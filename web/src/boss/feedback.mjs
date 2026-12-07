@@ -2,7 +2,7 @@
 // learns them once. A pink burst means a shot hurt; a gold spark glancing off means a hard
 // surface stopped it; a shot that passes through shows nothing.
 import { pixelGlow as glow } from '../render/fx.mjs';
-import { px } from './draw-kit.mjs';
+import { px } from './render/draw-kit.mjs';
 
 // Stopped: a gold flash and sparks glancing off; `u` runs 0..1 over 300 ms. Drawn from the
 // scene's BLOCKS events.

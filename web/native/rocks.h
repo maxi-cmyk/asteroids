@@ -16,6 +16,7 @@ enum RockKind : uint8_t {
     RK_SHARD = 9,
     RK_MINE_SHOT = 10,
 };
+static_assert(RK_MAGNET == ARB_MAGNET_ROCK, "the Arbiter's pans drop magnet rocks");
 
 enum RockEventKind : uint8_t {
     RE_NONE = 0,

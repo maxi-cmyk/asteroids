@@ -1,5 +1,5 @@
 import { DEFAULT_MENU_THEME, isMenuTheme } from '../audio/menu-themes.mjs';
-import { DEFAULT_MENU_LOOK, isMenuLook } from '../app/menu-look.mjs';
+import { DEFAULT_MENU_LOOK, isMenuLook } from '../app/flow/menu-look.mjs';
 import { PRACTICE_DEFAULTS, sanitizePractice } from './practice.mjs';
 
 export const SETTINGS_KEY = 'asteroids.web.settings-v1';

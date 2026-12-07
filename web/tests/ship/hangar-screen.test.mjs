@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createHangarScreen } from '../../src/screens/hangar.mjs';
+import { createHangarScreen } from '../../src/screens/hangar/hangar.mjs';
 import { Loadouts } from '../../src/state/loadouts.mjs';
 import { loadHangar } from '../../src/state/hangar.mjs';
 import { memoryStorage } from '../../src/state/save.mjs';

@@ -410,7 +410,7 @@ test('a play() the browser refuses is marked blocked and retried on the next ges
 
 test('menu look: regions open as they are reached, and matching music follows the look', async () => {
     const { lookRegion, regionsReached, lookTrack, furthestWave, isMenuLook } = await import(
-        '../src/app/menu-look.mjs'
+        '../src/app/flow/menu-look.mjs'
     );
     assert.equal(sanitizeSettings({}).menuLook, 'classic');
     assert.equal(sanitizeSettings({ menuLook: 'ember' }).menuLook, 'ember');

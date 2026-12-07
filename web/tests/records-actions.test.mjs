@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createRecordsActions } from '../src/screens/records-actions.mjs';
+import { createRecordsActions } from '../src/screens/records/records-actions.mjs';
 const nodes = new Map();
 globalThis.document = {
     getElementById(id) {

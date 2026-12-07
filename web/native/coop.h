@@ -104,12 +104,19 @@ static void coop_hit(unsigned owner) {
            0,
            sizeof(player.weapons.pending_shots));
     memset(player.shots, 0, sizeof(player.shots));
-    score_reset(&player.chain);
+    upgrade_on_pilot_death(owner, &player.chain);
     coop_clear_player_assists(owner);
     particles_spawn(player.hull.position_x, player.hull.position_y);
     sound_play(SFX_DEATH);
 }
 static void coop_bind_boss();
+static void coop_award_ex(unsigned owner,
+                          uint32_t points,
+                          bool allow_cap_bonus,
+                          uint8_t bonus_kind,
+                          float bx,
+                          float by,
+                          bool count_kill);
 static void coop_sync_prestige_base() {
     unsigned prestige = prestige_for_wave(wave_number);
     uint8_t base = prestige + 1u > SCORE_MAX_BASE_MULTIPLIER
@@ -140,6 +147,14 @@ static void coop_begin(bool friendly, unsigned start_prestige = 0) {
         score_reset(&coop_players[i].chain);
     }
     coop_sync_prestige_base();
+    upgrade_award_hook = [](unsigned owner, uint32_t points, float x, float y, bool count_kill) {
+        coop_award_ex(owner, points, count_kill, count_kill ? 1 : 0, x, y, count_kill);
+    };
+    upgrade_hull_hook = [](unsigned owner) -> const Ship * {
+        return owner < 2 ? &coop_players[owner].hull : nullptr;
+    };
+    upgrade_pilot_count_hook = []() -> unsigned { return 2u; };
+    upgrade_reset();
     coop_load(0);
 }
 // Circle entry time, not closest-point distance: blocking friendlies cannot
@@ -460,6 +475,7 @@ static void coop_weapons(unsigned owner) {
     bool pressed = combat_input.laser && !combat.laser_was_held;
     combat.laser_was_held = combat_input.laser;
     if (!ship.alive) {
+        upgrade_update_wingmen(owner, ship, combat.aim_x, combat.aim_y);
         coop_save();
         return;
     }
@@ -467,6 +483,7 @@ static void coop_weapons(unsigned owner) {
     combat.bonus_ms -= min(combat.bonus_ms, (unsigned long)FRAME_TIME_MS);
     combat_update_aim();
     combat_move_ship(input_state);
+    upgrade_update_wingmen(owner, ship, combat.aim_x, combat.aim_y);
     ship.effects.multishot_left_ms -= min(ship.effects.multishot_left_ms,
                                           (unsigned long)FRAME_TIME_MS);
     ship.effects.double_fire_left_ms -= min(ship.effects.double_fire_left_ms,
@@ -491,7 +508,8 @@ static void coop_weapons(unsigned owner) {
             combat.charging = false;
         }
         if (combat.charging
-            && game_ms - combat.charge_started_ms >= LASER_WINDUP_MS) {
+            && game_ms - combat.charge_started_ms
+                       >= upgrade_scale_windup(owner, LASER_WINDUP_MS)) {
             if (loadouts[owner].enabled) {
                 loadout_activate_beam();
             } else {
@@ -635,6 +653,7 @@ static void coop_update() {
         coop_weapons(p);
     }
     coop_pickup_update();
+    upgrade_update_drops();
     coop_boss_update();
     coop_lasers();
     coop_projectiles();
@@ -651,12 +670,14 @@ static void coop_update() {
     }
     loadout_award_hook = previous_award;
     for (unsigned p = 0; p < 2; p++) {
+        upgrade_wingmen_hit_rocks(p);
         if (rocks_hit_ship(coop_players[p].hull)) {
             coop_hit(p);
         }
     }
     particles_update();
     display_shake_update();
+    upgrade_check_region_clear();
     level_tick();
     if (!coop_players[0].hull.lives && !coop_players[1].hull.lives) {
         sound_stop();

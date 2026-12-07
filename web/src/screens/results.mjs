@@ -1,5 +1,5 @@
 import { loadoutText } from '../ship/catalogue.mjs';
-import { element, setData, setHidden } from '../app/dom.mjs';
+import { element, setData, setHidden } from '../app/ui/dom.mjs';
 import { accuracyText } from '../state/records.mjs';
 import { regionForWave } from '../render/regions.mjs';
 import { formatWave } from '../render/rocks-data.mjs';
@@ -40,6 +40,24 @@ export function renderResultsScreen({
             : '';
         update(bosses, line);
         setHidden(bosses, !line);
+        const upgEl = element('resultUpgrades');
+        if (upgEl) {
+            const u = result.upgrades;
+            const parts = [];
+            if (u?.wingmenEarned)
+                parts.push(
+                    `Wingman ${u.wingmenEarned}${u.wingmenLost ? ` (${u.wingmenLost} lost)` : ''}`,
+                );
+            if (u?.overclockEarned)
+                parts.push(
+                    `Overclock ${u.overclockEarned}${u.overclockLost ? ` (${u.overclockLost} lost)` : ''}`,
+                );
+            if (u?.anchorEarned) parts.push(`Anchor ${u.anchorEarned}`);
+            const upgLine =
+                !coop && !level && parts.length ? `Upgrades · ${parts.join(' · ')}` : '';
+            update(upgEl, upgLine);
+            setHidden(upgEl, !upgLine);
+        }
         setHidden(element('exportFightLog'), !fightLogCount);
         update(element('resultScore'), String(result.score));
         for (const id of ['levelNext', 'levelRetry', 'levelSelect', 'resultHangar'])

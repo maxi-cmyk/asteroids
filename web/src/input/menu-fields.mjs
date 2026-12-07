@@ -1,4 +1,4 @@
-import { nativeSelectOf } from '../app/custom-selects.mjs';
+import { nativeSelectOf } from '../app/ui/custom-selects.mjs';
 
 // Shared field behavior for controller menus. Uses ordinary input/change events
 // so draft validation and accessibility follow the same path as pointer input.

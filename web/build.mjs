@@ -73,6 +73,7 @@ const exports = [
     'web_practice_config',
     'web_practice_rock',
     'web_practice_spawn',
+    'web_practice_upgrades',
     'web_practice_clear',
     'web_practice_respawn',
     'web_practice_next_wave',
@@ -99,6 +100,7 @@ if (test)
         'web_test_boss_circles',
         'web_test_boss_set',
         'web_test_boss_stress',
+        'web_test_upgrade',
     );
 // Compile portable modules as C17, never through the C++ frontend.
 const coreObjects = ['scoring', 'difficulty', 'score_table'].map((name) => {
@@ -212,7 +214,9 @@ if (!test && !oled) {
     // Developer pages (storyboards, state sheets, replays, stress) never ship: they are served
     // live from dev/ by the local dev server only. Remove copies an older build left behind.
     rmSync(resolve(root, 'dist/dev'), { recursive: true, force: true });
-    for (const page of readdirSync(resolve(root, 'dev')).filter((name) => name.endsWith('.html')))
+    for (const page of readdirSync(resolve(root, 'dev')).filter(
+        (name) => name.endsWith('.html') && name !== 'index.html',
+    ))
         rmSync(resolve(root, 'dist', page), { force: true });
     cpSync(resolve(root, 'assets'), resolve(root, 'dist/assets'), {
         recursive: true,
@@ -244,7 +248,7 @@ if (!test && !oled) {
             /^dev\//.test(f) ||
             /(^|\/)assets\/(inspo|screenshots)\//.test(f) ||
             /(^|\/)assets\/bosses\/(draft-|attacks-)/.test(f) ||
-            readdirSync(resolve(root, 'dev')).includes(f),
+            (f !== 'index.html' && readdirSync(resolve(root, 'dev')).includes(f)),
     );
     if (banned.length)
         throw new Error(`Release build would ship: ${banned.slice(0, 5).join(', ')}`);

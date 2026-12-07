@@ -114,7 +114,8 @@ static void bs_hazards_update() {
             float x = h.x, y = h.y, r = h.c;
             bool pool
                     = h.kind == HK_POOL
-                      && h.e != 1; // a black hole's core leaves nothing behind
+                      && h.e != 1    // a black hole's core leaves nothing behind
+                      && h.e != 28;  // nor does the Arbiter's stamped seal
             h.active = false;
             if (pool) {
                 bs_scorch(x, y, r * .85f, 6000);
@@ -146,6 +147,7 @@ static void bs_hazards_update() {
                 s.position_y = bs_clamp(
                         s.position_y + dy / len * h.b, SHIP_MIN_Y, SHIP_MAX_Y);
             }
+            upgrade_boss_hazard_step(h);
         }
         if (h.kind == HK_BURN) {
             for (unsigned p = 0; p < boss_hull_n; p++) {
@@ -166,11 +168,13 @@ static void bs_hazards_update() {
                     bs_hit_pilot(p);
                 }
             }
+            upgrade_boss_hazard_step(h);
             continue;
         }
         if (!bs_lethal_kind(h.kind)) {
             continue;
         }
+        upgrade_boss_hazard_step(h);
         for (unsigned p = 0; p < boss_hull_n; p++) {
             if (!bs_alive(p)) {
                 continue;

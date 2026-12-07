@@ -1,18 +1,18 @@
 import { indexOf, sanitizeLoadout, LOADOUT_VERSION } from '../ship/catalogue.mjs';
 import { EngineReader } from './engine-reader.mjs';
 import { CoopLeaderboard } from '../state/coop-records.mjs';
-import { CoopDriver } from './coop-driver.mjs';
+import { CoopDriver } from './coop/coop-driver.mjs';
 import { PersonalBests } from '../state/records.mjs';
 import { CampaignProgress } from '../state/campaign.mjs';
 import { PrestigeBoards } from '../state/prestige-boards.mjs';
 import { CampaignRun } from './campaign-run.mjs';
 import { BossRecords } from '../boss/records.mjs';
-import { CoopRun } from './coop-run.mjs';
+import { CoopRun } from './coop/coop-run.mjs';
 import { RunRecorder } from './run-recorder.mjs';
 import { FightLog } from '../boss/fight-log.mjs';
 import { WasmHost } from './wasm-host.mjs';
 import { SeededRandom } from './rng.mjs';
-import { ReplayRecorder, engineFingerprint } from './replay.mjs';
+import { ReplayRecorder, engineFingerprint } from './replay/replay.mjs';
 
 import { RuntimeRecords } from './record-actions.mjs';
 import { PracticeTools } from './practice-tools.mjs';
@@ -353,6 +353,9 @@ class Runtime {
     }
     practiceSpawn(...args) {
         return this.practice.practiceSpawn(...args);
+    }
+    practiceUpgrades(...args) {
+        return this.practice.practiceUpgrades(...args);
     }
     practiceClear(...args) {
         return this.practice.practiceClear(...args);

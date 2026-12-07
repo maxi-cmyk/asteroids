@@ -280,8 +280,10 @@ static void scene_fill(float *scene) {
         scene[SCENE_PRIMARY_TYPE] = kit.primary;
         scene[SCENE_SECONDARY_TYPE] = kit.secondary;
         scene[SCENE_PRIMARY_COOLDOWN] = kit.primary_left;
-        scene[SCENE_SECONDARY_COOLDOWN] = SECONDARY_COOLDOWN[kit.secondary];
-        scene[SCENE_SECONDARY_WINDUP] = SECONDARY_WINDUP[kit.secondary];
+        scene[SCENE_SECONDARY_COOLDOWN] = upgrade_scale_cooldown(
+                loadout_owner, SECONDARY_COOLDOWN[kit.secondary]);
+        scene[SCENE_SECONDARY_WINDUP] = upgrade_scale_windup(
+                loadout_owner, SECONDARY_WINDUP[kit.secondary]);
         scene[SCENE_LOADOUT_VERSION] = LOADOUT_DATA_VERSION;
         for (unsigned i = 0; i < loadout::CAPACITY; i++) {
             const auto& p = kit.shots[i];
@@ -315,6 +317,45 @@ static void scene_fill(float *scene) {
                 out[1] = rock_warns[i].kind;
                 out[2] = rock_warns[i].y;
                 out[3] = rock_warns[i].ms_left;
+            }
+        }
+        {
+            const auto& u = upgrade_pilots[loadout_owner & 1];
+            scene[SCENE_UPG_WINGMEN] = u.wingmen;
+            scene[SCENE_UPG_OVERCLOCK] = u.overclock;
+            scene[SCENE_UPG_ANCHOR] = u.anchor;
+            scene[SCENE_UPG_WINGMEN_EARNED] = u.wingmen_earned;
+            scene[SCENE_UPG_WINGMEN_LOST] = u.wingmen_lost;
+            scene[SCENE_UPG_OVERCLOCK_EARNED] = u.overclock_earned;
+            scene[SCENE_UPG_OVERCLOCK_LOST] = u.overclock_lost;
+            scene[SCENE_UPG_ANCHOR_EARNED] = u.anchor_earned;
+            scene[SCENE_UPG_EVENT_SEQ] = u.event_seq;
+            scene[SCENE_UPG_EVENT_KIND] = u.event_kind;
+            scene[SCENE_UPG_EVENT_X] = u.event_x;
+            scene[SCENE_UPG_EVENT_Y] = u.event_y;
+            scene[SCENE_UPG_CARD_MS] = u.card_ms;
+            scene[SCENE_UPG_CARD_KIND] = u.card_kind;
+            for (unsigned i = 0; i < SCENE_WINGMEN_COUNT; i++) {
+                float *out = scene + SCENE_WINGMEN_AT + i * SCENE_WINGMEN_STRIDE;
+                if (i < WINGMAN_CAP && u.wing[i].active) {
+                    out[0] = 1;
+                    out[1] = u.wing[i].x;
+                    out[2] = u.wing[i].y;
+                    out[3] = u.wing[i].angle;
+                }
+            }
+            for (unsigned i = 0; i < SCENE_UPGRADE_DROPS_COUNT; i++) {
+                float *out = scene + SCENE_UPGRADE_DROPS_AT
+                             + i * SCENE_UPGRADE_DROPS_STRIDE;
+                if (i < UPGRADE_DROP_MAX && upgrade_drops[i].active) {
+                    out[0] = 1;
+                    out[1] = upgrade_drops[i].kind;
+                    out[2] = upgrade_drops[i].x;
+                    out[3] = upgrade_drops[i].y;
+                    out[4] = game_ms >= upgrade_drops[i].born_ms
+                                     ? float(game_ms - upgrade_drops[i].born_ms)
+                                     : 0;
+                }
             }
         }
 #endif

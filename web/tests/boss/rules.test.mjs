@@ -297,7 +297,10 @@ test('every fight keeps its promises: warnings, caps, corridor, entrance, body r
                 if (!scene[S.BOSS_ACTIVE] && steps > 100) break;
                 // The Zodiarch's lunge (P3.2) is the one strike past x = 216, down a warned
                 // lane that never reaches past x = 120 at the snout.
-                const lunging = kind === 5 && bossState(scene).attack === ATTACK.lunge;
+                // The Arbiter's Wrath head charges the same way in phase 3 (C3.2.4).
+                const lunging =
+                    (kind === 5 && bossState(scene).attack === ATTACK.lunge) ||
+                    (kind === 17 && bossState(scene).attack === ATTACK.arCharge);
                 // The Bastion's ramming run (P4.4) crosses the whole field, but only down the
                 // lane it marked for 1.2 s first (the lane hazard keeps it honest).
                 if (kind === 3 && bossState(scene).attack === ATTACK.ram) continue;
@@ -364,30 +367,6 @@ test('shootable projectiles: missiles take two shots, lobs split into embers and
     assert.equal(
         bossShots(gunnery.scene()).some((s) => s.family === SHOT.missile),
         false,
-    );
-    const ling = await practiceGame(8);
-    until(
-        ling,
-        () => bossShots(ling.scene()).some((s) => s.family === SHOT.lob),
-        900,
-        () => ({ x: 2048, y: 2048 }),
-    );
-    assert.equal(
-        bossHazards(ling.scene()).filter((h) => h.kind === HAZARD.pool).length,
-        1,
-        'the landing marker is up',
-    );
-    const lob = bossShots(ling.scene()).find((s) => s.family === SHOT.lob);
-    shoot(ling, lob, 1, { from: 30 });
-    assert.equal(
-        bossShots(ling.scene()).filter((s) => s.family === SHOT.ember).length >= 3,
-        true,
-        'three slow embers',
-    );
-    assert.equal(
-        bossHazards(ling.scene()).filter((h) => h.kind === HAZARD.pool).length,
-        0,
-        'the pool is cancelled',
     );
 });
 

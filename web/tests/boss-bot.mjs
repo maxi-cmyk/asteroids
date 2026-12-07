@@ -43,7 +43,7 @@ export class BossBot {
         const offField = tgt && (tgt.y < 12 || tgt.y > 258);
         const home = {
             x: 110,
-            y: tgt && !offField ? Math.max(40, Math.min(230, tgt.y)) : 135,
+            y: tgt && !offField ? Math.max(40, Math.min(230, tgt.homeY ?? tgt.y)) : 135,
         };
         const best = this.pilot.steer(scene, { shots, hazards, body }, home);
         let aimX = 1,

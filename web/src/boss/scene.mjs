@@ -2,14 +2,20 @@
 // 512..524 and the detail block at BOSS_AT; everything the UI knows about a fight
 // is decoded here so no other module carries magic offsets.
 import { S, BOSS, BOSS_AT, SCENE_FLOATS } from '../runtime/scene-layout.mjs';
-import sentinel from './sentinel/kind.mjs';
-import ringwarden from './ringwarden/kind.mjs';
-import cinderforge from './cinderforge/kind.mjs';
-import bastion from './bastion/kind.mjs';
-import tidecaller from './tidecaller/kind.mjs';
-import zodiarch from './zodiarch/kind.mjs';
-import ninefold from './ninefold/kind.mjs';
-import { picket, shardling, cinderling, gunnery, moonjelly } from './minis/kinds.mjs';
+import sentinel from './act1/bosses/sentinel/kind.mjs';
+import ringwarden from './act1/bosses/ringwarden/kind.mjs';
+import bastion from './act1/bosses/bastion/kind.mjs';
+import tidecaller from './act1/bosses/tidecaller/kind.mjs';
+import zodiarch from './act1/bosses/zodiarch/kind.mjs';
+import ninefold from './act1/bosses/ninefold/kind.mjs';
+import {
+    picket,
+    shardling,
+    emberStub,
+    gunnery,
+    moonjelly,
+    riftStub,
+} from './act1/minis/shared/kinds.mjs';
 import { ACT2_KINDS } from './act2/kinds.mjs';
 export {
     SIGNS,
@@ -21,9 +27,10 @@ export {
     zodiarchPath,
     ZOD_HEAD,
     zodLocal,
-} from './zodiarch/geometry.mjs';
-export { RAM_LANE } from './bastion/kind.mjs';
-export { NINEFOLD } from './ninefold/kind.mjs';
+} from './act1/bosses/zodiarch/geometry.mjs';
+export { RAM_LANE } from './act1/bosses/bastion/kind.mjs';
+export { NINEFOLD } from './act1/bosses/ninefold/kind.mjs';
+export { ARBITER, JURORS, arbPoint, arbSeat, arbMask } from './act2/bosses/arbiter/geometry.mjs';
 export { BOSS_AT, SCENE_FLOATS };
 const PARTS_AT = BOSS_AT + BOSS.PARTS.at,
     PART_STRIDE = BOSS.PARTS.stride,
@@ -52,6 +59,9 @@ export const SHOT = Object.freeze({
     nova: 13,
     sun: 14,
     meteor: 15,
+    coin: 16, // the Arbiter's coin purse: bounces off the top and bottom edges
+    letter: 17, // the oath book's spiral letters (shootable)
+    ink: 18, // the quill's ink drops
 });
 export const HAZARD = Object.freeze({
     lane: 0,
@@ -83,6 +93,7 @@ export const PART = Object.freeze({
     bit: 15, // Ironclad / Bitwing orbiting funnel bit
     head: 16, // Arbiter phase 3 floating head
     crank: 17, // Music Box brass crank
+    juror: 18, // one of the Arbiter's ten jurors (slot = juror); state 0 arriving, 1 attacking, 2 back
 });
 export const ATTACK = Object.freeze({
     lance: 1,
@@ -199,6 +210,18 @@ export const ATTACK = Object.freeze({
     arPardon: 154,
     arAbsolution: 155,
     arScales: 156,
+    arStrike: 157,
+    arVolley: 158,
+    arWeigh: 159,
+    arSpokes: 160,
+    arLines: 161,
+    arCharge: 162,
+    arFlames: 163,
+    arLawCell: 164,
+    arLawBeam: 165,
+    arCurtain: 166,
+    arStamp: 167,
+    arJuror: 170, // + juror 0..9 (JURORS in src/boss/arbiter/geometry.mjs)
 });
 
 // kind order matches BossKind in native/boss/core.h: six region bosses, then their six minis.
@@ -209,16 +232,16 @@ export const ATTACK = Object.freeze({
 export const KINDS = Object.freeze([
     sentinel,
     ringwarden,
-    cinderforge,
+    ninefold,
     bastion,
     tidecaller,
     zodiarch,
     picket,
     shardling,
-    cinderling,
+    emberStub,
     gunnery,
     moonjelly,
-    ninefold,
+    riftStub,
     ...ACT2_KINDS,
 ]);
 export const REGION_SHEETS = Object.freeze([

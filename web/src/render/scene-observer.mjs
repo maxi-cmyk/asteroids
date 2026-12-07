@@ -43,6 +43,17 @@ export class SceneObserver {
                     time: scene[S.VISUAL_MS],
                     size: 3,
                 });
+            if (scene[S.UPG_EVENT_SEQ] !== old[S.UPG_EVENT_SEQ]) {
+                const evKind = scene[S.UPG_EVENT_KIND] | 0;
+                if (evKind === 4) {
+                    this.effects.push({
+                        x: scene[S.UPG_EVENT_X],
+                        y: scene[S.UPG_EVENT_Y],
+                        time: scene[S.VISUAL_MS],
+                        size: 2,
+                    });
+                }
+            }
             if (old[S.BOSS_ACTIVE] && !scene[S.BOSS_ACTIVE]) {
                 const kind = old[BOSS_AT + BOSS.KIND];
                 this.finale = {

@@ -16,11 +16,13 @@
                     <span class="practice-note" role="status">No lives lost · scores aren’t saved</span>
                     <div class="hud-group">
                         <span>SHIPS <b id="lives">03</b></span
+                        ><span id="wingmenHud" class="upg-wingmen" hidden></span
                         ><span><span id="waveLabel">WAVE</span> <b id="wave">01</b></span>
                     </div>
                     <div class="score">
                         <b id="score">000000</b
                         ><span class="chain"
+                            ><span id="anchorIcon" class="upg-anchor" hidden title="Anchor held" aria-label="Anchor held">⚓</span
                             ><span id="multiplier">x1</span
                             ><span class="track"><i id="chainFill"></i></span
                         ></span>
@@ -71,7 +73,7 @@
                                         <optgroup label="Bosses">
                                             <option value="0">Sentinel · wave 5</option>
                                             <option value="1">Ringwarden · wave 10</option>
-                                            <option value="2">Cinderforge · wave 15</option>
+                                            <option value="2">Ninefold · wave 15</option>
                                             <option value="3">Bastion · wave 20</option>
                                             <option value="4">Tidecaller · wave 25</option>
                                             <option value="5">Zodiarch · wave 30</option>
@@ -79,10 +81,10 @@
                                         <optgroup label="Mini-bosses">
                                             <option value="6">Picket · wave 3</option>
                                             <option value="7">Shardling · wave 8</option>
-                                            <option value="8">Cinderling · wave 13</option>
+                                            <option value="8">Ember Wisp (TBD) · wave 13</option>
                                             <option value="9">Gunnery · wave 18</option>
                                             <option value="10">Moonjelly · wave 23</option>
-                                            <option value="11">Ninefold · wave 28</option>
+                                            <option value="11">Rift Wisp (TBD) · wave 28</option>
                                         </optgroup>
                                     </select>
                                 </label>
@@ -101,10 +103,48 @@
                                 <button id="bossPracticeStart">Fight boss</button>
                             </div>
                         </section>
+                        <section aria-label="Power-ups">
+                            <h3>Power-ups &amp; upgrades</h3>
+                            <div class="drawer-fields">
+                                <label>Wingmen
+                                    <select id="practiceWingmen">
+                                        <option value="0">0</option>
+                                        <option value="1">1</option>
+                                        <option value="2">2</option>
+                                    </select>
+                                </label>
+                                <label>Overclock
+                                    <select id="practiceOverclock">
+                                        <option value="0">0</option>
+                                        <option value="1">1</option>
+                                        <option value="2">2</option>
+                                        <option value="3">3</option>
+                                        <option value="4">4</option>
+                                        <option value="5">5</option>
+                                    </select>
+                                </label>
+                                <label>Anchor
+                                    <select id="practiceAnchor">
+                                        <option value="0">Off</option>
+                                        <option value="1">On</option>
+                                    </select>
+                                </label>
+                                <button id="practiceApplyUpgrades" type="button">Apply</button>
+                            </div>
+                            <div class="drawer-fields">
+                                <button id="practiceDropMultishot" type="button">Drop Multishot</button>
+                                <button id="practiceDropShield" type="button">Drop Shield</button>
+                                <button id="practiceDropDouble" type="button">Drop 2× Fire</button>
+                                <button id="practiceDropWingman" type="button">Drop Wingman</button>
+                                <button id="practiceDropOverclock" type="button">Drop Overclock</button>
+                                <button id="practiceDropAnchor" type="button">Drop Anchor</button>
+                            </div>
+                        </section>
                     </aside>
                     <div id="unlockToast" class="unlock-toast" role="status" hidden></div>
                     <div id="pauseMenu" class="pause-menu" hidden>
                         <h2>Paused</h2>
+                        <p id="pauseUpgrades" class="pause-upgrades" hidden></p>
                         <button id="resume" class="primary">Resume</button>
                         <button id="restartLevel" hidden>Restart level</button>
                         <div id="practiceTools" class="practice-tools" hidden>
@@ -137,6 +177,7 @@
                                 <b id="resultScore"></b>
                                 <p id="resultRegion"></p>
                                 <p id="resultBosses" hidden></p>
+                                <p id="resultUpgrades" class="result-upgrades" hidden></p>
                             </div>
                             <div id="coopResults" hidden></div>
                             <div id="levelResult" class="level-result" hidden>
@@ -192,7 +233,8 @@
                     <span class="ability" data-ability="laser"
                         ><kbd>L2</kbd> <span id="secondaryLabel">BEAM</span> <b id="laserStatus">READY</b
                         ><span class="track"><i id="laserFill"></i></span
-                    ></span>
+                        ><span id="overclockPips" class="upg-pips" hidden aria-label="Overclock stacks"></span>
+                    </span>
                     <span class="ability" data-ability="shield"
                         ><kbd>L1</kbd> SHIELD <b id="shieldStatus">EMPTY</b></span
                     >

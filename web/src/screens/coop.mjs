@@ -1,7 +1,7 @@
 import { SECONDARIES, loadoutText } from '../ship/catalogue.mjs';
 import { waveLabel } from '../render/rocks-data.mjs';
 import { S } from '../runtime/scene-layout.mjs';
-import { element, setData, setHidden, setProp, setText } from '../app/dom.mjs';
+import { element, setData, setHidden, setProp, setText } from '../app/ui/dom.mjs';
 import { accuracyText } from '../state/records.mjs';
 import { supportedPad } from '../input/coop-input.mjs';
 import { CoopMenu } from '../input/coop-menu.mjs';
@@ -280,7 +280,12 @@ class CoopScreen {
                 : p.lives
                   ? ` · RESPAWN ${(p.respawnMs / 1000).toFixed(1)}s`
                   : ' · ELIMINATED';
-            const text = `P${i + 1} · ${p.lives} LIVES${status}\n${p.score} · ×${p.multiplier}\n${SECONDARIES[p.scene[S.SECONDARY_TYPE] || 0].name.toUpperCase()} ${p.charging ? 'CHARGING' : p.laserMs ? `${(p.laserMs / 1000).toFixed(1)}s` : 'READY'} · SHIELD ${p.shield}\nMULTI ${(p.multishotMs / 1000).toFixed(1)}s · 2× ${(p.stats.doubleFireMs / 1000).toFixed(1)}s`;
+            const upg = [];
+            if (p.scene[S.UPG_WINGMEN] > 0) upg.push(`W×${p.scene[S.UPG_WINGMEN] | 0}`);
+            if (p.scene[S.UPG_OVERCLOCK] > 0) upg.push(`OC×${p.scene[S.UPG_OVERCLOCK] | 0}`);
+            if (p.scene[S.UPG_ANCHOR] > 0) upg.push('⚓');
+            const upgSuffix = upg.length ? ` · ${upg.join(' ')}` : '';
+            const text = `P${i + 1} · ${p.lives} LIVES${status}${upgSuffix}\n${p.score} · ×${p.multiplier}\n${SECONDARIES[p.scene[S.SECONDARY_TYPE] || 0].name.toUpperCase()} ${p.charging ? 'CHARGING' : p.laserMs ? `${(p.laserMs / 1000).toFixed(1)}s` : 'READY'} · SHIELD ${p.shield}\nMULTI ${(p.multishotMs / 1000).toFixed(1)}s · 2× ${(p.stats.doubleFireMs / 1000).toFixed(1)}s`;
             setText(element('coopHud' + i), text);
             setProp(element('reconnectDevice' + i), 'value', input.devices[i]);
         });
@@ -314,7 +319,19 @@ class CoopScreen {
             h.textContent = `P${i + 1} · Profile ${p.profile + 1}`;
             score.textContent = String(p.score);
             section.style.setProperty('--pilot', PILOT_COLOURS[i]);
-            body.textContent = `Accuracy ${accuracyText(p.hits, p.shots)} · Chain ${p.longestChain} · ${p.destroyed} rocks · Best ×${p.bestMultiplier} · Secondary ${p.laserKills} kills`;
+            const u = p.upgrades;
+            const upgParts = [];
+            if (u?.wingmenEarned)
+                upgParts.push(
+                    `Wingman ${u.wingmenEarned}${u.wingmenLost ? `/${u.wingmenLost} lost` : ''}`,
+                );
+            if (u?.overclockEarned)
+                upgParts.push(
+                    `Overclock ${u.overclockEarned}${u.overclockLost ? `/${u.overclockLost} lost` : ''}`,
+                );
+            if (u?.anchorEarned) upgParts.push('Anchor');
+            const upgText = upgParts.length ? ` · ${upgParts.join(', ')}` : '';
+            body.textContent = `Accuracy ${accuracyText(p.hits, p.shots)} · Chain ${p.longestChain} · ${p.destroyed} rocks · Best ×${p.bestMultiplier} · Secondary ${p.laserKills} kills${upgText}`;
             section.append(h, score, body);
             resultBox.append(section);
         });

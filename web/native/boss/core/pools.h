@@ -3,12 +3,12 @@
 // ---------------------------------------------------------------- pools
 static float bs_shot_radius(uint8_t f) {
     static const float r[]
-            = {2, 3, 3, 4, 2.5f, 4, 5, 5, 18, 2, 2.5f, 3, 6, 3.5f, 3.5f, 4};
+            = {2, 3, 3, 4, 2.5f, 4, 5, 5, 18, 2, 2.5f, 3, 6, 3.5f, 3.5f, 4, 3, 3, 2.5f};
     return r[f];
 }
 static bool bs_shootable(uint8_t f) {
     return f == SF_MISSILE || f == SF_MINE || f == SF_LOB || f == SF_SPORE
-           || f == SF_FIREBALL;
+           || f == SF_FIREBALL || f == SF_LETTER;
 }
 static unsigned bs_shot_count() {
     unsigned n = 0;

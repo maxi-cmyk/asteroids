@@ -39,6 +39,9 @@ export class PracticeTools {
     practiceSpawn(kind) {
         this.api.web_practice_spawn(kind);
     }
+    practiceUpgrades(wingmen, overclock, anchor) {
+        this.api.web_practice_upgrades?.(wingmen, overclock, anchor);
+    }
     practiceClear() {
         this.api.web_practice_clear();
     }

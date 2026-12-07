@@ -92,6 +92,9 @@ void web_start_prestige(int practice, int start_prestige) {
     loadout_reset();
     level_reset();
     coop_active = false;
+    upgrade_award_hook = nullptr;
+    upgrade_hull_hook = nullptr;
+    upgrade_pilot_count_hook = nullptr;
     boss_bind_solo();
     practice_mode = practice != 0;
     practice_hold_multishot = practice_hold_double_fire = false;
@@ -111,6 +114,7 @@ void web_start_prestige(int practice, int start_prestige) {
         unsigned start = start_prestige > 0 ? unsigned(start_prestige) : 0u;
         rocks_start_at_prestige(start);
     }
+    upgrade_reset();
 #else
     (void)practice;
     (void)start_prestige;
@@ -133,6 +137,9 @@ void web_start_level(int level, int players, int friendly) {
         coop_begin(friendly != 0, 0);
     } else {
         coop_active = false;
+        upgrade_award_hook = nullptr;
+        upgrade_hull_hook = nullptr;
+        upgrade_pilot_count_hook = nullptr;
         boss_bind_solo();
         begin_game();
         rocks_reset_run(0);
@@ -141,6 +148,7 @@ void web_start_level(int level, int players, int friendly) {
         boss = {};
     }
     level_begin(level);
+    upgrade_reset();
 #else
     (void)level;
     (void)players;
@@ -152,8 +160,12 @@ void web_demo() {
 #ifdef WEB_HD
     loadout_reset();
     level_reset();
+    upgrade_award_hook = nullptr;
+    upgrade_hull_hook = nullptr;
+    upgrade_pilot_count_hook = nullptr;
     rocks_reset_run(0);
     scoring_set_base(1);
+    upgrade_reset();
 #endif
     begin_game();
     demo_reset(demo);
@@ -171,11 +183,15 @@ void web_menu() {
 #ifdef WEB_HD
     level_reset();
     coop_active = false;
+    upgrade_award_hook = nullptr;
+    upgrade_hull_hook = nullptr;
+    upgrade_pilot_count_hook = nullptr;
     practice_mode = false;
     practice_hold_multishot = practice_hold_double_fire = false;
     ship.effects.double_fire_left_ms = 0;
     combat_reset();
     boss = {};
+    upgrade_reset();
     boss_bind_solo();
 #endif
     sound_stop();

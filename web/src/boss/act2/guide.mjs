@@ -1,5 +1,6 @@
 // Field guide entries for all 12 Act 2 bosses & mini-bosses (BossKind 12..23).
 import { ATTACK, HAZARD, SHOT } from '../scene.mjs';
+import arbiter from '../guide/act2/arbiter.mjs';
 
 export const ACT2_GUIDE = [
     {
@@ -370,84 +371,7 @@ export const ACT2_GUIDE = [
             },
         ],
     },
-    {
-        kind: 17,
-        death: 'The scales level, the three faces close, and the judge breaks into light.',
-        mechanic:
-            'Rotates Wrath, Law and Mercy while summoning autonomous Sovereign Constructs. Break an orbiting Absolution Seal during Mercy to trigger a 2× Conviction Window; splits into 3 coordinated heads at 35%.',
-        attacks: [
-            {
-                id: ATTACK.arGavel,
-                name: 'Gavel slam',
-                phase: 1,
-                at: 950,
-                tell: 'Dashed amber lane, 900 ms',
-                text: 'Wrath slams a lethal verdict lane across your row.',
-                counter: 'Leave the row.',
-                release: ['live', HAZARD.lane],
-            },
-            {
-                id: ATTACK.arFury,
-                name: 'Fury barrage',
-                phase: 1,
-                at: 700,
-                tell: 'Dotted arc',
-                text: 'Wrath unleashes three waves of spreads.',
-                counter: 'Thread the waves.',
-                release: ['shot', SHOT.bolt],
-            },
-            {
-                id: ATTACK.arCell,
-                name: 'Law cell',
-                phase: 1,
-                at: 950,
-                tell: 'Dashed amber lanes, 900 ms',
-                text: 'Law closes twin bars framing a safe channel.',
-                counter: 'Hold the marked centre exit.',
-                release: ['live', HAZARD.lane],
-            },
-            {
-                id: ATTACK.arSentence,
-                name: 'Sentence',
-                phase: 1,
-                at: 950,
-                tell: 'Thin red line, 900 ms',
-                text: 'Law locks your row and fires a tight stream of needles.',
-                counter: 'Move off the row.',
-                release: ['shot', SHOT.needle],
-            },
-            {
-                id: ATTACK.arPardon,
-                name: 'Pardon orbs',
-                phase: 1,
-                at: 750,
-                tell: 'Dotted arc',
-                text: 'Mercy drifts a slow wide wall of orbs.',
-                counter: 'Hold fire on Mercy and weave through.',
-                release: ['shot', SHOT.pellet],
-            },
-            {
-                id: ATTACK.arAbsolution,
-                name: 'Absolution',
-                phase: 1,
-                at: 600,
-                tell: 'Glowing orb',
-                text: 'Mercy sends out a breakable orb.',
-                counter: 'Shoot the orb down.',
-                release: ['shot', SHOT.fireball],
-            },
-            {
-                id: ATTACK.arScales,
-                name: 'Cosmic scales',
-                phase: 1,
-                at: 950,
-                tell: 'Arrow warning, 900 ms',
-                text: 'Scales tip, pull toward the heavy pan, and drop magnet shots.',
-                counter: 'Counter-thrust against the pull.',
-                release: ['live', HAZARD.pull],
-            },
-        ],
-    },
+    arbiter,
     {
         kind: 18,
         death: 'Last star flares out.',

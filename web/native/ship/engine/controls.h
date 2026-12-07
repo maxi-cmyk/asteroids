@@ -39,6 +39,7 @@ static bool loadout_primary(bool repeat) {
         combat.primary_volleys++;
         weapon_shot_succeeded(ship.weapon, game_ms);
         sound_play(SFX_SHOOT);
+        upgrade_on_primary_fired(loadout_owner, repeat);
         if (practice_mode) {
             practice_goals |= 4;
         }
@@ -86,9 +87,10 @@ static bool loadout_secondary(bool pressed) {
     }
     if (combat.charging
         && game_ms - combat.charge_started_ms
-                   >= SECONDARY_WINDUP[s.secondary]) {
+                   >= upgrade_scale_windup(loadout_owner, SECONDARY_WINDUP[s.secondary])) {
         combat.charging = false;
-        combat.cooldown_left_ms = SECONDARY_COOLDOWN[s.secondary];
+        combat.cooldown_left_ms
+                = upgrade_scale_cooldown(loadout_owner, SECONDARY_COOLDOWN[s.secondary]);
         combat.laser_shots++;
         LoadoutEmitter emitter = {loadout_owner, &ship, &combat, true};
         loadout::WeaponContext c = {&emitter, loadout_spawn};

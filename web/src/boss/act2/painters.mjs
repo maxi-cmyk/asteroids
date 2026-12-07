@@ -1,31 +1,6 @@
 // Canvas painters for the 12 Act 2 bosses & mini-bosses (BossKind 12..23).
 import { PART } from '../scene.mjs';
-
-const drawScales = (ctx, x, y, tilt) => {
-    ctx.save();
-    ctx.strokeStyle = '#f6c440';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x, y + 14);
-    ctx.moveTo(x - 28, y + 16 + tilt * 6);
-    ctx.lineTo(x + 28, y + 16 - tilt * 6);
-    ctx.stroke();
-    for (const [px, py] of [
-        [x - 28, y + 16 + tilt * 6],
-        [x + 28, y + 16 - tilt * 6],
-    ]) {
-        ctx.beginPath();
-        ctx.moveTo(px, py);
-        ctx.lineTo(px - 10, py + 24);
-        ctx.moveTo(px, py);
-        ctx.lineTo(px + 10, py + 24);
-        ctx.stroke();
-        ctx.fillStyle = '#e8b440';
-        ctx.fillRect(Math.round(px - 12), Math.round(py + 24), 24, 6);
-    }
-    ctx.restore();
-};
+import { arbiter } from './bosses/arbiter/painter.mjs';
 
 export function syzygy(b) {
     const { ctx, art, sheet, parts, aux, A, alpha, flash } = b;
@@ -192,88 +167,6 @@ export function shade(b) {
     art.draw(ctx, sheet, 'shade-body', x, y, { alpha: alpha * (solid ? 1 : 0.42), flash });
 }
 
-const drawConstruct = (ctx, c, time) => {
-    const pulse = 0.75 + 0.25 * Math.sin(time / 160 + c.slot * 2);
-    ctx.save();
-    ctx.translate(Math.round(c.x), Math.round(c.y));
-    if (c.slot === 0) {
-        // Wrath Brand: glowing crimson sigil
-        ctx.strokeStyle = `rgba(255, 92, 92, ${pulse.toFixed(2)})`;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(0, 0, 12, 0, Math.PI * 2);
-        ctx.moveTo(-14, 0);
-        ctx.lineTo(14, 0);
-        ctx.moveTo(0, -14);
-        ctx.lineTo(0, 14);
-        ctx.stroke();
-    } else if (c.slot === 1) {
-        // Law Pillar: cyan geometric monolith
-        ctx.fillStyle = 'rgba(20, 48, 72, 0.9)';
-        ctx.strokeStyle = `rgba(110, 232, 255, ${pulse.toFixed(2)})`;
-        ctx.lineWidth = 2;
-        ctx.fillRect(-8, -14, 16, 28);
-        ctx.strokeRect(-8, -14, 16, 28);
-    } else {
-        // Mercy Censer: shootable golden diamond prism
-        ctx.fillStyle = 'rgba(72, 52, 14, 0.9)';
-        ctx.strokeStyle = `rgba(255, 222, 118, ${pulse.toFixed(2)})`;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(0, -14);
-        ctx.lineTo(12, 0);
-        ctx.lineTo(0, 14);
-        ctx.lineTo(-12, 0);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-    }
-    ctx.restore();
-};
-
-export function arbiter(b) {
-    const { ctx, art, sheet, parts, aux, A, x, y, alpha, flash, time = 0 } = b;
-    const heads = ['arb-head-wrath', 'arb-head-law', 'arb-head-mercy'];
-    // Autonomous Sovereign Constructs (Wrath Brand, Law Pillar, Mercy Censer)
-    for (const c of parts.filter((p) => p.kind === PART.orb)) {
-        drawConstruct(ctx, c, time);
-    }
-    // Conviction Window (2x damage) or Omnipotent Verdict aura
-    if (aux[6] > 0.5 || aux[7] > 0.5) {
-        ctx.save();
-        ctx.strokeStyle = aux[7] > 0.5 ? 'rgba(255, 110, 110, 0.7)' : 'rgba(255, 228, 130, 0.75)';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([5, 4]);
-        ctx.beginPath();
-        ctx.arc(x, y - 4, 48, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-    }
-    if (aux[A.split] > 0.5) {
-        for (const h of parts.filter((p) => p.kind === PART.head)) {
-            art.draw(ctx, sheet, heads[h.slot % 3], h.x, h.y, { alpha, flash });
-        }
-        drawScales(ctx, x + 64, y - 8, aux[A.tilt]);
-        return;
-    }
-    art.draw(ctx, sheet, 'arb-body', x, y + 6, { alpha, flash });
-    const f = Math.max(0, Math.min(2, Math.round(aux[A.face])));
-    art.draw(ctx, sheet, heads[f], x, y - 54, { alpha, flash });
-    // Orbiting Absolution Seals during Mercy
-    for (const s of parts.filter((p) => p.kind === PART.star)) {
-        ctx.save();
-        ctx.fillStyle = '#fff2c2';
-        ctx.strokeStyle = '#ffbe44';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, 11, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-    }
-    drawScales(ctx, x + 64, y + 10, aux[A.tilt]);
-}
-
 export function bailiff(b) {
     const { ctx, art, sheet, aux, A, x, y, alpha, flash } = b;
     art.draw(ctx, sheet, aux[A.wrath] > 0.5 ? 'bailiff-wrath' : 'bailiff-calm', x, y, {
@@ -282,6 +175,7 @@ export function bailiff(b) {
     });
 }
 
+// The Arbiter has its own painter (src/boss/arbiter/painter.mjs).
 export const ACT2_PAINTERS = [
     syzygy,
     puppeteer,

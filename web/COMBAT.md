@@ -412,6 +412,68 @@ body and nine tails, full size and at 0.6, and writes the pose table the engine 
 renderer share (each tail's hit point, the mark, the jaw, head and body), so the hit circles
 follow the drawn tails in every pose.
 
+**The Arbiter** (the Act 2 final boss, level 12; `native/boss/fights/arbiter/`, painter
+`src/boss/arbiter/`; nextSteps.md C3.2) is a gold titan that walks a rail at the right of the
+field (x 330 to 430) in weighted steps chosen from where you are, never the same move twice
+running: hold, step to your row, step away, lean in, or rise out of the top to call a juror. Its
+head floats with no neck: three masks on a turning carousel inside a brass halo. **Only the mask
+facing you can be hurt**: Wrath (red) takes 1.2×, Law (porcelain) 1×, Mercy (gold) nothing and
+adds a contempt pip. At three pips two wax seals circle the head; breaking one (three hits or the
+laser) spends the contempt and opens a 3 s **Conviction** window of double damage. The weak point
+is the **chest singularity**: with each of its own attacks it surfaces at the part the attack
+comes from (the gavel wrist, the heavy pan, the halo hub or the chest; `ARB_WEAK` in
+`arbiter/data.h`), twitches for 600 ms, then opens for 2.4 to 3 s with a countdown ring while
+the rim turns pink and it slows to 0.6×. Shut, the gold skin stops shots with a gold spark; the
+laser reaches it any time. Phase 2 starts at 65%; at 35% the masks lift out as three heads; under
+15% (or with one head left) comes the final verdict.
+
+Its own attacks, each from an emitter that gathers light while it is warned, and how to beat them:
+
+| Attack | Phase | What it does | Counterplay |
+| --- | --- | --- | --- |
+| Gavel strike | 1+ | the gavel rises over a full-height strike line at your column (900 ms), slams, and a shock ring swells for 900 ms from your row; then 12 embers (14 from phase 2) fly out from its edge | leave the column; then stand well outside the ring or right at its centre, where the embers fan away from you |
+| Three-mask volley | 1+ | Wrath three fireballs that split into embers, Law aim lines then five fast needles, Mercy a slow ten-pellet curtain with one gap; doubled at full contempt | shoot the fireballs down; step off the aim lines; fly through the curtain's gap; stop shooting Mercy to avoid the doubled volley |
+| Scales weigh-in | 1+ | the pans tip and pull you toward the low pan (the tilted floor line shows which way) for 3.3 s while three magnet rocks fall from them | thrust against the pull, shoot the rocks; off under calm forces |
+| Halo spokes | 2+ | three beams from the halo rim, each sweeping its own 20° wedge (all three warned for 900 ms) | sit in the gap between two wedges, or close in where the wedges are narrow |
+| Sentence lanes | 2+ | columns of words, each with one 52 px break, are written down the field (900 ms) and then march left; three columns 1.7 s apart | line up with each column's break before it reaches you |
+
+**Jurors.** Ten seats on the halo. The Law mask's beam wakes one; the juror arcs down to a
+marked spot (900 ms, the warning), attacks and goes back. One juror out in phase 1, two from
+phase 2, none in the verdict, and at most one wall, one charger, one field effect and two
+ranged at once. Each shows a pulsing **seal key**: three hits (or the laser) break it, which
+ends its attack and costs the Arbiter 3 sub-hits.
+
+| Juror | Type | Attack | Counterplay |
+| --- | --- | --- | --- |
+| Bailiff's chain | wall | chains across the field 34 px above and below your row, then they snap in to 18 px | keep still in the middle, or break the key before they snap |
+| Ledger | ranged | six pages fly out and fold into darts down aim lines | step off each line as it is drawn |
+| Quill | ranged | writes an ink line through you (1.1 s), then fires ink drops both ways along it | leave the line before the drops start |
+| Bell | field | three tolls, each a ring with one gap; the gap moves between tolls | fly through each gap; the next one is beside it |
+| Blindfold | field | darkens all but a circle round you while five needles cross from the right | watch the right edge; each needle flies flat along its row |
+| Coin purse | ranged | four coins thrown left that bounce off the top and bottom edges twice | read the bounce and pass between the coins |
+| Sword of judgement | charger | warns a 88 px band along your row (900 ms), slashes and sends a tall crescent sliding left; again at your new row | leave the band's height; move again for the second slash |
+| Key | wall | bars lock two lanes shut, leaving a gap that closes from 36 to 18 px | get into the gap early, or break the key |
+| Lantern | ranged | sweeps a light cone; half a second in it and the lantern fires a needle | keep out of the cone or keep moving through it |
+| Oath book | ranged | a spiral of 18 letters; each can be shot and bursts into two sparks | shoot a path through the spiral |
+
+**Phase 3, the split.** The masks lift out as three heads, each with its own halo and set:
+Wrath **charges** down a 900 ms lane (180 px) and throws **flame lanes** from the right edge;
+Law builds a **cell** (two lanes 22 px either side of you, then bolts down the middle) and
+sweeps a **beam** through 0.6 rad; Mercy drops two rows of eight-pellet **curtains** and, while
+its wax seal holds, heals the other heads (+1 every 1.2 s, cords show it). Counterplay: break
+Mercy's seal first, then take the heads one at a time; leave a charge lane at once; in a cell,
+leave sideways before the bolts. **Final verdict**: the singularity becomes a gavel-shaped void
+(it pulls at 0.5 px a tick, off under calm forces, and swallows shots within 28 px) while wax
+seals stamp down at four marked spots (900 ms). Shoot around the void, not through it, and stay
+off the marks.
+
+Scripted-pilot baseline (5 seeds, boss practice, 2026-12-07): tier I 80 / 84 / 90 s, tiers II
+and III 103 s, 17 to 23 contact ticks, at most 39 shots and 6 lethal hazards, narrowest corridor
+178 px, no fairness faults. Phase 1 takes about 30 s, phase 2 about 25 s, the split and the
+verdict about 14 s each. The time follows the shared health curve (84 design hits at Act 2's
+last region, against the Zodiarch's 48); like every Act 2 boss (48 to 113 s) it is longer than
+the Act 1 fights.
+
 ### Difficulty
 
 Measured on 2026-11-13 with the scripted pilot (`node tests/boss-baseline.mjs`: perfect aim, 6 shots

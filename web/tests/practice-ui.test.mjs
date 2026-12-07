@@ -21,12 +21,16 @@ test('practice tools: End practice in Pause, everything else in the tools drawer
         'practiceStartRock',
         'bossPick',
         'bossPracticeStart',
+        'practiceWingmen',
+        'practiceOverclock',
+        'practiceAnchor',
+        'practiceApplyUpgrades',
     ])
         assert.ok(drawer.includes(`id="${id}"`), `${id} should be in the drawer`);
     assert.equal(
         drawer.match(/<button/g).length,
-        4,
-        'only Close, Start wave, Practice rock and Fight boss',
+        11,
+        'Close, Start wave, Practice rock, Fight boss, Apply upgrades, and 6 pickup/upgrade drop buttons',
     );
     assert.ok(html.includes('data-view="drills"'), 'the drill list is its own screen');
     for (const id of ['practiceMultishot', 'practiceDoubleFire']) {

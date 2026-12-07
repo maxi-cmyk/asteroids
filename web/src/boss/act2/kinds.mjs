@@ -56,9 +56,27 @@ export const arbiter = {
     region: 'act2-rift',
     mini: false,
     size: [192, 240],
-    phases: [0.5, 0.25],
+    phases: [0.65, 0.35],
     hull: null,
-    aux: { face: 0, split: 1, contempt: 2, tilt: 3, pull: 4 },
+    // Mirrors AUX_ARB_* in native/boss/fights/arbiter/data.h; x, y is the pelvis.
+    aux: {
+        face: 0,
+        split: 1,
+        contempt: 2,
+        tilt: 3,
+        pull: 4,
+        yaw: 5,
+        convict: 6,
+        verdict: 7,
+        weak: 8,
+        weakX: 9,
+        weakY: 10,
+        weakAt: 11,
+        gavel: 12,
+        walk: 13,
+        move: 14,
+        gather: 15,
+    },
 };
 
 export const binary = {

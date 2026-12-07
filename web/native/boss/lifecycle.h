@@ -163,6 +163,7 @@ static void bs_contact() {
             }
         }
     }
+    upgrade_boss_body_contact(body, n);
 }
 static void boss_tick() {
     if (!boss.active) {

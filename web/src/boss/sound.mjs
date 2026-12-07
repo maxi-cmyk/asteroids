@@ -34,6 +34,7 @@ export function describeSounds() {
         bastion: 'Bastion',
         tidecaller: 'Tidecaller',
         warden: 'Zodiarch',
+        arbiter: 'Arbiter',
     };
     for (const group of GROUPS) {
         const book = BOOK[group];

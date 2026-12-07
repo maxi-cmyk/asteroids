@@ -116,9 +116,12 @@ export class PrestigeCardLayer {
                 return null;
         }
     }
-    draw({ ctx, px, scene, time, reduced }) {
+    draw({ ctx, px, scene, players, time, reduced }) {
         const ms = scene[S.PRESTIGE_CARD_MS];
-        if (!ms) return;
+        if (!ms) {
+            this.#drawUpgradeCard(ctx, px, scene, players);
+            return;
+        }
         const num = scene[S.PRESTIGE_CARD_NUM] | 0;
         const kind = scene[S.PRESTIGE_CARD_KIND] | 0;
         const titlePhase = num > 0 && ms < 5000;
@@ -179,5 +182,43 @@ export class PrestigeCardLayer {
         px.text(info.name.toUpperCase(), WIDTH / 2, HEIGHT / 2 - 40, COLOUR.cyan, 1, 'center');
         px.text(info.line.toUpperCase(), WIDTH / 2, HEIGHT / 2 + 16, COLOUR.ink, 1, 'center');
         px.text('PRESS FIRE TO CONTINUE', WIDTH / 2, HEIGHT / 2 + 32, COLOUR.muted, 1, 'center');
+    }
+    #drawUpgradeCard(ctx, px, scene, players) {
+        const scenes = players?.length ? players.map((p) => p.scene) : [scene];
+        const active = scenes.find((s) => s[S.UPG_CARD_MS] > 0 && s[S.UPG_CARD_KIND] > 0);
+        if (!active) return;
+        const kind = active[S.UPG_CARD_KIND] | 0;
+        const left = active[S.UPG_CARD_MS];
+        const CARDS = [
+            null,
+            {
+                title: 'WINGMAN',
+                line: 'ESCORT FIRES PRIMARY, ABSORBS ONE HIT',
+                colour: COLOUR.cyan,
+            },
+            {
+                title: 'OVERCLOCK',
+                line: 'FASTER SECONDARY CHARGE AND COOLDOWN',
+                colour: COLOUR.amber,
+            },
+            {
+                title: 'ANCHOR',
+                line: 'DEATH HALVES MULTIPLIER INSTEAD OF RESET',
+                colour: '#78e8a8',
+            },
+        ];
+        const card = CARDS[kind];
+        if (!card) return;
+        const alpha = Math.min(1, left / 350, (2800 - left + 120) / 220);
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+        ctx.fillStyle = 'rgba(8, 15, 25, 0.84)';
+        ctx.fillRect(WIDTH / 2 - 140, 44, 280, 30);
+        ctx.fillStyle = card.colour;
+        ctx.fillRect(WIDTH / 2 - 140, 44, 280, 1);
+        ctx.fillRect(WIDTH / 2 - 140, 73, 280, 1);
+        px.text(card.title, WIDTH / 2, 50, card.colour, 1, 'center');
+        px.text(card.line, WIDTH / 2, 62, COLOUR.ink, 1, 'center');
+        ctx.restore();
     }
 }

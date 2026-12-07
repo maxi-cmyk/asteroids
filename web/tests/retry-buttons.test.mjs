@@ -60,7 +60,7 @@ test('the Retry and Restart buttons use App.restartLevel; Next level uses runLev
         }),
     };
     globalThis.window = { addEventListener: () => {} };
-    const { installActions } = await import('../src/app/ui-actions.mjs');
+    const { installActions } = await import('../src/app/ui/ui-actions.mjs');
     const calls = [];
     const app = {
         runtime: {

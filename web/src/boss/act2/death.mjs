@@ -1,14 +1,9 @@
 // Death finales for the 12 Act 2 bosses & mini-bosses (BossKind 12..23).
 // Each finale draws its own boss's sprite shaking/splitting/dissolving with a tailored burst.
 import { pixelGlow } from '../../render/fx.mjs';
+import { ARBITER_DEATH_MS, arbiterDeath } from '../death/act2/arbiter.mjs';
 
-function spriteFinale(
-    d,
-    key,
-    colour,
-    duration,
-    { split = false, curtain = false, rays = false } = {},
-) {
+function spriteFinale(d, key, colour, duration, { split = false, curtain = false } = {}) {
     const u = Math.min(1, d.age / duration);
     const { ctx, art, sheet, x, y, reduced } = d;
     if (u < 0.72) {
@@ -62,22 +57,21 @@ function spriteFinale(
         ctx.fillStyle = '#e8b440';
         ctx.fillRect(210, h, 270, 3);
     }
-    if (rays) {
-        ctx.save();
-        ctx.strokeStyle = `rgba(255, 250, 220, ${1 - u})`;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(x - 140 * (1 - u * 0.4), y);
-        ctx.lineTo(x + 140 * (1 - u * 0.4), y);
-        ctx.moveTo(x, y - 120 * (1 - u * 0.4));
-        ctx.lineTo(x, y + 120 * (1 - u * 0.4));
-        ctx.stroke();
-        ctx.restore();
-    }
 }
 
 export const ACT2_DEATH_MS = [
-    2400, 2600, 2600, 2800, 2400, 3000, 1500, 1500, 1600, 1600, 1500, 1800,
+    2400,
+    2600,
+    2600,
+    2800,
+    2400,
+    ARBITER_DEATH_MS,
+    1500,
+    1500,
+    1600,
+    1600,
+    1500,
+    1800,
 ];
 
 export const ACT2_DEATH_SCRIPTS = {
@@ -86,7 +80,7 @@ export const ACT2_DEATH_SCRIPTS = {
     14: (d) => spriteFinale(d, 'reck-body', '#ffaa40', 2600),
     15: (d) => spriteFinale(d, 'iron-purged', '#ff8040', 2800, { split: true }),
     16: (d) => spriteFinale(d, 'umbra-hull', '#f060cc', 2400, { split: true }),
-    17: (d) => spriteFinale(d, 'arb-body', '#fff0a0', 3000, { rays: true }),
+    17: arbiterDeath,
     18: (d) => spriteFinale(d, 'binary-red', '#ffaa50', 1500),
     19: (d) => spriteFinale(d, 'mbox-open', '#d8c0ff', 1500),
     20: (d) => spriteFinale(d, 'scarab-open', '#ffaa40', 1600),

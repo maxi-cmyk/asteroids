@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { KINDS, ACT2_SHEETS, kindForWave, bossState } from '../src/boss/scene.mjs';
 import { GUIDE } from '../src/boss/guide.mjs';
 import { DEATH_MS } from '../src/boss/death.mjs';
-import { BODY_PAINTERS } from '../src/boss/body-painters.mjs';
+import { BODY_PAINTERS } from '../src/boss/render/body-painters.mjs';
 import { LEVELS, LEVEL_COUNT, ACT1_LEVELS } from '../src/state/campaign-data.mjs';
 import { practiceGame, waveGame, ticks, ENTRANCE } from './boss/harness.mjs';
 
@@ -50,12 +50,13 @@ test('Endless prestige rotation: P0 Act 1, P1 Act 2, P2+ mixed Act 1 & Act 2', a
 });
 
 test('Act 2 signature mechanics: Arbiter Mercy immunity and Ironclad Beam plate strip', async () => {
-    // Arbiter starts on Law (face 1), rotating to Mercy (face 2) where shots add Contempt
+    // The Arbiter's head turns on its own; the mask in front (0 Wrath, 1 Law, 2 Mercy) is the
+    // live one (tests/boss/arbiter.test.mjs covers the rules).
     const arb = await practiceGame(17, 0, 11);
     ticks(arb, ENTRANCE);
     const s0 = bossState(arb.scene());
     assert.equal(s0.kind, 17);
-    assert.equal(s0.aux[0], 1); // Law active at start
+    assert([0, 1, 2].includes(s0.aux[0]));
 
     // Ironclad starts with all 6 armour plates (bitmask 63) and loses one to Beam
     const iron = await practiceGame(15, 0, 12);

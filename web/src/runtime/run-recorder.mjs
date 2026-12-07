@@ -80,6 +80,13 @@ export class RunRecorder {
             elapsedMs: scene[S.GAME_MS],
             destroyed: scene[S.RUN_DESTROYED],
             bestMultiplier: scene[S.RUN_BEST_MULTIPLIER],
+            upgrades: {
+                wingmenEarned: scene[S.UPG_WINGMEN_EARNED] | 0,
+                wingmenLost: scene[S.UPG_WINGMEN_LOST] | 0,
+                overclockEarned: scene[S.UPG_OVERCLOCK_EARNED] | 0,
+                overclockLost: scene[S.UPG_OVERCLOCK_LOST] | 0,
+                anchorEarned: scene[S.UPG_ANCHOR_EARNED] | 0,
+            },
             ...(run.level ? { levelRun: levelFacts(scene, run.level) } : {}),
         };
         if (!run.level) this.records.record(run.profile, run.rules, this.result);
@@ -103,6 +110,13 @@ export class RunRecorder {
             destroyed: p.scene[S.RUN_DESTROYED],
             bestMultiplier: p.scene[S.RUN_BEST_MULTIPLIER],
             bossParticipation: p.participation,
+            upgrades: {
+                wingmenEarned: p.scene[S.UPG_WINGMEN_EARNED] | 0,
+                wingmenLost: p.scene[S.UPG_WINGMEN_LOST] | 0,
+                overclockEarned: p.scene[S.UPG_OVERCLOCK_EARNED] | 0,
+                overclockLost: p.scene[S.UPG_OVERCLOCK_LOST] | 0,
+                anchorEarned: p.scene[S.UPG_ANCHOR_EARNED] | 0,
+            },
         }));
         const mask = players[0].scene[BOSS_AT + BOSS.DEFEATED_MASK];
         this.result = {

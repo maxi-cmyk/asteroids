@@ -1,4 +1,4 @@
-import { element } from '../app/dom.mjs';
+import { element } from '../app/ui/dom.mjs';
 import { KEY_ACTIONS, PAD_ACTIONS, PAD_BUTTONS, keyLabel } from '../state/settings.mjs';
 
 export function createHelpScreen(settings) {

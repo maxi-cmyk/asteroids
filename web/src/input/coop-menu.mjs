@@ -1,5 +1,5 @@
 import { MenuInput } from '../state/navigation.mjs';
-import { nativeSelectOf, triggerOf } from '../app/custom-selects.mjs';
+import { nativeSelectOf, triggerOf } from '../app/ui/custom-selects.mjs';
 import { adjustField } from './menu-fields.mjs';
 import { supportedPad } from './coop-input.mjs';
 export const READY_HOLD_MS = 1500;

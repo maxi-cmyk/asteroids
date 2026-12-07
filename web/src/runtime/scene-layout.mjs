@@ -1,7 +1,7 @@
 // The scene ABI: one table of float offsets shared by the engine and the UI.
 // `build.mjs` turns it into native/scene_layout.h, so a field can only be moved here.
 // Nothing outside this file (and the generated header) may use a bare scene offset.
-export const SCENE_FLOATS = 2184;
+export const SCENE_FLOATS = 2232;
 
 // Single floats, in memory order. Names become SCENE_<NAME> in C++.
 export const S = Object.freeze({
@@ -136,6 +136,21 @@ export const S = Object.freeze({
     COOP_PARTICIPATION: 555,
     COOP_TEAM_SCORE: 556,
     COOP_FRIENDLY_FIRE: 557,
+    // Endless special run upgrades (nextSteps.md S7); per-player in co-op
+    UPG_WINGMEN: 2184, // active wingmen (0..2)
+    UPG_OVERCLOCK: 2185, // overclock stacks (0..5)
+    UPG_ANCHOR: 2186, // anchor held (0..1)
+    UPG_WINGMEN_EARNED: 2187,
+    UPG_WINGMEN_LOST: 2188,
+    UPG_OVERCLOCK_EARNED: 2189,
+    UPG_OVERCLOCK_LOST: 2190,
+    UPG_ANCHOR_EARNED: 2191,
+    UPG_EVENT_SEQ: 2192, // increments on collect / wingman loss / overflow
+    UPG_EVENT_KIND: 2193, // 1 wingman, 2 overclock, 3 anchor, 4 wingman lost, 5 overflow
+    UPG_EVENT_X: 2194,
+    UPG_EVENT_Y: 2195,
+    UPG_CARD_MS: 2196, // countdown ms for first-meeting one-line card
+    UPG_CARD_KIND: 2197, // 0 none, 1 wingman, 2 overclock, 3 anchor
 });
 
 // Arrays of records: first float, floats per record, record count.
@@ -151,6 +166,10 @@ export const BLOCKS = Object.freeze({
     ROCK_EXTRA: { at: 2070, stride: 4, count: 24 },
     // Active special rock warnings (comet streak / missile lock): [active, kind, y, ms_left].
     ROCK_WARNS: { at: 2166, stride: 4, count: 4 },
+    // Per-pilot active wingmen (nextSteps.md S7.1): [active, x, y, angle].
+    WINGMEN: { at: 2198, stride: 4, count: 2 },
+    // Uncollected Endless upgrade drops (nextSteps.md S7): [active, kind, x, y, age_ms].
+    UPGRADE_DROPS: { at: 2206, stride: 5, count: 4 },
 });
 
 // Boss detail block. Offsets inside it are relative to BOSS.at.

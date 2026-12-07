@@ -28,7 +28,7 @@ async function router({ state = 'playing' } = {}) {
     const listeners = {};
     globalThis.window = { addEventListener: (type, fn) => (listeners[type] = fn) };
     globalThis.document = { getElementById: () => ({ open: false }) };
-    const { KeyboardRouter } = await import('../src/app/keyboard-router.mjs');
+    const { KeyboardRouter } = await import('../src/app/input/keyboard-router.mjs');
     const settings = defaults();
     const controls = new Controls(settings);
     const app = {
@@ -122,7 +122,7 @@ test('an ordinary key release still only releases that key', async () => {
 // that closes it). The key must not stay "held" for good: gameplay waits for every control
 // to be released after a menu, so a stuck key froze the ship after switching practice bosses.
 test('a key whose release was swallowed is let go once it stops auto-repeating', async () => {
-    const { InputHub } = await import('../src/app/input-hub.mjs');
+    const { InputHub } = await import('../src/app/input/input-hub.mjs');
     const hub = new InputHub({});
     hub.physicalKeys.add('Enter');
     hub.lastKeyAt = performance.now();

@@ -1,5 +1,5 @@
-import { element, setData, setHidden, setText } from '../app/dom.mjs';
-import { furthestWave } from '../app/menu-look.mjs';
+import { element, setData, setHidden, setText } from '../app/ui/dom.mjs';
+import { furthestWave } from '../app/flow/menu-look.mjs';
 
 // A first run: neither profile has finished a real run yet (practice never counts).
 export const isFirstRun = (records) =>

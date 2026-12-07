@@ -4,7 +4,6 @@
 #include "boss/fights/common.h"
 #include "boss/fights/sentinel.h"
 #include "boss/fights/ringwarden.h"
-#include "boss/fights/cinderforge.h"
 #include "boss/fights/bastion.h"
 #include "boss/fights/tidecaller.h"
 #include "boss/fights/warden.h"

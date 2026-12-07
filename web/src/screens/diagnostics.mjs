@@ -1,4 +1,4 @@
-import { element } from '../app/dom.mjs';
+import { element } from '../app/ui/dom.mjs';
 export function renderDiagnostics({ inputDiagnostics, diagnosticPad, runtime, controls, update }) {
     if (!inputDiagnostics.hidden) {
         const pad = diagnosticPad;

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createRuntime } from '../src/runtime/runtime.mjs';
 import { S, BLOCKS, BOSS, BOSS_AT } from '../src/runtime/scene-layout.mjs';
-import { playReplay, sceneHash } from '../src/runtime/replay.mjs';
+import { playReplay, sceneHash } from '../src/runtime/replay/replay.mjs';
 import {
     ROCK_KINDS,
     ROCK_TYPES,

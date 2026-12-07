@@ -1,5 +1,5 @@
 import { levelInfo } from '../state/campaign-data.mjs';
-import { CoopRun } from './coop-run.mjs';
+import { CoopRun } from './coop/coop-run.mjs';
 
 // Campaign starts and per-profile credit; Runtime owns the common run lifecycle.
 export class CampaignRun {

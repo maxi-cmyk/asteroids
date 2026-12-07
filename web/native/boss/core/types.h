@@ -62,7 +62,12 @@ enum ShotFamily : uint8_t {
     SF_NOVA,  // flies to (bx, by) and holds; bursts into `amp` sparks when its
               // life ends
     SF_SUN,   // a small sun shed from Leo's mane
-    SF_METEOR // falls on a curve (turn per tick), like SF_CURVE
+    SF_METEOR, // falls on a curve (turn per tick), like SF_CURVE
+    SF_COIN,   // the Arbiter's coin purse: bounces off the top and bottom
+               // edges `amp` times
+    SF_LETTER, // the oath book: spirals out from (bx, by); shootable, bursts
+               // into two sparks when shot down
+    SF_INK     // the quill's ink drop
 };
 enum HazardKind : uint8_t {
     HK_LANE,
@@ -95,7 +100,8 @@ enum PartKind : uint8_t {
     PK_ARMOUR, // Ironclad destructible armour plate (slot 0..5)
     PK_BIT,    // Ironclad / Bitwing orbiting funnel bit
     PK_HEAD,   // Arbiter phase 3 floating head (slot 0 wrath, 1 law, 2 mercy)
-    PK_CRANK   // Music Box brass crank
+    PK_CRANK,  // Music Box brass crank
+    PK_JUROR   // one of the Arbiter's ten jurors (slot = juror 0..9)
 };
 // BC_DEFLECT throws player shots and the laser back at whoever fired them.
 enum CircleType : uint8_t {
@@ -207,6 +213,22 @@ enum {
     AR_SENTENCE,
     AR_PARDON,
     AR_ABSOLUTION,
-    AR_SCALES
+    AR_SCALES,
+    // The Arbiter's own attacks (nextSteps.md C3.2.4)
+    AR_STRIKE,  // gavel strike: a strike line, a shock ring, embers
+    AR_VOLLEY,  // three-mask volley: Wrath fireballs, Law needles, Mercy curtain
+    AR_WEIGH,   // scales weigh-in: a pull to the heavy pan and magnet rocks
+    AR_SPOKES,  // halo spokes: three beams sweeping 20 degrees
+    AR_LINES,   // sentence lanes: columns of words with one break, advancing
+    // Phase 3, the heads' own (nextSteps.md C3.2.4)
+    AR_CHARGE,  // Wrath dashes down a warned lane and back
+    AR_FLAMES,  // Wrath: three flame lanes from the right edge
+    AR_LAWCELL, // Law frames your row in two beams
+    AR_LAWBEAM, // Law sweeps a beam across you
+    AR_CURTAIN, // Mercy: two slow curtains with gaps
+    AR_STAMP,   // the final verdict: wax seals stamp down at warned squares
+    // Calling one juror by name (the guide, the attack gallery and tests; the
+    // fight wakes them on its own timer): AR_JUROR + juror 0..9.
+    AR_JUROR = 170
 };
 

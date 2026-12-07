@@ -13,12 +13,12 @@
 //   Cinderling    cracks and vents fire      Gunnery     bursts along the hull, snaps in two
 //   Moonjelly     dissolves in bubbles       Ninefold    sheds its tails, then dissolves
 import { KINDS, bossState } from './scene.mjs';
-import { SCRIPTS as frontier } from './death/frontier.mjs';
-import { SCRIPTS as violet } from './death/violet.mjs';
-import { SCRIPTS as ember } from './death/ember.mjs';
-import { SCRIPTS as ruins } from './death/ruins.mjs';
-import { SCRIPTS as lunar } from './death/lunar.mjs';
-import { SCRIPTS as rift } from './death/rift.mjs';
+import { SCRIPTS as frontier } from './death/act1/frontier.mjs';
+import { SCRIPTS as violet } from './death/act1/violet.mjs';
+import { SCRIPTS as ember } from './death/act1/ember.mjs';
+import { SCRIPTS as ruins } from './death/act1/ruins.mjs';
+import { SCRIPTS as lunar } from './death/act1/lunar.mjs';
+import { SCRIPTS as rift } from './death/act1/rift.mjs';
 import { ACT2_DEATH_MS, ACT2_DEATH_SCRIPTS } from './act2/death.mjs';
 
 export const DEATH_MS = [
@@ -55,7 +55,8 @@ export function drawDeath(ctx, art, finale, time, { reduced = false } = {}) {
     const kind = finale.kind,
         info = KINDS[kind],
         script = SCRIPTS[kind];
-    if (!script || !finale.snap || !art.ready(info.region)) return false;
+    const sheet = info?.sheet || info?.region;
+    if (!script || !finale.snap || !art.ready(sheet)) return false;
     const d = {
         ctx,
         art,
@@ -65,7 +66,7 @@ export function drawDeath(ctx, art, finale, time, { reduced = false } = {}) {
         x: finale.x,
         y: finale.y,
         age: time - finale.time,
-        sheet: info.region,
+        sheet,
         reduced,
     };
     if (d.age < 0 || d.age > deathMs(kind)) return true;

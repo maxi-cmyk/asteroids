@@ -3,11 +3,11 @@
 // it shows, tails as health, reactions), picking and running attacks only once
 // it has sat down, its hit circles and contact, all from the current pose.
 static bool bs_fox_open() {
-    return boss.kind == BK_LENSIMP
+    return boss.kind == BK_CINDERFORGE
            && game_ms < boss.stamp[STAMP_FOX_OPEN_UNTIL];
 }
 static bool bs_blinking() {
-    return boss.kind == BK_LENSIMP && boss.stamp[STAMP_FOX_BLINK_UNTIL]
+    return boss.kind == BK_CINDERFORGE && boss.stamp[STAMP_FOX_BLINK_UNTIL]
            && game_ms < boss.stamp[STAMP_FOX_BLINK_UNTIL];
 }
 static void bs_fox_begin() {

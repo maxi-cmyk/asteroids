@@ -4,8 +4,17 @@ import { S } from '../runtime/scene-layout.mjs';
 // The steering and target choice of a scripted boss pilot. It reads the same scene the renderer
 // reads, picks the sub-target a person would, and keeps clear of every shot, lethal hazard and
 // body. The boss tests use it to prove each fight is beatable, and the Home demo flies with it.
-import { HAZARD, PART, SHOT, SIGN_KEY, NINEFOLD, RAM_LANE } from '../boss/scene.mjs';
-import { FOX_POSES } from '../boss/ninefold/poses.mjs';
+import {
+    ARBITER,
+    HAZARD,
+    PART,
+    SHOT,
+    SIGN_KEY,
+    NINEFOLD,
+    RAM_LANE,
+    bossState,
+} from '../boss/scene.mjs';
+import { FOX_POSES } from '../boss/act1/bosses/ninefold/poses.mjs';
 
 const SPEED = 3.65625,
     SHIP = 7;
@@ -14,7 +23,11 @@ const wrap = (a) => {
     while (a < -Math.PI) a += 2 * Math.PI;
     return a;
 };
-const SHOT_R = [2, 3, 3, 4, 2.5, 4, 5, 5, 18, 2, 2.5, 3, 6, 3.5, 3.5, 4];
+// Lanes that march left by d a tick once warned (native/boss/fights/arbiter/): the Arbiter's
+// sentence lanes and the sword's crescents.
+const WORD_LANE = 24,
+    CRESCENT = 25;
+const SHOT_R = [2, 3, 3, 4, 2.5, 4, 5, 5, 18, 2, 2.5, 3, 6, 3.5, 3.5, 4, 3, 3, 2.5];
 
 export function hazardHits(h, px, py, r = SHIP) {
     const dx = px - h.x,
@@ -105,11 +118,27 @@ export class BossPilot {
                 return { x, y };
             case 7:
                 return { x, y };
-            case 2:
-                // The golem: only its core while the doors are open (P4.3).
-                return aux[1] > 0.5 ? { x, y: y + 2 } : null;
+            case 2: {
+                // Ninefold (Wave 15 Ember Wastes main boss): pop illusions, hit forehead when open, else tails.
+                if (aux[1] > 0.5) return null;
+                const decoys = parts.filter((p) => p.kind === PART.decoy);
+                if (decoys.length)
+                    return nearest(
+                        decoys.map((p) => ({
+                            x: p.x + NINEFOLD.body[0] * NINEFOLD.illusionScale,
+                            y: p.y + NINEFOLD.body[1] * NINEFOLD.illusionScale,
+                        })),
+                    );
+                const s = aux[5] || 1,
+                    pose = FOX_POSES[aux[6] | 0] ?? FOX_POSES[0],
+                    flip = aux[7] > 0 ? -1 : 1,
+                    mark = { x: x + pose.mark[0] * s * flip, y: y + pose.mark[1] * s };
+                if (aux[2] > 0.5) return mark;
+                const tails = parts.filter((p) => p.kind === PART.tail);
+                return tails.length ? nearest(tails) : mark;
+            }
             case 8:
-                return aux[1] > 0.5 ? { x, y } : null;
+                return aux[0] > 0.5 ? { x, y } : null;
             case 3: {
                 // The Bastion: its engines are where it is hurt (P4.4).
                 const engines = parts.filter((p) => p.kind === PART.engine && p.state === 0);
@@ -131,24 +160,28 @@ export class BossPilot {
                 if (keys.length) return nearest(keys);
                 return aux[1] > 0.5 ? { x: aux[4], y: aux[5] } : null;
             }
-            case 11: {
-                // Ninefold: pop the illusions, hit the forehead when it opens, else the tails.
-                if (aux[1] > 0.5) return null;
-                const decoys = parts.filter((p) => p.kind === PART.decoy);
-                if (decoys.length)
-                    return nearest(
-                        decoys.map((p) => ({
-                            x: p.x + NINEFOLD.body[0] * NINEFOLD.illusionScale,
-                            y: p.y + NINEFOLD.body[1] * NINEFOLD.illusionScale,
-                        })),
-                    );
-                const s = aux[5] || 1,
-                    pose = FOX_POSES[aux[6] | 0] ?? FOX_POSES[0],
-                    flip = aux[7] > 0 ? -1 : 1,
-                    mark = { x: x + pose.mark[0] * s * flip, y: y + pose.mark[1] * s };
-                if (aux[2] > 0.5) return mark;
-                const tails = parts.filter((p) => p.kind === PART.tail);
-                return tails.length ? nearest(tails) : mark;
+            case 11:
+                return aux[0] > 0.5 ? { x, y } : null;
+            case 17: {
+                // The Arbiter (nextSteps.md C3.2.2): a phase 3 head; else a wax seal; else the
+                // singularity while open; else the floating head unless Mercy faces you.
+                const heads = parts.filter((p) => p.kind === PART.head);
+                // A juror's seal key: breaking it ends its attack and wounds the Arbiter.
+                const keys = parts
+                    .filter((p) => p.kind === PART.juror && p.state === 1)
+                    .map((p) => ({ x: p.x + ARBITER.jurorKey[0], y: p.y + ARBITER.jurorKey[1] }));
+                if (keys.length) return nearest(keys);
+                const seals = parts.filter((p) => p.kind === PART.star);
+                // Phase 3: Mercy's seal first (it heals the others), then the nearest head.
+                if (aux[1] > 0.5)
+                    return seals.length ? nearest(seals) : heads.length ? nearest(heads) : null;
+                if (seals.length) return nearest(seals);
+                if (aux[8] > 0) return { x: aux[9], y: aux[10] };
+                // The head floats high: shoot up at it from nearer mid-field.
+                const head = heads[0];
+                return aux[0] !== 2 && head
+                    ? { x: head.x, y: head.y, homeY: (head.y + 150) / 2 }
+                    : null;
             }
             default:
                 return { x, y };
@@ -160,7 +193,8 @@ export class BossPilot {
         if (px < 16 || px > 464 || py < 16 || py > 248) cost += 1e4;
         // Level with or behind a boss is where the repel ring goes (native/boss/motion.h):
         // a sensible pilot stays in front.
-        if (boss && px > boss.x - 40) cost += 300;
+        // The Arbiter's x is its pelvis: its scales hang 75 px further left.
+        if (boss && px > boss.x - (boss.kind === 17 ? 110 : 40)) cost += 300;
         for (const s of shots) {
             const reach = SHOT_R[s.family] + SHIP + this.margin;
             const sx = s.x + Math.cos(s.angle) * speedOf(s) * ahead,
@@ -169,10 +203,13 @@ export class BossPilot {
             if (s.family === SHOT.lob) continue;
             if (d < reach) cost += (400 * (reach - d)) / reach + 80;
         }
-        for (const h of hazards) {
+        for (let h of hazards) {
             if (!lethal(h)) continue;
             const soon = h.warn > 0 ? h.warn < 700 + 20 * ahead : true;
             if (!soon) continue;
+            // The Arbiter's word columns march left by d a tick once written.
+            if (h.kind === HAZARD.lane && (h.e === WORD_LANE || h.e === CRESCENT))
+                h = { ...h, x: h.x - h.d * Math.max(0, ahead - h.warn / 20) };
             for (const grow of [0, 7])
                 if (hazardHits(h, px, py, SHIP + this.margin * 0.5 + grow)) {
                     cost += 600 + (grow ? 0 : 400);
@@ -189,7 +226,9 @@ export class BossPilot {
     // The one-tick move (dx, dy each -1..0..1) with the least danger over the next 22 ticks.
     // `home` is where to drift when nothing threatens.
     steer(scene, { shots, hazards, body }, home) {
-        const boss = scene[S.BOSS_ACTIVE] ? { x: scene[S.BOSS_X], y: scene[S.BOSS_Y] } : null;
+        const boss = scene[S.BOSS_ACTIVE]
+            ? { x: scene[S.BOSS_X], y: scene[S.BOSS_Y], kind: bossState(scene).kind }
+            : null;
         const sx = scene[S.SHIP_X],
             sy = scene[S.SHIP_Y];
         const speed = SPEED * (scene[S.LOADOUT_ENABLED] ? SHIPS[scene[S.SHIP_TYPE]].speed : 1);
@@ -275,6 +314,12 @@ function speedOf(s) {
             return 1.7;
         case SHOT.meteor:
             return 1.9;
+        case SHOT.coin:
+            return 2.9;
+        case SHOT.letter:
+            return 1.5;
+        case SHOT.ink:
+            return 1.6;
         default:
             return 0;
     }

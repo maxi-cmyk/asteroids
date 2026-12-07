@@ -26,23 +26,23 @@ static const BossMotion BOSS_MOTION[BK_COUNT] = {
          0.9f,
          false}, // Sentinel (a vertical rail; it rolls as it slides)
         {15, 20, 1.0f, false}, // Ringwarden (bobs 40 on its own)
-        {10, 18, 0.8f, false}, // Cinderforge (a tall golem)
+        {0, 0, 0.0f, true},    // Ninefold (Ember Wastes main boss, perch to perch)
         {16, 40, 0.9f, false}, // Bastion
         {30, 25, 1.0f, false}, // Tidecaller (loops on its own)
         {0, 0, 0.0f, true},    // Zodiarch (swims its own figure of eight)
         {60, 20, 1.4f, false}, // Picket (bobs 36 on its own)
         {0, 0, 0.0f, true},    // Shardling
-        {60, 60, 1.4f, false}, // Cinderling
+        {60, 20, 1.4f, false}, // Wave 13 Ember mini placeholder (S10.2)
         {50, 40, 1.4f, false}, // Gunnery (bobs 20 on its own)
         {60, 35, 1.4f, false}, // Moonjelly (loops on its own)
-        {0, 0, 0.0f, true},    // Ninefold (moves itself, perch to perch)
+        {60, 20, 1.4f, false}, // Wave 28 Rift mini placeholder (S10.3)
         // Act 2 bosses (12..17)
         {18, 34, 0.9f, false}, // Syzygy (three orbiting bodies)
         {16, 26, 0.9f, false}, // Puppeteer (top bar + hands)
         {18, 28, 0.85f, false}, // Reckoner (Egyptian time-god)
         {24, 34, 0.9f, false}, // Ironclad (armoured mech)
         {0, 0, 0.0f, true},    // Umbra (mirrors / echoes / hunts)
-        {16, 22, 0.75f, false}, // Arbiter (Living Tribunal)
+        {0, 0, 0.0f, true},    // Arbiter (walks its own bench rail)
         // Act 2 minis (18..23)
         {28, 34, 1.2f, false}, // Binary
         {40, 36, 1.2f, false}, // Music Box

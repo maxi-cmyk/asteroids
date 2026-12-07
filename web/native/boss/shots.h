@@ -61,6 +61,11 @@ static void bs_shot_end(BossShot& s, bool by_player) {
             bs_scorch(px, py, 13, 3000, 900);
         }
         bs_ember_split(was.x, was.y);
+    } else if (was.family == SF_LETTER && by_player) {
+        // A letter shot down bursts into two sparks.
+        for (int i = -1; i <= 1; i += 2) {
+            bs_shot_at(SF_PELLET, was.x, was.y, BOSS_PI + i * .6f, 1.0f, 0, 900);
+        }
     }
 }
 static void bs_shots_update() {
@@ -70,7 +75,17 @@ static void bs_shots_update() {
             continue;
         }
         unsigned long age = bs_since(s.born);
-        if (s.family == SF_SINE) {
+        if (s.family == SF_LETTER) {
+            // An outward spiral from (bx, by): `amp` px a tick out, turning
+            // `turn` a tick, from angle `phase`.
+            float ticks = age / float(FRAME_TIME_MS);
+            float a = s.phase + s.turn * ticks, r = s.amp * ticks;
+            float nx = s.bx + cosf(a) * r, ny = s.by + sinf(a) * r;
+            s.dx = nx - s.x;
+            s.dy = ny - s.y;
+            s.x = nx;
+            s.y = ny;
+        } else if (s.family == SF_SINE) {
             s.bx += s.dx;
             s.by += s.dy;
             float len = bs_max(.01f, sqrtf(s.dx * s.dx + s.dy * s.dy));
@@ -101,6 +116,11 @@ static void bs_shots_update() {
             }
             s.x += s.dx;
             s.y += s.dy;
+            if (s.family == SF_COIN && s.amp > 0 && (s.y < 6 || s.y > SCREEN_H - 6)) {
+                s.y = s.y < 6 ? 12 - s.y : 2 * (SCREEN_H - 6) - s.y;
+                s.dy = -s.dy;
+                s.amp -= 1;
+            }
         }
         if (s.life && age >= s.life) {
             if (s.family == SF_LOB) {
@@ -129,6 +149,9 @@ static void bs_shots_update() {
         }
         if (s.family == SF_LOB) {
             continue; // airborne plasma is harmless
+        }
+        if (upgrade_boss_shot_hit(s)) {
+            continue;
         }
         for (unsigned p = 0; p < boss_hull_n; p++) {
             if (!bs_alive(p)) {

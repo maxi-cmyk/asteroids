@@ -239,3 +239,32 @@ body[data-coop='true'] .pause-menu {
 .coop-lobby .crew-slot label {
     font-family: var(--font-body);
 }
+.upg-wingmen {
+    color: var(--cyan, #70d9ed);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+}
+.upg-anchor {
+    color: #78e8a8;
+    font-size: 0.9em;
+    margin-right: 4px;
+}
+.upg-pips {
+    color: var(--amber, #efb963);
+    font-size: 0.72em;
+    letter-spacing: 1px;
+    margin-left: 4px;
+}
+.pause-upgrades,
+.result-upgrades {
+    margin: 4px 0 8px;
+    font-size: var(--size-small);
+    color: var(--cyan, #70d9ed);
+}
+.upg-wingmen[hidden],
+.upg-anchor[hidden],
+.upg-pips[hidden],
+.pause-upgrades[hidden],
+.result-upgrades[hidden] {
+    display: none;
+}

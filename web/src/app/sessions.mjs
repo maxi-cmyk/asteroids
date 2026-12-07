@@ -1,4 +1,4 @@
-import { element } from './dom.mjs';
+import { element } from './ui/dom.mjs';
 
 // What differs between a solo run and a local co-op run. The rest of the app asks
 // `app.session` and never branches on `runtime.coop` itself.

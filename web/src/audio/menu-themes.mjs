@@ -33,7 +33,7 @@ export const MENU_THEMES = Object.freeze([
     planet('einstein', 'Einstein ring'),
     boss('boss_sentinel', 'Sentinel'),
     boss('boss_ringwarden', 'Ringwarden'),
-    boss('boss_cinderforge', 'Cinderforge'),
+    boss('boss_cinderforge', 'Ninefold'),
     boss('boss_bastion', 'Bastion'),
     boss('boss_tidecaller', 'Tidecaller'),
     boss('boss_warden', 'Zodiarch'),

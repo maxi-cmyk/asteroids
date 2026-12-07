@@ -135,7 +135,7 @@ test('HangarStage records a failed weapon sheet and draws a placeholder instead 
         }
     };
     globalThis.document = { createElement: () => ({ getContext: () => ({}) }) };
-    const { HangarStage } = await import('../../src/screens/hangar-stage.mjs');
+    const { HangarStage } = await import('../../src/screens/hangar/hangar-stage.mjs');
     const stage = new HangarStage({});
     await new Promise((done) => setTimeout(done, 0));
     assert.equal(stage.weaponsFailed, true);

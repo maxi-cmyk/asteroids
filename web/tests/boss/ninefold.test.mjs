@@ -22,7 +22,7 @@ import {
 } from './harness.mjs';
 
 test('Ninefold: its nine tails are its health, and losing one opens the forehead', async () => {
-    const game = await practiceGame(11);
+    const game = await practiceGame(2);
     ticks(game, ENTRANCE);
     set(game, 5, 1e9);
     assert.equal(tails(game).length, 9);
@@ -36,7 +36,7 @@ test('Ninefold: its nine tails are its health, and losing one opens the forehead
 });
 
 test('Ninefold: a hit on a tail reaches the fox', async () => {
-    const game = await practiceGame(11);
+    const game = await practiceGame(2);
     ticks(game, ENTRANCE);
     set(game, 5, 1e9);
     const hp = bossState(game.scene()).health;
@@ -46,7 +46,7 @@ test('Ninefold: a hit on a tail reaches the fox', async () => {
 });
 
 test('Ninefold: popping both illusions opens the forehead; while it blinks it cannot be touched', async () => {
-    const game = await practiceGame(11);
+    const game = await practiceGame(2);
     ticks(game, ENTRANCE);
     set(game, 5, 1e9);
     // They run out of the cocoon at their own pace and have all sat down by 1400 ms.
@@ -80,7 +80,7 @@ test('Ninefold: popping both illusions opens the forehead; while it blinks it ca
 });
 
 test('Ninefold: it moves perch to perch between attacks, and sits still for each attack', async () => {
-    const game = await practiceGame(11);
+    const game = await practiceGame(2);
     ticks(game, ENTRANCE);
     set(game, 5, 1e9);
     const perches = new Set();
@@ -115,7 +115,7 @@ test('Ninefold: it moves perch to perch between attacks, and sits still for each
 });
 
 test('Ninefold: its three foxes reach their places out of step', async () => {
-    const game = await practiceGame(11);
+    const game = await practiceGame(2);
     ticks(game, ENTRANCE);
     set(game, 5, 1e9);
     until(game, (s) => s.attack === ATTACK.illusion && s.attackMs >= 600, 3000);

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRuntime } from '../../src/runtime/runtime.mjs';
 import { S } from '../../src/runtime/scene-layout.mjs';
-import { playReplay, sceneHash } from '../../src/runtime/replay.mjs';
+import { playReplay, sceneHash } from '../../src/runtime/replay/replay.mjs';
 import { Pilot } from '../../src/demo/pilot.mjs';
 import { STAR_CLEAR, STAR_LIVES } from '../../src/state/campaign-data.mjs';
 import { bytes, memory, engine } from './harness.mjs';

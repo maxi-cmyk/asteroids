@@ -1,4 +1,4 @@
-import { element, setAttr, setData, setText } from '../app/dom.mjs';
+import { element, setAttr, setData, setText } from '../app/ui/dom.mjs';
 import { Backgrounds, WIDTH, HEIGHT } from '../render/backgrounds.mjs';
 import { ALL_BOSS_SHEETS, KINDS } from '../boss/scene.mjs';
 import {

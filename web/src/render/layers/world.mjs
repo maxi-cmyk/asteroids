@@ -218,6 +218,75 @@ export class PickupLayer {
             dy: scene[S.AIM_Y],
             reduced,
         });
+        this.#drawUpgradeDrops(ctx, scene, time, reduced);
+    }
+    #drawUpgradeDrops(ctx, scene, time, reduced) {
+        const { at, stride, count } = BLOCKS.UPGRADE_DROPS;
+        const PALETTE = [
+            { colour: '#70d9ed', rgb: '112,217,237' }, // 0: Wingman (cyan)
+            { colour: '#efb963', rgb: '239,185,99' }, // 1: Overclock (amber)
+            { colour: '#78e8a8', rgb: '120,232,168' }, // 2: Anchor (emerald)
+        ];
+        for (let i = 0; i < count; i++) {
+            const d = at + i * stride;
+            if (!scene[d]) continue;
+            const kind = scene[d + 1] | 0;
+            const bob = reduced ? 0 : Math.sin(time / 200 + i * 1.7) * 2;
+            const x = Math.round(scene[d + 2]);
+            const y = Math.round(scene[d + 3] + bob);
+            const age = scene[d + 4];
+            const pal = PALETTE[kind] || PALETTE[0];
+            const homing = age >= 8000;
+            glow(
+                ctx,
+                x,
+                y,
+                homing ? 17 : 13,
+                pal.rgb,
+                homing ? 0.72 : 0.48 + 0.14 * Math.sin(time / 160),
+            );
+            // Outer octagonal / diamond frame
+            ctx.fillStyle = '#09111d';
+            ctx.fillRect(x - 6, y - 6, 13, 13);
+            ctx.fillStyle = pal.colour;
+            ctx.fillRect(x - 5, y - 7, 11, 1);
+            ctx.fillRect(x - 5, y + 7, 11, 1);
+            ctx.fillRect(x - 7, y - 5, 1, 11);
+            ctx.fillRect(x + 7, y - 5, 1, 11);
+            ctx.fillRect(x - 6, y - 6, 1, 1);
+            ctx.fillRect(x + 6, y - 6, 1, 1);
+            ctx.fillRect(x - 6, y + 6, 1, 1);
+            ctx.fillRect(x + 6, y + 6, 1, 1);
+            // Distinct inner emblem
+            ctx.fillStyle = COLOUR.ink;
+            if (kind === 0) {
+                // Wingman: sleek escort chevron pointing right
+                ctx.fillRect(x - 3, y - 4, 2, 1);
+                ctx.fillRect(x - 1, y - 3, 2, 1);
+                ctx.fillRect(x + 1, y - 2, 2, 1);
+                ctx.fillRect(x + 2, y - 1, 2, 3);
+                ctx.fillRect(x + 1, y + 2, 2, 1);
+                ctx.fillRect(x - 1, y + 3, 2, 1);
+                ctx.fillRect(x - 3, y + 4, 2, 1);
+                ctx.fillStyle = pal.colour;
+                ctx.fillRect(x - 3, y - 1, 4, 3);
+            } else if (kind === 1) {
+                // Overclock: crisp lightning bolt
+                ctx.fillRect(x, y - 4, 3, 2);
+                ctx.fillRect(x - 1, y - 2, 3, 2);
+                ctx.fillRect(x - 3, y, 6, 1);
+                ctx.fillRect(x - 1, y + 1, 3, 2);
+                ctx.fillRect(x - 2, y + 3, 3, 2);
+            } else {
+                // Anchor: vertical shank, ring, crossbar and flukes
+                ctx.fillRect(x - 1, y - 4, 3, 1);
+                ctx.fillRect(x, y - 3, 1, 7);
+                ctx.fillRect(x - 3, y - 1, 7, 1);
+                ctx.fillRect(x - 4, y + 2, 2, 2);
+                ctx.fillRect(x + 3, y + 2, 2, 2);
+                ctx.fillRect(x - 2, y + 4, 5, 1);
+            }
+        }
     }
 }
 

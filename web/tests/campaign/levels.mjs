@@ -38,10 +38,10 @@ test('the six levels are five waves each, one per region, with the region’s mi
         [
             ['Picket', 'Sentinel'],
             ['Shardling', 'Ringwarden'],
-            ['Cinderling', 'Cinderforge'],
+            ['Ember Wisp', 'Ninefold'],
             ['Gunnery', 'Bastion'],
             ['Moonjelly', 'Tidecaller'],
-            ['Ninefold', 'Zodiarch'],
+            ['Rift Wisp', 'Zodiarch'],
             ['Binary', 'Syzygy'],
             ['Music Box', 'Puppeteer'],
             ['Scarab', 'Reckoner'],

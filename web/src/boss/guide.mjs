@@ -4,18 +4,16 @@
 // Each boss has its own file in guide/ (nextSteps.md R7 M6); this list keeps the
 // engine's kind order.
 
-import sentinel from './guide/sentinel.mjs';
-import ringwarden from './guide/ringwarden.mjs';
-import cinderforge from './guide/cinderforge.mjs';
-import bastion from './guide/bastion.mjs';
-import tidecaller from './guide/tidecaller.mjs';
-import zodiarch from './guide/zodiarch.mjs';
-import picket from './guide/picket.mjs';
-import shardling from './guide/shardling.mjs';
-import cinderling from './guide/cinderling.mjs';
-import gunnery from './guide/gunnery.mjs';
-import moonjelly from './guide/moonjelly.mjs';
-import ninefold from './guide/ninefold.mjs';
+import sentinel from './guide/act1/bosses/sentinel.mjs';
+import ringwarden from './guide/act1/bosses/ringwarden.mjs';
+import bastion from './guide/act1/bosses/bastion.mjs';
+import tidecaller from './guide/act1/bosses/tidecaller.mjs';
+import zodiarch from './guide/act1/bosses/zodiarch.mjs';
+import picket from './guide/act1/minis/picket.mjs';
+import shardling from './guide/act1/minis/shardling.mjs';
+import gunnery from './guide/act1/minis/gunnery.mjs';
+import moonjelly from './guide/act1/minis/moonjelly.mjs';
+import ninefold from './guide/act1/bosses/ninefold.mjs';
 import { ACT2_GUIDE } from './act2/guide.mjs';
 
 // `phase` is the first phase an attack appears in (the gallery starts there);
@@ -24,15 +22,15 @@ import { ACT2_GUIDE } from './act2/guide.mjs';
 export const GUIDE = [
     sentinel,
     ringwarden,
-    cinderforge,
+    ninefold,
     bastion,
     tidecaller,
     zodiarch,
     picket,
     shardling,
-    cinderling,
+    { ...picket, kind: 8 },
     gunnery,
     moonjelly,
-    ninefold,
+    { ...picket, kind: 11 },
     ...ACT2_GUIDE,
 ];

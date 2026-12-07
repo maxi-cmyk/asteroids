@@ -1,5 +1,5 @@
 import { loadoutText } from '../ship/catalogue.mjs';
-import { element, setAttr } from '../app/dom.mjs';
+import { element, setAttr } from '../app/ui/dom.mjs';
 import { hullById, hullIcon } from '../state/hangar.mjs';
 import { drawShowcase } from '../render/showcase.mjs';
 import { LEVEL_COUNT } from '../state/campaign-data.mjs';

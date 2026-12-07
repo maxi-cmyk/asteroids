@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createRuntime } from '../src/runtime/runtime.mjs';
 import { S, BLOCKS } from '../src/runtime/scene-layout.mjs';
-import { playReplay, sceneHash } from '../src/runtime/replay.mjs';
+import { playReplay, sceneHash } from '../src/runtime/replay/replay.mjs';
 import { drillConfig, sanitizePractice } from '../src/state/practice.mjs';
 
 const bytes = await readFile(new URL('../dist/test.wasm', import.meta.url));

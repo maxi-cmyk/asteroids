@@ -7,5 +7,6 @@ import { cinderforge } from './cinderforge.mjs';
 import { bastion } from './bastion.mjs';
 import { tidecaller } from './tidecaller.mjs';
 import { warden } from './warden.mjs';
+import { arbiter } from './arbiter.mjs';
 
-export const BOOK = { sentinel, ringwarden, cinderforge, bastion, tidecaller, warden };
+export const BOOK = { sentinel, ringwarden, cinderforge, bastion, tidecaller, warden, arbiter };

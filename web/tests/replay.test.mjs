@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createRuntime } from '../src/runtime/runtime.mjs';
-import { playReplay, sceneHash, engineFingerprint } from '../src/runtime/replay.mjs';
+import { playReplay, sceneHash, engineFingerprint } from '../src/runtime/replay/replay.mjs';
 import { SeededRandom } from '../src/runtime/rng.mjs';
 
 const bytes = await readFile(new URL('../dist/game.wasm', import.meta.url));
@@ -77,6 +77,28 @@ test('a boss-practice run replays on a fresh engine, tick for tick', async () =>
     // A different seed is a different run.
     const other = await playReplay(bytes, { ...replay, seed: 'f'.repeat(32) });
     assert.notEqual(other.final, played.final);
+});
+
+test('the Arbiter replays tick for tick: the walk and jurors, then the split heads and the verdict', async () => {
+    // Its head spring, walk choices, juror seats and split heads all draw on the seeded
+    // generator and on the pilot; a replay on a fresh engine must land on the same scenes.
+    for (const phase of [1, 3]) {
+        const g = await usedEngine();
+        g.bossAssist({ longWarnings: false, calm: false });
+        g.start(true);
+        g.bossPractice(17, 1, phase);
+        const input = pilot(17 + phase);
+        const live = [];
+        for (let i = 0; i < 2500; i++) {
+            g.step(input());
+            live.push(hashOf(g));
+        }
+        g.menu();
+        const played = await playReplay(bytes, JSON.parse(JSON.stringify(g.replay)));
+        assert.equal(played.ticks, 2500);
+        const first = played.hashes.findIndex((h, i) => h !== live[i]);
+        assert.equal(first, -1, `phase ${phase}: replay diverged at tick ${first}`);
+    }
 });
 
 test('a solo run and a co-op run replay to the same scenes', async () => {
@@ -154,7 +176,7 @@ test('the seeded generator is the same sequence on every runtime', () => {
 });
 
 test('the cross-runtime check agrees with itself in Node (compare with dev/replay.html)', async () => {
-    const { replayCheck } = await import('../dev/replay-check.mjs');
+    const { replayCheck } = await import('../dev/tools/replay-check.mjs');
     const result = await replayCheck(bytes);
     console.log('replay check (Node):', JSON.stringify(result));
     assert.equal(result.live, result.replay);
@@ -162,7 +184,7 @@ test('the cross-runtime check agrees with itself in Node (compare with dev/repla
 });
 
 test('the compact replay file round-trips exactly and is far smaller than JSON', async () => {
-    const { encodeReplay, decodeReplay } = await import('../src/runtime/replay-codec.mjs');
+    const { encodeReplay, decodeReplay } = await import('../src/runtime/replay/replay-codec.mjs');
     const g = await usedEngine();
     g.ascendant(7);
     g.start(true);
@@ -193,10 +215,10 @@ test('the compact replay file round-trips exactly and is far smaller than JSON',
 
 // ---- replay schema (audit A04/A05): a tape is fully validated before any engine call --------
 const { validateReplay, REPLAY_LIMITS, CALL_ARITY, RECORDED_CALLS } = await import(
-    '../src/runtime/replay-schema.mjs'
+    '../src/runtime/replay/replay-schema.mjs'
 );
-const { ReplayPlayer } = await import('../src/runtime/replay.mjs');
-const { encodeReplay, decodeReplay } = await import('../src/runtime/replay-codec.mjs');
+const { ReplayPlayer } = await import('../src/runtime/replay/replay.mjs');
+const { encodeReplay, decodeReplay } = await import('../src/runtime/replay/replay-codec.mjs');
 const STEP = [0, 2048, 2048, 0, 0, 0]; // web_step has 5 arguments (id 0 + 5 values)
 const tape = (over = {}) => ({
     format: 1,
@@ -305,8 +327,8 @@ test('the replay file decoder refuses oversized shapes before building them', ()
 });
 
 // ---- replay file intake (audit A07) ------------------------------------------------------------
-const { readReplayFile } = await import('../src/runtime/replay-file.mjs');
-const { MAX_REPLAY_BYTES } = await import('../src/runtime/replay-codec.mjs');
+const { readReplayFile } = await import('../src/runtime/replay/replay-file.mjs');
+const { MAX_REPLAY_BYTES } = await import('../src/runtime/replay/replay-codec.mjs');
 const fileOf = (data, size = data.length) => ({
     size,
     arrayBuffer: async () => data.buffer.slice(data.byteOffset, data.byteOffset + data.length),

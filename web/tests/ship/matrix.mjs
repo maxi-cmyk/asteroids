@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { SHIPS, PRIMARIES, SECONDARIES } from '../../src/ship/catalogue.mjs';
 import { createRuntime } from '../../src/runtime/runtime.mjs';
 import { S } from '../../src/runtime/scene-layout.mjs';
-import { playReplay, sceneHash } from '../../src/runtime/replay.mjs';
+import { playReplay, sceneHash } from '../../src/runtime/replay/replay.mjs';
 import { bytes, unlocked, shots } from './harness.mjs';
 
 test('all 216 loadouts launch, fire, activate an ability remain bounded and replay exactly', async () => {

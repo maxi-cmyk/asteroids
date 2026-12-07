@@ -31,10 +31,13 @@ function locate(path) {
     const live = resolve(root, '.' + path);
     if (LIVE_DIRS.some((base) => inside(live, base)) || LIVE_FILES.includes(live))
         return { file: live };
-    // The dev pages sit at the site root; their sources live in dev/.
-    const devPage = resolve(root, 'dev', '.' + path);
-    if (path.endsWith('.html') && inside(devPage, LIVE_DIRS[3]) && existsSync(devPage))
-        return { file: devPage };
+    // The dev pages sit at the site root; their sources live in dev/ (tools/, bosses/, storyboards/).
+    if (path.endsWith('.html')) {
+        for (const sub of ['', 'tools', 'bosses']) {
+            const devPage = resolve(root, 'dev', sub, '.' + path);
+            if (inside(devPage, LIVE_DIRS[3]) && existsSync(devPage)) return { file: devPage };
+        }
+    }
     const built = resolve(directory, '.' + path);
     return inside(built, directory + sep) ? { file: built } : null;
 }

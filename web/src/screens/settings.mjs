@@ -1,4 +1,4 @@
-import { element } from '../app/dom.mjs';
+import { element } from '../app/ui/dom.mjs';
 import { MENU_GROUPS, MENU_THEMES } from '../audio/menu-themes.mjs';
 import {
     KEY_ACTIONS,
@@ -8,7 +8,7 @@ import {
     keyLabel,
 } from '../state/settings.mjs';
 import { buildInfo } from '../version.mjs';
-import { MENU_LOOKS, lookRegion, regionsReached } from '../app/menu-look.mjs';
+import { MENU_LOOKS, lookRegion, regionsReached } from '../app/flow/menu-look.mjs';
 
 // The numeric settings with a range input and a readout, in screen order.
 const SLIDERS = [

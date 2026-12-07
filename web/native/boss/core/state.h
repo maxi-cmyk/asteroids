@@ -29,6 +29,39 @@ struct BossFox {
     unsigned long phase_at = 0, react_at = 0;
 };
 
+// The Arbiter (fights/arbiter/): its walk on the bench rail, the head's turning
+// spring, the moving weak point and the timers its fight keeps between attacks.
+struct BossArb {
+    // The head: carousel angle, spin rate, where the spring is pulling and when
+    // it picks a new target.
+    float theta = 0, omega = 0, target = 0;
+    unsigned long turn_at = 0;
+    int forced = -1;
+    // The rail: a step from (fx, fy) to (tx, ty), started at t0 for ms, then a
+    // hold; the walk phase advances with distance walked.
+    float fx = 0, fy = 0, tx = 0, ty = 0, walk = 0;
+    unsigned long t0 = 0, ms = 0, hold_until = 0, lean_until = 0;
+    int move = 0, last = -1;
+    bool placed = false;
+    // The weak point: where it surfaces, when it opens and shuts.
+    uint8_t weak_at = 0;
+    unsigned long weak_open = 0, weak_shut = 0;
+    // Timers kept between attacks.
+    unsigned long convict_until = 0, summon_at = 0, support_at = 0;
+    // Jurors (parts 3..5): the last one called, the row each aimed at, and the
+    // lantern's dwell; a summon waits for the rise.
+    int last_juror = -1;
+    bool rising = false;
+    float row[3] = {};
+    unsigned dwell[3] = {};
+    // Phase 3: when the heads lifted out, Wrath's dash (0..1 out and back,
+    // along dash_a), Mercy's seal and healing, the verdict's void.
+    unsigned long split_at = 0, heal_at = 0;
+    float dash = 0, dash_a = 0;
+    bool mercy_sealed = false, void_made = false;
+    float void_x = 0, void_y = 0;
+    int last_atk = 0;
+};
 struct BossShot {
     bool active = false;
     uint8_t family = 0;
@@ -119,6 +152,7 @@ struct BossState {
     BossSwim swim
             = {};     // the Zodiarch's steering and the trail its body follows
     BossFox fox = {}; // Ninefold's footwork
+    BossArb arb = {}; // the Arbiter's walk, head and weak point
     float block_fx[4][3]
             = {}; // shots stopped by a hard surface: x, y, incoming angle
     unsigned long block_at[4] = {};

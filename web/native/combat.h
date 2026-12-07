@@ -58,6 +58,13 @@ static void loadout_activate_beam();
 static void loadout_move(const InputState& input);
 static bool loadout_secondary(bool pressed);
 static void loadout_cancel(unsigned owner);
+static unsigned long upgrade_scale_cooldown(unsigned owner, unsigned long base_ms);
+static unsigned long upgrade_scale_windup(unsigned owner, unsigned long base_ms);
+static void upgrade_on_primary_fired(unsigned owner, bool repeat);
+static void upgrade_on_boss_defeated(unsigned owner, bool mini, float bx, float by);
+static bool upgrade_boss_shot_hit(struct BossShot& s);
+static void upgrade_boss_hazard_step(const struct BossHazard& h);
+static void upgrade_boss_body_contact(const float *body, unsigned n);
 
 static bool practice_mode = false;
 #include "level.h"
@@ -359,6 +366,7 @@ static bool combat_primary_event(bool repeat = false) {
         }
         weapon_shot_succeeded(ship.weapon, game_ms);
         sound_play(SFX_SHOOT);
+        upgrade_on_primary_fired(loadout_owner, repeat);
         return true;
     } else {
         // A full pool drops this event; it is never retried later.
@@ -408,7 +416,7 @@ static void combat_destroy_laser_targets() {
 static void combat_prepare_beam() {
     combat.laser_shots++;
     combat.charging = false;
-    combat.cooldown_left_ms = LASER_COOLDOWN_MS;
+    combat.cooldown_left_ms = upgrade_scale_cooldown(loadout_owner, LASER_COOLDOWN_MS);
     combat.beam_left_ms = LASER_BEAM_MS;
     combat.beam_x = ship.position_x + combat.aim_x * SHIP_BULLET_OFFSET;
     combat.beam_y = ship.position_y + combat.aim_y * SHIP_BULLET_OFFSET;
@@ -449,7 +457,7 @@ static bool combat_update_laser(bool pressed) {
         combat.charging = false;
         return false;
     }
-    if (game_ms - combat.charge_started_ms >= LASER_WINDUP_MS) {
+    if (game_ms - combat.charge_started_ms >= upgrade_scale_windup(loadout_owner, LASER_WINDUP_MS)) {
         combat_fire_laser();
         return true;
     }
@@ -459,6 +467,7 @@ static bool combat_update_laser(bool pressed) {
 #include "boss.h"
 #include "rocks.h"
 #include "ship/system.h"
+#include "upgrades.h"
 
 static void combat_ship_hit() {
     if (ship.invincible_left) {
@@ -497,7 +506,7 @@ static void combat_ship_hit() {
     combat.bonus_ms = 0;
     combat.shield_stored = false;
     powerups_init();
-    scoring_reset();
+    upgrade_on_pilot_death(0, &score_state);
     particles_spawn(ship.position_x, ship.position_y);
     sound_play(SFX_DEATH);
     display_shake(DEATH_SHAKE_FRAMES);
@@ -505,6 +514,7 @@ static void combat_ship_hit() {
 }
 
 static void combat_collisions() {
+    upgrade_wingmen_hit_rocks(0);
     if (rocks_hit_ship(ship)) {
         combat_ship_hit();
     }
@@ -521,7 +531,9 @@ static void combat_update_playing(bool laser_pressed) {
     combat.bonus_ms -= min(combat.bonus_ms, (unsigned long)FRAME_TIME_MS);
     combat_update_aim();
     combat_move_ship(input);
+    upgrade_update_wingmen(0, ship, combat.aim_x, combat.aim_y);
     combat_collect_and_arm_shield();
+    upgrade_update_drops();
     if (boss.practice) {
         // Boss practice: no rocks, no lost lives; the fight is the whole room.
     } else if (practice_mode) {
@@ -597,6 +609,7 @@ static void combat_update_playing(bool laser_pressed) {
         boss_update(laser_fired);
     }
     loadout_world_step(0, ship, combat);
+    upgrade_check_region_clear();
     level_tick();
 }
 
@@ -619,6 +632,7 @@ static void combat_game_update() {
         if (state == STATE_COUNTDOWN && previous != STATE_COUNTDOWN) {
             combat_reset();
             boss = {};
+            upgrade_reset();
         }
         if (state == STATE_PAUSED && !combat_input.laser) {
             combat.charging = false;
