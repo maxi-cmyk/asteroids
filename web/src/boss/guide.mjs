@@ -11,8 +11,10 @@ import tidecaller from './guide/act1/bosses/tidecaller.mjs';
 import zodiarch from './guide/act1/bosses/zodiarch.mjs';
 import picket from './guide/act1/minis/picket.mjs';
 import shardling from './guide/act1/minis/shardling.mjs';
+import kindle from './guide/act1/minis/kindle.mjs';
 import gunnery from './guide/act1/minis/gunnery.mjs';
 import moonjelly from './guide/act1/minis/moonjelly.mjs';
+import solstice from './guide/act1/minis/solstice.mjs';
 import ninefold from './guide/act1/bosses/ninefold.mjs';
 import { ACT2_GUIDE } from './act2/guide.mjs';
 
@@ -28,9 +30,9 @@ export const GUIDE = [
     zodiarch,
     picket,
     shardling,
-    { ...picket, kind: 8 },
+    kindle,
     gunnery,
     moonjelly,
-    { ...picket, kind: 11 },
+    solstice,
     ...ACT2_GUIDE,
 ];

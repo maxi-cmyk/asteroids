@@ -20,7 +20,7 @@ The implemented rules live in `web/COMBAT.md`; art in `web/assets/ART.md`; archi
 | --- | --- | --- |
 | 0 | C3.2 | Arbiter rework: built 2026-12-07 (stages 1–6); open: fight length against the Zodiarch's |
 | 1 | S7 | ~~Endless special power-ups (wingmen, overclock, anchor)~~ — implemented 2026-12-07 |
-| 1a | S10 | Ninefold Ember Wastes main-boss revamp + 2 new Act 1 mini-bosses (Wave 13 Ember & Wave 28 Rift) |
+| 1a | S10 | ~~Ninefold Ember Wastes main-boss revamp + 2 new Act 1 mini-bosses (Kindle & Solstice)~~ — implemented 2026-12-07 |
 | 1b | S9 | Endless upgrade bay: points from minis and bosses, spent on permanent upgrades |
 | 2 | C4 | Achievements across the completed gameplay features |
 | 3 | S8 | Barebones handheld features; decide on optional portability |
@@ -269,20 +269,16 @@ lost to bad luck.
 
 ---
 
-## S10. Ninefold Main-Boss Revamp & 2 New Act 1 Mini-Bosses (planned 2026-12-07)
+## S10. Ninefold Main-Boss Revamp & 2 New Act 1 Mini-Bosses (implemented 2026-12-07)
 
-Ninefold has been promoted from Wave 28 mini-boss to the **Wave 15 / Level 3 Ember Wastes main boss** (replacing Cinderforge, whose files have been removed). That leaves three design tasks:
+Ninefold has been promoted from Wave 28 mini-boss to the **Wave 15 / Level 3 Ember Wastes main boss** (replacing Cinderforge, whose files have been removed).
 
-- [ ] **S10.1 Ninefold main-boss revamp (Wave 15 · Ember Wastes).**
-  - [ ] Expand Ninefold's 4-attack mini-boss kit into a full **3-phase + Tier II Frenzy** volcanic main-boss fight with escalating mechanics (Phase 1: Ember Tails, Volcanic Foxfire, Mirage Split; Phase 2: Magma Trail / Scorch Dash, Blazing Tail Fan + Twin Decoy Crossfire; Phase 3: Solar Corona / Nine-Tail Flare & rapid Ember Blink chains).
-  - [ ] Add dedicated Phase 2/3 poses, volcanic telegraph cues, and Ember sound book cues (`web/src/boss/sound/book/cinderforge.mjs` → `ember.mjs`).
-  - [ ] Tune Wave 15 HP, phase thresholds (`66% / 33%`), and Level 3 par time.
-- [ ] **S10.2 New Mini-Boss #1 — Ember Wastes (Wave 13 · replacing Cinderling).**
-  - [ ] Design & approve concept, silhouette, and attack kit matching Ninefold's Ember Wastes volcanic theme (replaces the old Cinderforge-derived Cinderling golem).
-  - [ ] Implement C++ fight, pixel art sheet, painter, death sequence, field guide, sound cues, and tests.
-- [ ] **S10.3 New Mini-Boss #2 — The Rift (Wave 28 · replacing Rift Wisp placeholder).**
-  - [ ] Design & approve concept, silhouette, and attack kit as Zodiarch's true cosmic herald (replaces the temporary Wave 28 placeholder and unlocks the **Comet** hull).
-  - [ ] Implement C++ fight, pixel art sheet, painter, death sequence, field guide, sound cues, and tests.
+- [x] **S10.1 Ninefold main-boss revamp (Wave 15 · Ember Wastes).**
+  - [x] Living-fire coat (constellations removed, volcanic fire tongues + molten-gold rim + sleek slanted glowing fox eye across all poses) and full 3-phase kit (`NA_POUNCE` Cinder Pounce + scorch patches in Phase 2, `NA_FLARE` Solar Flare Ring + foxfire pair and landing ember lance in Phase 3).
+- [x] **S10.2 Kindle — Ember Wastes mini-boss (Wave 13 · replacing Cinderling).**
+  - [x] Volcanic ember-spirit with flickering flame mane, 3 orbiting basalt plates flaring open for 2.2 s, shootable Magma Lob + scorch pool, and Ember Dash + rising sparks.
+- [x] **S10.3 Solstice — The Rift mini-boss (Wave 28 · Quasi-Star Dyson Sphere).**
+  - [x] Dyson Sphere megastructure around a central black-hole Quasi-Star with 2 orbiting Key-Star siphon nodes (breaking either cracks the petals open for 3.0 s), Ecliptic Sweep beam, and Accretion Burst nova; unlocks the **Comet** hull.
 
 ---
 

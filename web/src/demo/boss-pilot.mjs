@@ -138,7 +138,8 @@ export class BossPilot {
                 return tails.length ? nearest(tails) : mark;
             }
             case 8:
-                return aux[0] > 0.5 ? { x, y } : null;
+                // Kindle: molten heart open after each attack.
+                return aux[1] > 0.45 ? { x, y } : null;
             case 3: {
                 // The Bastion: its engines are where it is hurt (P4.4).
                 const engines = parts.filter((p) => p.kind === PART.engine && p.state === 0);
@@ -160,8 +161,12 @@ export class BossPilot {
                 if (keys.length) return nearest(keys);
                 return aux[1] > 0.5 ? { x: aux[4], y: aux[5] } : null;
             }
-            case 11:
-                return aux[0] > 0.5 ? { x, y } : null;
+            case 11: {
+                // Solstice: break either orbiting Key-Star node to crack the Dyson shell open.
+                if (aux[1] > 0.45) return { x, y };
+                const stars = parts.filter((p) => p.kind === PART.star);
+                return stars.length ? nearest(stars) : { x, y };
+            }
             case 17: {
                 // The Arbiter (nextSteps.md C3.2.2): a phase 3 head; else a wax seal; else the
                 // singularity while open; else the floating head unless Mercy faces you.

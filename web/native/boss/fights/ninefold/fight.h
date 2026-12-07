@@ -135,6 +135,10 @@ static bool bs_fox_run(int id, unsigned long t) {
         return bs_fox_illusion(t) || t > 12000;
     case NA_BLINK:
         return bs_fox_blink(t);
+    case NA_POUNCE:
+        return bs_fox_pounce(t);
+    case NA_FLARE:
+        return bs_fox_flare(t);
     }
     return true;
 }
@@ -143,7 +147,7 @@ static int bs_fox_pick() {
     if (boss.fox.gait != FG_SIT) {
         return 0;
     }
-    return bs_seq_pick(SEQ_FOX, 1);
+    return bs_seq_pick(SEQ_FOX, 3);
 }
 static void bs_fox_circles() {
     if (bs_blinking()) {

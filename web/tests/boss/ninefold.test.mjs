@@ -136,3 +136,17 @@ test('Ninefold: its three foxes reach their places out of step', async () => {
     assert.equal(times.length, 3, 'all three arrive');
     assert.equal(new Set(times).size, 3, `different arrival times: ${times}`);
 });
+
+test('Ninefold (Ember main boss): Phase 2 runs Cinder Pounce and Phase 3 runs Solar Flare Ring (S10.1)', async () => {
+    const p2 = await practiceGame(2, 0, 19);
+    set(p2, 5, 1e9);
+    p2.api.web_boss_practice(2, 0, 2);
+    ticks(p2, 80);
+    until(p2, (s) => s.attack === ATTACK.foxPounce, 2400);
+
+    const p3 = await practiceGame(2, 0, 29);
+    set(p3, 5, 1e9);
+    p3.api.web_boss_practice(2, 0, 3);
+    ticks(p3, 80);
+    until(p3, (s) => s.attack === ATTACK.foxFlare, 2400);
+});

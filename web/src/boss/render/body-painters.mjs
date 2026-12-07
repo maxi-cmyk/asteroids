@@ -4,7 +4,7 @@ import { sentinel } from '../act1/bosses/sentinel/painter.mjs';
 import { ringwarden } from '../act1/bosses/ringwarden/painter.mjs';
 import { bastion } from '../act1/bosses/bastion/painter.mjs';
 import { tidecaller, moonjelly } from '../act1/bosses/tidecaller/painter.mjs';
-import { picket, shardling, gunnery } from '../act1/minis/shared/painter.mjs';
+import { picket, shardling, kindle, gunnery, solstice } from '../act1/minis/shared/painter.mjs';
 import { ACT2_PAINTERS } from '../act2/painters.mjs';
 
 // One painter per boss kind (the index is the engine's BossKind). Each receives `b`:
@@ -25,9 +25,9 @@ export const BODY_PAINTERS = [
     warden,
     picket,
     shardling,
-    picket,
+    kindle,
     gunnery,
     moonjelly,
-    picket,
+    solstice,
     ...ACT2_PAINTERS,
 ];

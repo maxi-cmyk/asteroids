@@ -32,10 +32,10 @@ static const BossMotion BOSS_MOTION[BK_COUNT] = {
         {0, 0, 0.0f, true},    // Zodiarch (swims its own figure of eight)
         {60, 20, 1.4f, false}, // Picket (bobs 36 on its own)
         {0, 0, 0.0f, true},    // Shardling
-        {60, 20, 1.4f, false}, // Wave 13 Ember mini placeholder (S10.2)
+        {55, 50, 1.4f, false}, // Kindle (Wave 13 Ember mini-boss)
         {50, 40, 1.4f, false}, // Gunnery (bobs 20 on its own)
         {60, 35, 1.4f, false}, // Moonjelly (loops on its own)
-        {60, 20, 1.4f, false}, // Wave 28 Rift mini placeholder (S10.3)
+        {40, 42, 1.2f, false}, // Solstice (Wave 28 Rift Quasi-Star Dyson Sphere)
         // Act 2 bosses (12..17)
         {18, 34, 0.9f, false}, // Syzygy (three orbiting bodies)
         {16, 26, 0.9f, false}, // Puppeteer (top bar + hands)

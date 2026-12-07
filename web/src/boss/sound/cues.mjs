@@ -12,8 +12,8 @@ export const WINDOW_CUES = {
     [BOSS_KIND.bastion]: [{ field: auxField(BOSS_KIND.bastion, 'pods'), rise: 'gate' }],
     [BOSS_KIND.tidecaller]: [{ field: auxField(BOSS_KIND.tidecaller, 'exposed'), rise: 'open' }],
     [BOSS_KIND.warden]: [{ field: auxField(BOSS_KIND.warden, 'coreOpen'), rise: 'open' }],
-    [BOSS_KIND.cinderling]: GATE,
-    [BOSS_KIND.lensimp]: GATE,
+    [BOSS_KIND.cinderling]: [{ field: auxField(BOSS_KIND.cinderling, 'open'), rise: 'open' }],
+    [BOSS_KIND.lensimp]: [{ field: auxField(BOSS_KIND.lensimp, 'cracked'), rise: 'open' }],
 };
 
 // Kinds whose panels are blown out one at a time (state 2) rather than removed.

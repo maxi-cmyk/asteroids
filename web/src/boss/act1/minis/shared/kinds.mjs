@@ -25,17 +25,16 @@ export const shardling = {
     aux: { spin: 2, tilt: 5, axis: 6 },
 };
 
-// Temporary Wave 13 placeholder until S10.2 Ember Wastes mini-boss is built.
-export const emberStub = {
+// Kindle (Wave 13 Ember Wastes mini-boss, S10.2)
+export const kindle = {
     id: 'cinderling',
-    name: 'Ember Wisp',
+    name: 'Kindle',
     region: 'ember',
-    sheet: 'frontier',
     mini: true,
-    size: [150, 150],
+    size: [140, 140],
     phases: [],
     hull: 'wasp',
-    aux: { open: 0, busy: 1 },
+    aux: { orbit: 0, open: 1 },
 };
 
 // Gunnery
@@ -62,15 +61,14 @@ export const moonjelly = {
     aux: { clock: 0, squeeze: 1, lean: 2 },
 };
 
-// Temporary Wave 28 placeholder until S10.3 Rift mini-boss is built.
-export const riftStub = {
+// Solstice (Wave 28 The Rift Quasi-Star Dyson Sphere mini-boss, S10.3)
+export const solstice = {
     id: 'lensimp',
-    name: 'Rift Wisp',
+    name: 'Solstice',
     region: 'rift',
-    sheet: 'frontier',
     mini: true,
-    size: [150, 150],
+    size: [160, 160],
     phases: [],
     hull: 'comet',
-    aux: { open: 0, busy: 1 },
+    aux: { phase: 0, cracked: 1 },
 };

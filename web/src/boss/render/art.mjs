@@ -21,10 +21,10 @@ const MAIN_FRAME = [
     'zod-head-0',
     'picket-0',
     'shardling-0',
-    'picket-0',
+    'kindle-core',
     'gunnery-0',
     'moonjelly-0',
-    'picket-0',
+    'solstice-core',
     'syzygy-red',
     'pup-body',
     'reck-body',
@@ -76,11 +76,7 @@ export class BossArt {
         this.load('shots');
         const idx = Math.floor(((wave || 1) - 1) / 5) % 6;
         this.load(REGION_SHEETS[idx]);
-        if (idx === 2) {
-            this.load('rift');
-            this.load('frontier');
-        }
-        if (idx === 5) this.load('frontier');
+        if (idx === 2) this.load('rift');
         if ((wave || 1) > 30) this.load(ACT2_SHEETS[idx]);
     }
     ready(name) {

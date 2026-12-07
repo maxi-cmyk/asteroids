@@ -77,14 +77,13 @@ export const SCRIPTS = {
             });
         embers(d, x, y, from + 150);
     },
-    // 8: temporary Wave 13 placeholder until S10.2 Ember Wastes mini-boss is built.
+    // 8: Kindle's basalt plates fly off as its molten heart swells and bursts into embers.
     8(d) {
         const { x, y, age } = d,
             ctx = d.ctx,
             [sx, sy] = shake(d, 6, 0, 650);
         if (age < 650) {
-            body(d, 'picket-1', { dx: sx, dy: sy, flash: flicker(d, 90, 200) });
-            body(d, 'picket-d2', { dx: sx, dy: sy, alpha: clamp01(age / 400) });
+            body(d, 'kindle-core', { dx: sx, dy: sy, flash: flicker(d, 90, 200) });
             ctx.fillStyle = '#ffd060';
             for (let j = 0; j < 8; j++) {
                 if (Math.floor(age / 70 + j) % 3 === 0) continue;

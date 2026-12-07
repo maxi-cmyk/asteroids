@@ -11,10 +11,10 @@ import ninefold from './act1/bosses/ninefold/kind.mjs';
 import {
     picket,
     shardling,
-    emberStub,
+    kindle,
     gunnery,
     moonjelly,
-    riftStub,
+    solstice,
 } from './act1/minis/shared/kinds.mjs';
 import { ACT2_KINDS } from './act2/kinds.mjs';
 export {
@@ -163,6 +163,13 @@ export const ATTACK = Object.freeze({
     foxfire: 91,
     illusion: 92,
     foxBlink: 93,
+    foxPounce: 95,
+    foxFlare: 96,
+    // Kindle & Solstice (S10.2, S10.3)
+    kindleLob: 97,
+    kindleDash: 98,
+    solsticeSweep: 99,
+    solsticeBurst: 100,
     lunge: 94,
     // Act 2 bosses & minis (100..159)
     syProminence: 100,
@@ -238,10 +245,10 @@ export const KINDS = Object.freeze([
     zodiarch,
     picket,
     shardling,
-    emberStub,
+    kindle,
     gunnery,
     moonjelly,
-    riftStub,
+    solstice,
     ...ACT2_KINDS,
 ]);
 export const REGION_SHEETS = Object.freeze([

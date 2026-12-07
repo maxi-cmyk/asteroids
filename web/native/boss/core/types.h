@@ -166,8 +166,14 @@ enum {
     NA_COMETS = 90,
     NA_FOXFIRE,
     NA_ILLUSION,
-    NA_BLINK,     // Ninefold
+    NA_BLINK,      // Ninefold
     ZA_LUNGE = 94, // the Zodiarch strikes down a warned lane (P3.2)
+    NA_POUNCE = 95,
+    NA_FLARE = 96, // Ninefold Phase 2/3 Ember Wastes attacks (S10.1)
+    KA_LOB = 97,
+    KA_DASH = 98,  // Kindle (Wave 13 Ember mini-boss, S10.2)
+    SA_SWEEP = 99,
+    SA_BURST = 100, // Solstice (Wave 28 Rift mini-boss, S10.3)
     // Act 2 bosses & minis (100..159)
     SY_PROMINENCE = 100,
     SY_NEEDLES,

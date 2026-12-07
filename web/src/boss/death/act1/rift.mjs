@@ -78,17 +78,17 @@ export const SCRIPTS = {
         });
         if (age > nova) starBurst(ctx, px, py, age - nova, 28, 0.2, 1100, 7);
     },
-    // 11: temporary Wave 28 placeholder until the 2 new Act 1 mini-bosses are built.
+    // 11: Solstice's Dyson petals blow apart and the Quasi-Star implodes in a violet-gold nova.
     11(d) {
         const { x, y, age } = d,
             [sx, sy] = shake(d, 6, 0, 650);
         if (age < 650) {
-            body(d, 'picket-0', { dx: sx, dy: sy, flash: flicker(d, 90, 200) });
-            body(d, 'picket-d1', { dx: sx, dy: sy, alpha: clamp01(age / 400) });
+            body(d, 'solstice-core', { dx: sx, dy: sy, flash: flicker(d, 90, 200) });
         }
         whiteFlash(d, 650);
-        ring(d, x, y, 650, { colour: '#c8d2ff', speed: 0.22, life: 700, max: 130, squash: 1 });
-        fireball(d, x, y, 650, 1.0, FIRE, 850);
+        ring(d, x, y, 650, { colour: '#ffaad2', speed: 0.24, life: 750, max: 150, squash: 1 });
+        ring(d, x, y, 720, { colour: '#ffe6a0', speed: 0.19, life: 700, max: 120, squash: 1 });
+        fireball(d, x, y, 650, 1.1, FIRE, 850);
         rubble(d, x, y, 800, { speed: 1.0 });
         embers(d, x, y, 800);
     },

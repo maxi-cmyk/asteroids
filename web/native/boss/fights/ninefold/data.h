@@ -52,7 +52,9 @@ static const float FOX_WALK_MAX = 90; // longer moves are a gallop
 static const float FOX_WALK_STRIDE = 9,
                    FOX_RUN_STRIDE = 12.8f; // px per frame of the cycle
 static const BossRow SEQ_FOX[]
-        = {{4, NA_COMETS, NA_FOXFIRE, NA_ILLUSION, NA_BLINK}};
+        = {{4, NA_COMETS, NA_FOXFIRE, NA_ILLUSION, NA_BLINK},
+           {5, NA_POUNCE, NA_COMETS, NA_ILLUSION, NA_FOXFIRE, NA_BLINK},
+           {5, NA_FLARE, NA_POUNCE, NA_COMETS, NA_BLINK, NA_ILLUSION}};
 // An illusion: three foxes drawn at .6 size, spread so none overlaps another
 // much or leaves the screen; the real one takes one of the three places.
 static const float FOX_ILLUSION_SCALE = .6f;

@@ -118,6 +118,80 @@ static bool bs_fox_blink(unsigned long t) {
     f.speed = FOX_RUN_SPEED;
     if (bs_at(t, 1500)) {
         bs_fox_phase(FG_STOP); // the skid, then it turns back if it must
+        if (boss.phase >= 3) {
+            // Phase 3+: ember lance fired from the landing perch
+            float sx, sy;
+            bs_fox_at(FOX_POSE_JAW[FP_SIT], sx, sy);
+            float a = bs_angle_to(sx, sy, boss.target_x, boss.target_y);
+            bs_shot_at(SF_FAST, sx, sy, a, 2.3f);
+        }
     }
     return t >= 1500;
+}
+
+// Phase 2+ Cinder Pounce (S10.1): crouches with a 900 ms warned horizontal dash
+// lane, surges across the band leaving two smouldering scorch patches behind,
+// then skids to a new perch.
+static bool bs_fox_pounce(unsigned long t) {
+    BossFox& f = boss.fox;
+    if (bs_at(t, 0)) {
+        float ly = bs_clamp(boss.target_y, 64.0f, 206.0f);
+        boss.scratch[0] = ly;
+        boss.scratch[1] = float(bs_fox_pick_perch(true));
+        bs_hazard(HK_LANE, f.x, ly, BOSS_PI, 440, 14, 900, 420);
+    }
+    if (t < 900) {
+        f.pose = FP_CROUCH;
+        return false;
+    }
+    float ly = boss.scratch[0];
+    if (t < 1320) {
+        f.pose = FP_RUN_0 + int((t - 900) / 70) % 6;
+        if (bs_at(t, 1020)) {
+            bs_scorch(bs_clamp(f.x - 110, 80.0f, 320.0f), ly, 16, 4000);
+        }
+        if (bs_at(t, 1180)) {
+            bs_scorch(bs_clamp(f.x - 210, 60.0f, 260.0f), ly, 16, 4000);
+        }
+        return false;
+    }
+    if (bs_at(t, 1320)) {
+        int k = int(boss.scratch[1]);
+        f.perch = k;
+        f.tx = FOX_PERCH_X[k % 3];
+        f.ty = FOX_PERCH_Y[k / 3];
+        f.pose = -1;
+        bs_fox_to_perch(k);
+    }
+    return t >= 1400;
+}
+
+// Phase 3+ Solar Flare Ring (S10.1): curls tails (900 ms tell), releases an
+// expanding volcanic shock ring with one safe gap plus two homing foxfire wisps.
+static bool bs_fox_flare(unsigned long t) {
+    BossFox& f = boss.fox;
+    if (bs_at(t, 0)) {
+        float gap = bs_angle_to(f.x, f.y, boss.target_x, boss.target_y)
+                    + (boss.cycle % 2 ? .42f : -.42f);
+        BossHazard *h = bs_hazard(HK_RING, f.x, f.y, gap, 36, .52f, 900, 3400);
+        if (h) {
+            h->d = 2.0f;
+            h->e = 0;
+        }
+        bs_hazard(HK_TELL, f.x, f.y, 0, 96, 0, 900, 0);
+    }
+    f.pose = t < 900 ? FP_ARCH_0 : FP_ARCH_1;
+    if (bs_at(t, 900)) {
+        display_shake(1);
+        float sx, sy;
+        bs_fox_at(FOX_POSE_JAW[FP_ARCH_1], sx, sy);
+        for (int k = -1; k <= 1; k += 2) {
+            BossShot *s = bs_shot_at(
+                    SF_MISSILE, sx, sy, BOSS_PI + k * .65f, 1.45f, 2, 3400);
+            if (s) {
+                s->turn = .03f;
+            }
+        }
+    }
+    return t >= 1350;
 }
