@@ -1,8 +1,8 @@
 # Next steps
 
-Updated 2026-12-05. This file contains remaining work in priority order. Completed work and the
-previous full plan are in [the 2026-11-23 archive](docs/nextSteps-2026-11-23.archive.md);
-earlier snapshots remain in `docs/nextSteps-*.archive.md`.
+Updated 2026-12-05. This file contains remaining work in priority order. Completed work and
+earlier plans are in git history: the last archive is
+`git show 213149f:docs/nextSteps-2026-11-23.archive.md`.
 
 **Priority: finish the game features first, then playtest and tune, then LAN, then website
 features and deployment.** No early public-site launch or v0.3 release blocks feature work.
@@ -561,7 +561,7 @@ The current file split improves navigation; narrower runtime dependencies and ex
 contexts/translation units still need M1–M5 before the LAN protocol is frozen.
 
 - [ ] M5 art tools and M8 shared C++ clean-up: use the retained plans in
-  `docs/nextSteps-2026-11-19.archive.md`. Keep structural moves separate from behaviour changes;
+  `git show 213149f:docs/nextSteps-2026-11-19.archive.md`. Keep structural moves separate from behaviour changes;
   shared `engine/src/asteroid.cpp` and `engine/src/game.cpp` affect both browser and ESP32.
 - [ ] Save the feature work in reviewable commits on `dev`, keeping structural moves and
   behaviour changes separate where still possible. The old pre-move baseline instructions

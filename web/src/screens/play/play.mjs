@@ -2,6 +2,7 @@ import { SECONDARIES } from '../../ship/catalogue.mjs';
 import { S } from '../../runtime/scene-layout.mjs';
 import { setAttr, setData, setHidden, setStyle, setVar } from '../../app/ui/dom.mjs';
 import { campaignWaveOf, lapWaveOf, prestigeOf } from '../../render/rocks-data.mjs';
+import { actLevel } from '../../state/act-level.mjs';
 
 // An ability's card lives above its status text; look it up once per element.
 const cards = new WeakMap();
@@ -40,7 +41,7 @@ export function renderPlayHud({ hud, scene, update }) {
     const prestige = prestigeOf(rawWave);
     const waveLabel = document.getElementById('waveLabel');
     if (campaign) {
-        if (waveLabel) update(waveLabel, `LEVEL ${campaign.level} · WAVE`);
+        if (waveLabel) update(waveLabel, `${actLevel(campaign.level).toUpperCase()} · WAVE`);
         update(
             hud.wave,
             campaign.boss

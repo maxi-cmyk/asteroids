@@ -47,11 +47,11 @@
     white-space: nowrap;
 }
 #stopDemo {
-    font-size: 12px;
+    font-size: var(--text-small);
     padding: 6px 10px;
 }
 #demoHint {
-    font-size: 12px;
+    font-size: var(--text-small);
     color: var(--muted);
 }
 #homeDemo {
@@ -77,7 +77,7 @@
 }
 .settings-intro {
     margin: 0 0 12px;
-    font-size: 13px;
+    font-size: var(--text-body);
 }
 .profile-picker {
     display: flex;
@@ -87,7 +87,7 @@
     margin: 0;
 }
 #settingsProfileNote {
-    font-size: 12px;
+    font-size: var(--text-small);
     margin: 10px 0;
 }
 .settings-tabs {
@@ -131,22 +131,22 @@
     gap: 22px 32px;
 }
 .settings-sliders label {
-    font-size: 14px;
+    font-size: var(--text-body);
 }
 .settings-help,
 .settings-bindings p,
 #calibration p {
-    font-size: 13px;
+    font-size: var(--text-body);
     line-height: 1.7;
 }
 .settings-bindings h3 {
     margin-top: 24px;
-    font-size: 16px;
+    font-size: var(--text-body);
     color: var(--ink);
 }
 #keyBindings label,
 #padBindings label {
-    font-size: 13px;
+    font-size: var(--text-body);
     min-height: 42px;
 }
 .toggle-label {
@@ -164,7 +164,7 @@
 }
 .menu-theme p {
     margin: 0;
-    font-size: 12px;
+    font-size: var(--text-small);
 }
 
 .help-layout {
@@ -174,7 +174,7 @@
     max-width: 1150px;
 }
 .help-layout h2 {
-    font-size: 17px;
+    font-size: var(--text-body);
     text-transform: none;
     color: var(--ink);
     margin: 24px 0 12px;
@@ -183,7 +183,7 @@
     margin-top: 0;
 }
 .help-layout p {
-    font-size: 14px;
+    font-size: var(--text-body);
 }
 .binding-list {
     display: grid;
@@ -207,7 +207,7 @@
         gap: 7px;
     }
     #profileLabel {
-        font-size: 11px;
+        font-size: var(--text-small);
     }
     .shell-header .icon-button {
         width: 28px;
@@ -224,7 +224,7 @@
     }
     .settings-intro,
     #settingsProfileNote {
-        font-size: 11px;
+        font-size: var(--text-small);
     }
 }
 @media (max-height: 650px) {
@@ -239,7 +239,7 @@
     }
     .settings-intro {
         margin-bottom: 6px;
-        font-size: 12px;
+        font-size: var(--text-small);
     }
     .settings-tabs {
         padding-bottom: 8px;
@@ -268,9 +268,9 @@
         margin-right: auto;
     }
     #demoControls strong {
-        font-size: 14px;
+        font-size: var(--text-body);
     }
     #demoHint {
-        font-size: 11px;
+        font-size: var(--text-small);
     }
 }

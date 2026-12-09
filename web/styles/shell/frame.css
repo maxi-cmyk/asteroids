@@ -4,6 +4,16 @@
 body {
     min-width: 360px;
 }
+/* The app fills the window and scrolls inside its panels; the page itself never scrolls
+   (slab overhangs and shadows at the edges must not nudge it; clip, unlike hidden, also stops
+   focus from scrolling it). Below the shell's minimum
+   height the page may scroll so nothing is cut off. */
+@media (min-height: 360px) {
+    html,
+    body {
+        overflow: clip;
+    }
+}
 .app-shell {
     width: 100%;
     max-width: 1600px;
@@ -85,7 +95,7 @@ body {
     bottom: 16px;
     left: 20px;
     right: 20px;
-    font-size: 12px;
+    font-size: var(--text-small);
 }
 #homeDemo {
     position: absolute;
@@ -116,6 +126,9 @@ body {
     min-height: 26px;
 }
 .utility-view {
+    /* Contains absolutely positioned children (visually-hidden text, hidden native selects) so
+       they scroll with the view instead of stretching the page. */
+    position: relative;
     padding: clamp(16px, 3vw, 42px);
     overflow: auto;
     border: 1px solid var(--edge);
@@ -146,7 +159,7 @@ body {
     padding: 0 0 24px;
 }
 .utility-view .controls p {
-    font-size: 13px;
+    font-size: var(--text-body);
 }
 .console {
     display: flex;
@@ -257,7 +270,7 @@ body[data-screen='pause'] .shell-footer {
     }
     #homeHint {
         bottom: 6px;
-        font-size: 11px;
+        font-size: var(--text-small);
         padding: 5px;
     }
     .pause-menu h2 {
@@ -271,7 +284,7 @@ body[data-screen='pause'] .shell-footer {
     }
     .pause-menu p {
         margin-top: 6px;
-        font-size: 10px;
+        font-size: var(--text-small);
     }
     .console {
         gap: 5px;
@@ -283,7 +296,7 @@ body[data-screen='pause'] .shell-footer {
     .console .combat-hud,
     .console .live-stats {
         min-height: 15px;
-        font-size: 9px;
+        font-size: var(--text-small);
     }
     .console .toolbar {
         min-height: 30px;

@@ -1,5 +1,11 @@
 /* Custom pixel-themed dropdowns (replacing native OS <select> popups across every screen).
    All geometry is crisp 0-radius pixel borders with theme-matched colours and fonts. */
+/* The hidden native select is absolutely positioned. Its parent must be its containing block,
+   or it escapes scrolling panels and stretches the page below the app frame. */
+:has(> .px-select-native) {
+    position: relative;
+}
+
 .px-select-native {
     position: absolute !important;
     width: 1px !important;

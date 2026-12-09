@@ -2,19 +2,9 @@
 .shell-header button,
 .shell-header #screenBack {
     background: transparent;
-    border: 1px solid #3a2a64;
-    color: #cdb6f0;
-}
-.shell-header button:hover:not(:disabled),
-.shell-header button:focus {
-    border-color: #ffbe6e;
-    color: #fff4d6;
-    box-shadow: 0 0 0 1px #ffbe6e;
-    outline: none;
-}
-.shell-header button[aria-pressed='true'] {
-    color: #ffe9c4;
-    border-color: #ffbe6e;
+    border: 0;
+    box-shadow: none;
+    color: var(--ink-primary);
 }
 #screenTitle {
     color: #ffe9c4;

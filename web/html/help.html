@@ -1,93 +1,274 @@
             <section
                 data-view="help"
-                class="utility-view"
+                class="utility-view help-briefing"
                 hidden
                 inert
                 aria-label="How to Play"
             >
-                <h1 tabindex="-1">How to Play</h1>
-                <p class="help-lede">Clear each wave, take down the bosses, and keep your lives. In co-op, P1 is the cyan diamond and P2 the amber square: three lives each, no revives.</p>
-                <div class="help-layout">
-                    <section class="help-controls">
-                        <h2>Your controls</h2>
-                        <p id="helpDevice"></p>
-                        <dl id="helpBindings" class="binding-list"></dl>
-                    </section>
-                    <div class="help-guide">
-                        <section class="help-card" data-tone="flight">
-                            <h2>Flight</h2>
-                            <p>Move, aim, survive each wave. One shot per press.</p>
-                        </section>
-                        <section class="help-card" data-tone="laser">
-                            <h2>Loadouts &amp; secondary fire</h2>
-                            <p>Choose a ship, primary weapon and secondary weapon independently in the Hangar. The starter kit is free; clearing Levels 2–6 unlocks their kits. Primary fire accepts presses at the weapon’s rate. Hold secondary to charge, release early to cancel; charge and cooldown depend on the ability. Beam charges for 1.5 s and cools for 5 s.</p>
-                        </section>
-                        <section class="help-card" data-tone="shield">
-                            <h2>Shield &amp; precision</h2>
-                            <p>Tap Shield to arm a stored charge. Hold Precision to move slowly.</p>
-                        </section>
-                        <section class="help-card help-bosses" data-tone="bosses">
-                            <h2>Bosses</h2>
-                            <ul>
-                                <li><b>Weak points</b> each boss can only be hurt in one place, often only for a few seconds: watch for the part that opens, glows or loses its shield.</li>
-                                <li><b>Warnings</b> dotted lines, rings and glows show where an attack will land before it does; they blink just before it fires.</li>
-                                <li><b>Hits</b> a pink burst means your shot hurt; a gold spark means it was stopped.</li>
-                                <li><b>Summons</b> a creature or juror a boss calls shows a pulsing key: three hits, or the laser, break it early and hurt the boss.</li>
-                            </ul>
-                        </section>
-                        <section class="help-card" data-tone="campaign">
-                            <h2>Campaign</h2>
-                            <p>Play → Campaign: six levels, one for each region. Each is five waves, a mini-boss on wave 3 and the region’s boss on wave 5. Clear a level to open the next; you get three lives per level, and losing them all means a retry, never the end of the act.</p>
-                        </section>
-                        <section class="help-card" data-tone="stars">
-                            <h2>Stars</h2>
-                            <p>Three per level: clear it, finish with at least the 3 lives you started with (extra lives offset losses), and finish under the time target. Your best stars, time and score are kept on Records → Campaign. In co-op each pilot earns their own stars.</p>
-                        </section>
-                        <section class="help-card" data-tone="endless">
-                            <h2>Endless &amp; Prestige</h2>
-                            <p>Finish Act 1 to open Endless. Clearing wave 30 wraps back to wave 1 at Prestige 1 with a base multiplier of ×(n + 1) and cap ×(5 + n). Reaching a prestige level unlocks Start at Prestige N with its own top-five leaderboard (co-op uses the lower unlocked level). Practice and the demo never change your progress.</p>
-                        </section>
-                        <section class="help-card" data-tone="upgrades">
-                            <h2>Endless upgrades</h2>
-                            <ul>
-                                <li><b>Wingman</b> dropped by every boss (cap 2). Escort flies beside you, fires your primary at half rate, survives your death, and absorbs one hit.</li>
-                                <li><b>Overclock</b> dropped by every mini-boss (cap 5). Each stack gives −10% secondary cooldown and +10% charge speed; lose one stack per life lost.</li>
-                                <li><b>Anchor</b> awarded for clearing a 5-wave region without losing a life (cap 1). Death halves your multiplier instead of resetting it, never below the prestige base.</li>
-                            </ul>
-                        </section>
-                        <section class="help-card help-rocks" data-tone="rocks">
-                            <h2>Prestige rocks</h2>
-                            <ul>
-                                <li><b>Comet (P1 · W1–5)</b> fast straight streak with a 0.8 s glowing line warning; one hit.</li>
-                                <li><b>Missile (P1 · W6–10)</b> homes toward your ship at a limited turn rate, burns out after 4 s; one hit.</li>
-                                <li><b>Cluster rock (P1 · W11–15)</b> six clumped mini-rocks that burst into a fast ring of six shards when broken.</li>
-                                <li><b>Iron rock (P1 · W16–20)</b> armoured boulder taking three hits (cracks show each hit); Beam breaks it at once.</li>
-                                <li><b>Mine (P1 · W21–25)</b> drifts slowly, pulses warning rings, then bursts into short-range shots unless shot first.</li>
-                                <li><b>Magnet rock (P1 · W26–30)</b> horseshoe magnet that gently pulls your ship (off under calm forces); one hit.</li>
-                                <li><b>Swarm (Endless · P2+)</b> 5–8 tiny drones flying in line, V or wave formation; sweep with multishot.</li>
-                                <li><b>Phase rock (Endless · P2+)</b> blinks between solid and intangible ghost on a visible rhythm; only solid ones hurt or can be hit.</li>
-                            </ul>
-                        </section>
-                        <section class="help-card" data-tone="practice">
-                            <h2>Practice</h2>
-                            <p>Play → Practice: pick a drill. In flight, T (or View / Select) opens the tools: start any wave or fight any boss. Multishot and 2× fire toggles sit on the bottom bar.</p>
-                        </section>
-                        <section class="help-card help-pickups" data-tone="pickups">
-                            <h2>Pickups</h2>
-                            <ul>
-                                <li><i class="pickup-icon" data-pickup="multishot" aria-hidden="true"></i><b>Multishot</b> three-way volley for six seconds.</li>
-                                <li><i class="pickup-icon" data-pickup="shield" aria-hidden="true"></i><b>Shield</b> stores one charge that blocks a hit.</li>
-                                <li><i class="pickup-icon" data-pickup="double" aria-hidden="true"></i><b>2× fire</b> doubles your shots for six seconds.</li>
-                                <li><i class="pickup-icon" data-pickup="health" aria-hidden="true"></i><b>Health</b> a defeated boss leaves one: +1 life, up to five. Mini-bosses drop one half the time.</li>
-                            </ul>
-                        </section>
-                        <div class="help-actions">
-                            <button id="helpPractice" class="primary">
-                                Try in Practice
-                            </button>
-                            <button id="watchDemo" disabled>Watch a flight</button>
-                            <p id="helpPaused" hidden>Finish or quit your run before Practice or a demo flight.</p>
-                        </div>
+                <div class="help-head">
+                    <h1 tabindex="-1">How to Play</h1>
+                    <div class="help-tabs" role="tablist" aria-label="Briefing chapters">
+                        <button type="button" role="tab" data-help-slide="0" aria-selected="true">
+                            Controls
+                        </button>
+                        <button type="button" role="tab" data-help-slide="1" aria-selected="false">
+                            Pickups
+                        </button>
+                        <button type="button" role="tab" data-help-slide="2" aria-selected="false">
+                            Bosses
+                        </button>
+                        <button type="button" role="tab" data-help-slide="3" aria-selected="false">
+                            Modes
+                        </button>
+                        <button type="button" role="tab" data-help-slide="4" aria-selected="false">
+                            Endless
+                        </button>
                     </div>
                 </div>
+
+                <div class="help-stage">
+                    <!-- Slide 1: Controls & Flight -->
+                    <article class="help-slide" data-slide-panel="0" role="tabpanel">
+                        <div class="slide-split">
+                            <section class="help-controls">
+                                <p id="helpDevice" class="col-label"></p>
+                                <dl id="helpBindings" class="binding-list"></dl>
+                            </section>
+                            <div class="slide-stack">
+                                <section class="brief-item" data-tone="flight">
+                                    <span class="brief-glyph" aria-hidden="true"></span>
+                                    <div>
+                                        <h2>One shot per press</h2>
+                                        <p>
+                                            Move, aim, and clear each wave. Primary fire accepts
+                                            presses at your weapon’s rate —
+                                            <strong>no holding to auto-fire</strong>.
+                                        </p>
+                                    </div>
+                                </section>
+                                <section class="brief-item" data-tone="laser">
+                                    <span class="brief-glyph" aria-hidden="true"></span>
+                                    <div>
+                                        <h2>Charge secondary</h2>
+                                        <p>
+                                            Hold secondary to charge, or release early to cancel.
+                                            The starter Beam charges in <strong>1.5 s</strong> and
+                                            cools for <strong>5 s</strong>.
+                                        </p>
+                                    </div>
+                                </section>
+                                <section class="brief-item" data-tone="shield">
+                                    <span class="brief-glyph" aria-hidden="true"></span>
+                                    <div>
+                                        <h2>Shield &amp; Precision</h2>
+                                        <p>
+                                            Tap <strong>Shield</strong> to arm a stored charge
+                                            before impact. Hold <strong>Precision</strong> to slow
+                                            your thruster speed for tight weaving.
+                                        </p>
+                                    </div>
+                                </section>
+                                <div class="coop-note">
+                                    <span class="p1">◆ P1 Cyan</span>
+                                    <span class="p2">■ P2 Amber</span>
+                                    <span>Local co-op — three lives each, no revives.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Slide 2: Pickups & Loadouts -->
+                    <article class="help-slide" data-slide-panel="1" role="tabpanel" hidden>
+                        <div class="pickup-grid">
+                            <div class="pickup-item">
+                                <i class="pickup-icon" data-pickup="multishot" aria-hidden="true"></i>
+                                <div>
+                                    <h2>Multishot</h2>
+                                    <p>Three-way volley for <strong>6 s</strong>.</p>
+                                </div>
+                            </div>
+                            <div class="pickup-item">
+                                <i class="pickup-icon" data-pickup="shield" aria-hidden="true"></i>
+                                <div>
+                                    <h2>Shield</h2>
+                                    <p>Stores one charge that blocks a hit when armed.</p>
+                                </div>
+                            </div>
+                            <div class="pickup-item">
+                                <i class="pickup-icon" data-pickup="double" aria-hidden="true"></i>
+                                <div>
+                                    <h2>2× Fire</h2>
+                                    <p>Doubles every shot you fire for <strong>6 s</strong>.</p>
+                                </div>
+                            </div>
+                            <div class="pickup-item">
+                                <i class="pickup-icon" data-pickup="health" aria-hidden="true"></i>
+                                <div>
+                                    <h2>Health</h2>
+                                    <p>
+                                        Bosses drop <strong>+1 life</strong> (up to 5). Mini-bosses
+                                        drop one half the time.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="editorial-foot">
+                            <p class="col-label">Hangar Loadouts</p>
+                            <p>
+                                Mix any <strong>ship</strong>, <strong>primary</strong>, and
+                                <strong>secondary</strong> freely in the Hangar. The starter kit is
+                                free — clearing <strong>Levels 2–6</strong> unlocks their kits.
+                            </p>
+                        </div>
+                    </article>
+
+                    <!-- Slide 3: Bosses -->
+                    <article class="help-slide" data-slide-panel="2" role="tabpanel" hidden>
+                        <div class="boss-grid">
+                            <section class="editorial-block">
+                                <h2>Weak points</h2>
+                                <p>
+                                    Each boss can only be hurt in one spot, often only for a few
+                                    seconds. Watch for the part that opens, glows, or drops its
+                                    shield.
+                                </p>
+                            </section>
+                            <section class="editorial-block">
+                                <h2>Attack warnings</h2>
+                                <p>
+                                    Dotted lines, rings, and glows telegraph where an attack will
+                                    land. They blink right before firing.
+                                </p>
+                            </section>
+                            <section class="editorial-block">
+                                <h2>Hit feedback</h2>
+                                <p>
+                                    <strong class="cue-hit">Pink burst</strong> — your shot landed
+                                    damage. <strong class="cue-block">Gold spark</strong> — armour
+                                    blocked it.
+                                </p>
+                            </section>
+                            <section class="editorial-block">
+                                <h2>Summons</h2>
+                                <p>
+                                    Boss creatures and jurors show a pulsing key: three hits — or
+                                    your laser — break them early and hurt the boss.
+                                </p>
+                            </section>
+                        </div>
+                    </article>
+
+                    <!-- Slide 4: Modes & Stars -->
+                    <article class="help-slide" data-slide-panel="3" role="tabpanel" hidden>
+                        <div class="modes-grid">
+                            <section class="editorial-block">
+                                <p class="col-label">Play → Campaign</p>
+                                <h2>Campaign</h2>
+                                <p>
+                                    Six levels per act, five waves each — a mini-boss on Wave 3 and
+                                    the region boss on Wave 5. You get <strong>3 lives</strong> per
+                                    level; losing them retries the level, never the whole act.
+                                </p>
+                            </section>
+                            <section class="editorial-block">
+                                <p class="col-label">Three per level</p>
+                                <h2>Stars</h2>
+                                <ul class="star-rules">
+                                    <li><strong>Clear</strong> the level</li>
+                                    <li><strong>3+ lives</strong> at finish (extra lives offset losses)</li>
+                                    <li>Finish under the <strong>time target</strong></li>
+                                </ul>
+                                <p class="brief-foot">
+                                    Best stars, time, and score live in Records. Co-op pilots earn
+                                    stars independently.
+                                </p>
+                            </section>
+                            <section class="editorial-block">
+                                <p class="col-label">Play → Practice</p>
+                                <h2>Practice</h2>
+                                <p>
+                                    Pick any drill with zero risk to records. In flight, press
+                                    <strong>T</strong> (or View / Select) to open tools — jump to
+                                    any wave, fight any boss, or toggle Multishot and 2× fire.
+                                </p>
+                            </section>
+                        </div>
+                    </article>
+
+                    <!-- Slide 5: Endless & Prestige -->
+                    <article class="help-slide" data-slide-panel="4" role="tabpanel" hidden>
+                        <div class="endless-intro">
+                            <h2>Endless &amp; Prestige</h2>
+                            <p>
+                                Finish Act 1 to open Endless. Clearing Wave 30 advances to
+                                <strong>Prestige n</strong> with base <strong>×(n + 1)</strong> and
+                                cap <strong>×(5 + n)</strong>. Your next Endless run starts there, with
+                                its own leaderboard.
+                            </p>
+                        </div>
+                        <div class="upgrades-row">
+                            <div class="upgrade-col">
+                                <h3>Wingman <em>Cap 2</em></h3>
+                                <p>Boss drop · fires at ½ rate, survives death, absorbs 1 hit.</p>
+                            </div>
+                            <div class="upgrade-col">
+                                <h3>Overclock <em>Cap 5</em></h3>
+                                <p>Mini-boss drop · −10% cooldown, +10% charge (−1 on death).</p>
+                            </div>
+                            <div class="upgrade-col">
+                                <h3>Anchor <em>Cap 1</em></h3>
+                                <p>Flawless 5-wave clear · death halves multiplier to base.</p>
+                            </div>
+                        </div>
+                        <div class="rocks-grid">
+                            <div class="rock-col">
+                                <b>Comet</b> <em>P1 W1–5</em>
+                                <span>Fast streak with 0.8 s line warning; 1 hit.</span>
+                            </div>
+                            <div class="rock-col">
+                                <b>Missile</b> <em>P1 W6–10</em>
+                                <span>Homing rocket, burns out at 4 s; 1 hit.</span>
+                            </div>
+                            <div class="rock-col">
+                                <b>Cluster</b> <em>P1 W11–15</em>
+                                <span>Bursts into a fast ring of 6 shards.</span>
+                            </div>
+                            <div class="rock-col">
+                                <b>Iron</b> <em>P1 W16–20</em>
+                                <span>3-hit armoured boulder; Beam breaks at once.</span>
+                            </div>
+                            <div class="rock-col">
+                                <b>Mine</b> <em>P1 W21–25</em>
+                                <span>Pulses warning rings, bursts unless shot first.</span>
+                            </div>
+                            <div class="rock-col">
+                                <b>Magnet</b> <em>P1 W26–30</em>
+                                <span>Gently pulls your ship; 1 hit.</span>
+                            </div>
+                            <div class="rock-col">
+                                <b>Swarm</b> <em>P2+</em>
+                                <span>5–8 drones in formation; sweep with multishot.</span>
+                            </div>
+                            <div class="rock-col">
+                                <b>Phase</b> <em>P2+</em>
+                                <span>Blinks solid / ghost; only solid can be hit.</span>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+
+                <footer class="help-bar">
+                    <div class="help-pager">
+                        <button type="button" id="helpPrev">‹ Prev</button>
+                        <span id="helpStep">1 / 5</span>
+                        <button type="button" id="helpNext">Next ›</button>
+                    </div>
+                    <div class="help-actions">
+                        <button id="helpPractice" class="primary">Try in Practice</button>
+                        <button id="watchDemo" disabled>Watch a flight</button>
+                        <p id="helpPaused" hidden>
+                            Finish or quit your run before Practice or a demo flight.
+                        </p>
+                    </div>
+                </footer>
             </section>

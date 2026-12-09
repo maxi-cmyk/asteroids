@@ -148,7 +148,7 @@
     display: grid;
     gap: 2px;
     font-family: var(--font-display);
-    font-size: 15px;
+    font-size: var(--text-body);
     letter-spacing: 0.16em;
     text-transform: uppercase;
     color: #be96e6;
@@ -157,7 +157,7 @@
 .practice-drawer .boss-picker select {
     width: 100%;
     min-width: 0;
-    font-size: 17px;
+    font-size: var(--text-body);
     text-transform: none;
     letter-spacing: 0;
 }

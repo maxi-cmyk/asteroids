@@ -1,0 +1,130 @@
+/* Attract Open (Borderless Cyan) design tokens: Jersey 10 pixel face, deep midnight indigo
+   void, translucent indigo panes with crisp top/bottom cyan scan-rules, gold focus, solid
+   cyan equipped fills, and hot-pink accents. */
+
+@font-face {
+    font-family: 'Jersey 10';
+    src: url('../assets/fonts/Jersey10-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Pixelify Sans';
+    src: url('../assets/fonts/PixelifySans-Variable.woff2') format('woff2');
+    font-weight: 400 700;
+    font-display: swap;
+}
+
+:root {
+    /* Typography: Jersey 10 everywhere. Pixelify Sans is kept only as a fallback. */
+    --font-display: 'Jersey 10', 'Pixelify Sans', ui-monospace, Consolas, monospace;
+    --font-prose: var(--font-display);
+    --font-body: var(--font-display);
+
+    --text-display: 72px;
+    --text-section: 40px;
+    --text-label: 28px;
+    --text-body: 21px;
+    --text-small: 18px;
+
+    /* Legacy size aliases */
+    --size-heading: var(--text-display);
+    --size-menu: var(--text-section);
+    --size-label: var(--text-label);
+    --size-body: var(--text-body);
+    --size-small: var(--text-small);
+
+    /* Spacing */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 16px;
+    --space-4: 24px;
+    --space-5: 36px;
+
+    /* Crisp pixel corners */
+    --r-panel: 0;
+    --r-card: 0;
+    --r-control: 0;
+    --r-pill: 0;
+
+    /* Deep indigo space & translucent indigo panes */
+    --bg-void: #05041a;
+    --bg-page: #020110;
+    --bg-surface: rgba(11, 8, 48, 0.78);
+    --bg-surface-solid: #0b0830;
+    --bg-surface-alt: #1b1450;
+    --bg-scrim: rgba(2, 1, 16, 0.84);
+
+    /* Cyan scan-rules */
+    --border-subtle: rgba(56, 224, 255, 0.22);
+    --border-default: rgba(56, 224, 255, 0.45);
+    --border-strong: #38e0ff;
+
+    /* Ink */
+    --ink-primary: #eef8ff;
+    --ink-secondary: #c8c3f5;
+    --ink-muted: #a09be0;
+    --ink-locked: #5a54a6;
+    --ink-disabled: #4a4490;
+
+    /* Gold selection / focus */
+    --accent-amber: #ffd36b;
+    --accent-amber-hover: #ffe294;
+    --accent-amber-ink: #05041a;
+    --accent-amber-well: rgba(255, 211, 107, 0.14);
+    --accent-amber-border: rgba(255, 211, 107, 0.65);
+
+    /* Hot pink hearts & highlights */
+    --accent-magenta: #ff4fa8;
+
+    /* Electric cyan primary structure & equipped fills */
+    --accent-cyan: #38e0ff;
+    --accent-cyan-ink: #05041a;
+    --accent-cyan-well: rgba(56, 224, 255, 0.12);
+    --accent-cyan-border: rgba(56, 224, 255, 0.5);
+    --accent-blue: #2f6bff;
+
+    /* Clean pixel shadows & upright geometry (no tilted slabs) */
+    --shadow-select: 0 3px 0 #1b1450;
+    --shadow-panel: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    --shadow-text: 0 2px 0 #020110;
+    --shadow-title: 0 3px 0 #1b1450;
+    --skew: 0deg;
+    --slab-inset: 0;
+
+    --accent-danger: #ff4fa8;
+    --accent-danger-border: rgba(255, 79, 168, 0.65);
+    --accent-danger-fill: rgba(255, 79, 168, 0.16);
+
+    --focus-ring: #ffd36b;
+
+    /* Smooth button & card transitions */
+    --ease-ui: cubic-bezier(0.22, 1, 0.36, 1);
+    --dur-ui: 160ms;
+
+    /* Legacy token aliases */
+    --background: var(--bg-void);
+    --surface: var(--bg-surface);
+    --surface-raised: var(--bg-surface-alt);
+    --ink: var(--ink-primary);
+    --muted: var(--ink-secondary);
+    --edge: var(--border-subtle);
+    --accent: var(--accent-amber);
+    --accent-fill: var(--accent-amber-well);
+    --danger: var(--accent-danger);
+    --danger-fill: var(--accent-danger-fill);
+    --focus: var(--focus-ring);
+
+    /* Deep indigo veil over region sky backdrops */
+    --screen-veil: linear-gradient(
+        180deg,
+        rgba(2, 1, 16, 0.86) 0%,
+        rgba(10, 6, 48, 0.68) 60%,
+        rgba(27, 20, 80, 0.52) 100%
+    );
+
+    color-scheme: dark;
+    font-family: var(--font-prose);
+    font-size: var(--text-body);
+}

@@ -7,6 +7,7 @@ import { PixelRenderer, loadArt } from '../render/renderer.mjs';
 import { createCoopScreen } from '../screens/coop.mjs';
 import { createHangarScreen } from '../screens/hangar/hangar.mjs';
 import { createHelpScreen } from '../screens/help.mjs';
+import { createEndlessPicker } from '../screens/endless-picker.mjs';
 import { createLevelsScreen } from '../screens/levels.mjs';
 import { createModeScreen } from '../screens/mode.mjs';
 import { createRecordsActions } from '../screens/records/records-actions.mjs';
@@ -124,6 +125,13 @@ export class App {
             activeProfile,
             pick: (level) => this.chooseLevel(level),
         });
+        this.endlessPicker = createEndlessPicker({
+            getRuntime: () => this.runtime,
+            activeProfile,
+            getPilots: () => this.modeScreen.pilots,
+            getMax: () => this.modeScreen.startPrestige(),
+            pick: (prestige) => this.chooseEndless(prestige),
+        });
         this.coopScreen = createCoopScreen({
             input: this.coopInput,
             getPads: () => this.input.connectedPads(),
@@ -177,6 +185,20 @@ export class App {
         this.pendingLevel = 0;
         this.coopInput.live = false;
         this.launch.begin(() => this.navigation.startLevel(level), { level });
+    }
+    chooseEndless(prestige) {
+        this.pendingLevel = 0;
+        this.pendingStartPrestige = prestige;
+        if (this.modeScreen.pilots === 2) {
+            this.navigation.lobbyFrom = 'mode';
+            this.coopScreen.reset();
+            this.navigation.request('lobby');
+            return;
+        }
+        this.coopInput.live = false;
+        this.launch.begin(() => this.navigation.start(false, { startPrestige: prestige }), {
+            startPrestige: prestige,
+        });
     }
     // Next level: straight back in with the same pilots, no warp.
     runLevel(level) {

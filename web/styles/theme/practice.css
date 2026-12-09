@@ -1,11 +1,10 @@
-/* ---- Practice: a quiet tag instead of a panel -------------------------------
-   Score, lives and wave mean nothing in practice, so the HUD shows only a
-   PRACTICE tag and a note that fades after a few seconds. The tools (reset
-   targets, try pickups, end practice) live in the Pause menu. */
+/* Practice HUD tags, drills screen, and in-game tools drawer (Minimalist Indie Arcade). */
+
 .practice-tag,
 .practice-note {
     display: none;
 }
+
 body[data-practice='true']:is([data-screen='play'], [data-screen='pause']):not([data-coop='true'])
     .hud
     .hud-group,
@@ -14,21 +13,20 @@ body[data-practice='true']:is([data-screen='play'], [data-screen='pause']):not([
     .score {
     display: none;
 }
+
 body[data-practice='true']:is([data-screen='play'], [data-screen='pause']):not([data-coop='true'])
     .practice-tag {
     display: inline-block;
     grid-column: 1;
     justify-self: start;
     align-self: start;
-    padding: 2px 12px 1px;
-    border: 1px solid #ffbe6e;
-    color: #ffbe6e;
+    color: var(--accent-amber);
     font-family: var(--font-display);
     font-size: 22px;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    background: #ffbe6e1f;
 }
+
 body[data-practice='true']:is([data-screen='play'], [data-screen='pause']):not([data-coop='true'])
     .practice-note {
     display: block;
@@ -36,11 +34,12 @@ body[data-practice='true']:is([data-screen='play'], [data-screen='pause']):not([
     justify-self: center;
     align-self: start;
     padding-top: 4px;
-    color: #cdb6f0;
-    font-size: var(--size-small);
+    color: var(--ink-secondary);
+    font-size: var(--text-small);
     white-space: nowrap;
     animation: practice-note 6s ease forwards;
 }
+
 @keyframes practice-note {
     0%,
     70% {
@@ -50,216 +49,201 @@ body[data-practice='true']:is([data-screen='play'], [data-screen='pause']):not([
         opacity: 0;
     }
 }
+
 .practice-tools[hidden] {
     display: none;
 }
+
 .practice-tools {
     margin: 8px 0;
-    padding: 6px 0;
-    border-top: 1px solid #3a2a64;
-    border-bottom: 1px solid #3a2a64;
-}
-.practice-tools button {
-    min-height: 40px;
-    font-size: clamp(22px, 2vw, 28px);
-}
-.pause-menu #endPractice {
-    color: #ffd68c;
-}
-.pause-menu {
-    max-height: 96%;
-    overflow-y: auto;
-}
-body[data-practice='true'] .pause-menu h2 {
-    margin-bottom: 8px;
-    font-size: clamp(32px, 4vw, 48px);
-}
-body[data-practice='true'] .pause-menu button {
-    min-height: 36px;
-    font-size: clamp(22px, 2vw, 28px);
-}
-.pause-menu {
-    scrollbar-width: none;
-}
-.pause-menu::-webkit-scrollbar {
-    display: none;
+    padding: 8px 0;
+    border-top: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
 }
 
-/* ---- Practice pickups: HUD toggles --------------------------------------------
-   Multishot and 2× fire switch on and off from the lower HUD; both can run at once. */
+.pause-menu #endPractice {
+    color: var(--accent-amber);
+}
+
 .combat-hud > .practice-toggles {
     display: none;
 }
+
 body[data-practice='true']:is([data-screen='play'], [data-screen='pause']):not([data-coop='true'])
     .practice-toggles {
     display: inline-flex;
-    gap: 8px;
+    gap: 14px;
     pointer-events: auto;
 }
+
 .practice-toggles button {
-    min-height: 0;
-    padding: 1px 10px 0;
-    border: 1px solid #5a4a8a;
-    background: #1a1236aa;
-    color: #cdb6f0;
+    min-height: 26px;
+    padding: 2px 4px;
+    color: var(--ink-muted);
     font-family: var(--font-display);
-    font-size: var(--size-label);
-    letter-spacing: 0.08em;
+    font-size: 18px;
     text-transform: uppercase;
-    cursor: pointer;
-}
-.practice-toggles button[aria-pressed='true'] {
-    border-color: #ffbe6e;
-    background: #ffbe6e26;
-    color: #ffbe6e;
 }
 
-/* ---- Practice range (nextSteps.md H3) -----------------------------------------
-   The drill list is its own screen; the tools drawer slides over the right of the
-   field and the run waits while it is open. */
+.practice-toggles button[aria-pressed='true'] {
+    color: var(--accent-amber);
+    border-bottom: 2px solid var(--accent-amber);
+}
+
+/* ---- Practice Drills (open columns, zero boxes) ---- */
 .practice-drills {
-    padding: clamp(16px, 3.4vh, 36px) clamp(18px, 5vw, 64px);
+    padding: 16px clamp(28px, 5vw, 72px) 20px;
     border: 0;
-    background: var(--menu-veil, linear-gradient(#0a0518d9, #0a0518f0)),
+    background: var(--menu-veil, var(--screen-veil)),
         var(--menu-backdrop, url('../../assets/home-scene.png') center / cover);
     image-rendering: pixelated;
 }
+
 .practice-drills:not([hidden]) {
     display: flex;
     flex-direction: column;
-    gap: clamp(10px, 2vh, 20px);
+    gap: 24px;
     overflow: auto;
 }
+
 .practice-drills > h1 {
     margin: 0;
-    font-size: clamp(28px, 3.6vw, 46px);
-    color: #ffd68c;
+    font-size: var(--text-display);
+    color: var(--ink-primary);
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border-subtle);
 }
+
 .drills-lede {
     margin: 0;
-    color: #cdb6f0;
+    color: var(--ink-secondary);
 }
+
 .drill-list {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(10px, 1.6vw, 22px);
+    gap: 28px 36px;
 }
+
 .drill-card {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 6px;
-    min-height: 96px;
-    padding: 14px 16px;
+    padding: 8px 0 16px;
     text-align: left;
-    background: #0e0624d9;
-    border: 1px solid #3a2a64;
-    color: #aa8cd2;
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid var(--border-subtle);
+    color: var(--ink-secondary);
+    font-family: var(--font-prose);
 }
+
 .drill-card strong {
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: clamp(20px, 2vw, 28px);
-    color: #ffe9c4;
+    font-size: 30px;
+    color: var(--ink-primary);
 }
+
 .drill-card span {
-    font-size: var(--size-body);
+    font-size: var(--text-body);
+    line-height: 1.5;
 }
-.drill-card[aria-current='true'] {
-    border-color: #be96e6;
-}
+
+.drill-card[aria-current='true'],
 .drill-card:hover:not(:disabled),
 .drill-card:focus {
-    background: #160a34e6;
-    border-color: #ffbe6e;
-    box-shadow: 0 0 0 1px #ffbe6e;
-    outline: 1px solid transparent;
+    border-bottom-color: var(--accent-amber);
 }
+
 .drills-foot {
+    margin-top: auto;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px 18px;
-    color: #aa8cd2;
+    gap: 12px 28px;
+    padding: 16px 0 0;
+    border-top: 1px solid var(--border-subtle);
+    color: var(--ink-secondary);
 }
+
 .drills-foot label {
     display: flex;
     align-items: center;
     gap: 10px;
-    color: #be96e6;
-}
-.drills-foot p {
-    margin: 0;
-}
-@media (max-width: 700px) {
-    .drill-list {
-        grid-template-columns: minmax(0, 1fr);
-    }
+    color: var(--ink-primary);
 }
 
+.drills-foot p {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: var(--text-small);
+}
+
+/* ---- In-game Practice Drawer ---- */
 .practice-drawer {
     position: absolute;
     z-index: 6;
     top: 0;
     right: 0;
     bottom: 0;
-    width: min(46%, 420px);
+    width: min(42%, 380px);
     overflow-y: auto;
-    padding: 10px 14px 12px;
-    background: #0a0518f2;
-    border-left: 1px solid #5a3c98;
-    color: #cdb6f0;
-    font-size: var(--size-small);
-    scrollbar-color: #5a3c98 #0e0624;
+    padding: 16px 20px;
+    background: rgba(8, 8, 10, 0.94);
+    border-left: 1px solid var(--border-subtle);
+    color: var(--ink-secondary);
+    font-size: var(--text-small);
 }
+
 .practice-drawer[hidden] {
     display: none;
 }
+
 .practice-drawer header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    padding-bottom: 10px;
 }
+
 .practice-drawer h2 {
     margin: 0;
-    font-size: clamp(18px, 2cqw, 24px);
-    color: #ffd68c;
+    font-size: 24px;
+    color: var(--ink-primary);
 }
+
 .practice-drawer h3 {
-    margin: 10px 0 4px;
+    margin: 14px 0 6px;
+    color: var(--accent-amber);
 }
+
 .practice-drawer section {
-    border-top: 1px solid #3a2a64;
+    border-top: 1px solid var(--border-subtle);
+    padding-top: 8px;
 }
+
 .drawer-fields {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
-    margin: 4px 0;
+    gap: 8px;
+    margin: 6px 0;
 }
+
 .practice-drawer button,
 .practice-drawer select {
     min-height: 30px;
     padding: 2px 8px;
-    font-size: var(--size-small);
+    font-size: var(--text-small);
 }
+
 .practice-drawer .drawer-fields label {
     display: flex;
     align-items: center;
     gap: 6px;
-}
-.practice-drawer :disabled {
-    opacity: 0.45;
-}
-@media (prefers-reduced-motion: no-preference) {
-    .practice-drawer:not([hidden]) {
-        animation: drawer-in 0.14s ease-out;
-    }
-}
-@keyframes drawer-in {
-    from {
-        transform: translateX(24px);
-        opacity: 0;
-    }
 }

@@ -1,0 +1,412 @@
+/* Hangar: D. Attract Open — translucent indigo ship stage with top/bottom cyan scan-rules,
+   gold ship title, upright segmented cyan stat bars, solid cyan equipped weapon tiles, and
+   gold focus. */
+
+.utility-view.hangar {
+    padding: 20px clamp(28px, 5vw, 72px) 20px;
+    padding-inline: max(clamp(28px, 5vw, 72px), calc((100% - 1360px) / 2));
+}
+
+.utility-view.hangar:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(14px, 2.4vh, 24px);
+}
+
+.hangar-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.hangar-header h1 {
+    margin: 0;
+    color: var(--accent-cyan);
+    font-size: clamp(52px, 8vh, 76px);
+    font-weight: 400;
+    line-height: 1;
+    text-shadow: var(--shadow-title);
+    transform: none;
+}
+
+.hangar-pilots {
+    display: flex;
+    gap: 20px;
+}
+
+.hangar-pilots button {
+    padding: 4px 6px 4px;
+    font-size: var(--text-label);
+    color: var(--ink-muted);
+    border-bottom: 2px solid transparent;
+}
+
+.hangar-pilots button[aria-pressed='true'] {
+    color: var(--accent-amber);
+    border-bottom-color: var(--accent-amber);
+}
+
+/* ---- The ship stage pane (borderless cyan scan-rules) ---- */
+.hangar-ship {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    flex: 1 0 auto;
+    background: var(--bg-surface);
+    border-top: 2px solid var(--accent-cyan);
+    border-bottom: 2px solid var(--border-default);
+    box-shadow: var(--shadow-panel);
+}
+
+.hangar-carousel {
+    position: relative;
+    min-height: 200px;
+    margin: 12px;
+    overflow: hidden;
+    background: rgba(5, 4, 26, 0.62);
+}
+
+#hangarStage {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    object-fit: contain;
+    background: transparent;
+    outline: 0;
+    image-rendering: pixelated;
+}
+
+.hangar-tag {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    z-index: 2;
+    padding: 1px 10px 0;
+    background: var(--accent-cyan);
+    color: var(--accent-cyan-ink);
+    font-size: var(--text-body);
+}
+
+.hangar-tag[data-state='preview'] {
+    background: rgba(27, 20, 80, 0.88);
+    color: var(--ink-secondary);
+    border-bottom: 2px solid var(--border-default);
+}
+
+.hangar-tag[data-state='locked'] {
+    background: rgba(11, 8, 48, 0.85);
+    color: var(--ink-locked);
+}
+
+.hangar-count {
+    position: absolute;
+    bottom: 10px;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    color: var(--ink-muted);
+    font-size: var(--text-body);
+    text-align: center;
+}
+
+.hangar-arrow {
+    position: absolute;
+    top: calc(50% - 22px);
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    background: rgba(11, 8, 48, 0.72);
+    border-bottom: 2px solid var(--accent-cyan);
+    color: var(--accent-cyan);
+}
+
+.hangar-arrow:is(:hover:not(:disabled), :focus) {
+    background: var(--accent-amber);
+    border-bottom-color: var(--accent-amber);
+    color: var(--accent-amber-ink);
+}
+
+.hangar-arrow.previous {
+    left: 10px;
+}
+
+.hangar-arrow.next {
+    right: 10px;
+}
+
+.hangar-arrow svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+}
+
+.hangar-arrow:disabled {
+    opacity: 0.35;
+}
+
+.loadout-range {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    margin: 0;
+    background: var(--bg-void);
+}
+
+.loadout-range canvas {
+    width: 100%;
+    height: calc(100% - 28px);
+    aspect-ratio: auto;
+    object-fit: contain;
+    outline: 0;
+}
+
+.loadout-range figcaption {
+    color: var(--ink-muted);
+    font-size: var(--text-small);
+    text-align: center;
+}
+
+.hangar-selection {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    padding: 18px 26px 18px 16px;
+}
+
+#hangarName {
+    margin: 0;
+    color: var(--accent-amber);
+    font-family: var(--font-display);
+    font-size: clamp(46px, 7.6vh, 74px);
+    font-weight: 400;
+    line-height: 0.92;
+    text-shadow: 0 3px 0 #020110;
+}
+
+#hangarBlurb {
+    margin: 0;
+    color: var(--ink-secondary);
+    font-size: var(--text-body);
+}
+
+.hangar-stats {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+}
+
+.hangar-stats div {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    align-items: center;
+}
+
+.hangar-stats dt {
+    color: var(--ink-secondary);
+    font-size: var(--text-body);
+}
+
+.hangar-stats dd {
+    display: grid;
+    grid-template-columns: 1fr 76px;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+}
+
+.hangar-stats b {
+    color: var(--ink-muted);
+    font-size: var(--text-small);
+    font-weight: 400;
+    text-align: right;
+}
+
+.hangar-bar {
+    display: flex;
+    gap: 4px;
+}
+
+.hangar-bar i {
+    flex: 1;
+    height: 12px;
+    background: rgba(47, 107, 255, 0.28);
+    transform: none;
+}
+
+.hangar-bar i[data-on='true'] {
+    background: var(--accent-cyan);
+}
+
+.hangar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+    margin-top: auto;
+}
+
+.hangar-paints {
+    display: flex;
+    gap: 10px;
+    margin-right: auto;
+}
+
+.hangar-paints button {
+    width: 24px;
+    height: 24px;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: var(--paint);
+    font-size: 0;
+}
+
+.hangar-paints button[aria-pressed='true'] {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+    background: var(--paint);
+}
+
+.hangar-paints button:is(:hover, :focus) {
+    outline: 2px solid var(--accent-amber);
+    outline-offset: 2px;
+    background: var(--paint);
+}
+
+.hangar-actions > button {
+    padding: 6px 14px 4px;
+    font-size: var(--text-label);
+    white-space: nowrap;
+    background: var(--accent-cyan-well);
+    border-bottom: 2px solid var(--accent-cyan);
+    color: var(--ink-primary);
+}
+
+.hangar-actions > button.primary,
+.hangar-actions > button:is(:hover:not(:disabled), :focus) {
+    background: var(--accent-amber);
+    border-bottom-color: var(--accent-amber);
+    color: var(--accent-amber-ink);
+    text-shadow: none;
+}
+
+.hangar-legacy summary {
+    color: var(--ink-muted);
+    font-size: var(--text-small);
+    cursor: pointer;
+}
+
+.hangar-bay {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin-top: 6px;
+}
+
+.hangar-bay button {
+    padding: 2px 6px 0;
+    font-size: var(--text-small);
+}
+
+/* ---- Weapon rows ---- */
+.hangar-weapons {
+    display: grid;
+    grid-template-columns: 120px repeat(6, minmax(0, 1fr));
+    align-items: center;
+    gap: 12px;
+}
+
+.hangar-row-label {
+    color: var(--accent-cyan);
+    font-size: var(--text-label);
+}
+
+.hangar-row {
+    display: contents;
+}
+
+.hangar-weapons .hangar-weapon {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    height: clamp(72px, 11vh, 90px);
+    padding: 8px 4px 6px;
+    background: rgba(11, 8, 48, 0.72);
+    border: 0;
+    border-bottom: 2px solid var(--accent-blue);
+    color: var(--ink-primary);
+    text-shadow: none;
+    transition:
+        color var(--dur-ui) var(--ease-ui),
+        background-color var(--dur-ui) var(--ease-ui),
+        border-color var(--dur-ui) var(--ease-ui),
+        transform var(--dur-ui) var(--ease-ui);
+}
+
+.hangar-weapon canvas {
+    flex: 1 1 auto;
+    width: auto;
+    min-height: 0;
+    aspect-ratio: 1;
+    background: transparent;
+    outline: 0;
+    image-rendering: pixelated;
+}
+
+.hangar-weapon-name {
+    font-size: var(--text-small);
+    white-space: nowrap;
+}
+
+/* Equipped weapon tile: solid electric cyan with dark indigo ink */
+.hangar-weapons .hangar-weapon[aria-pressed='true'],
+.hangar-weapons .hangar-weapon[aria-pressed='true'] * {
+    color: var(--accent-cyan-ink);
+}
+
+.hangar-weapons .hangar-weapon[aria-pressed='true'] {
+    background: var(--accent-cyan);
+    border-bottom-color: var(--accent-cyan);
+    color: var(--accent-cyan-ink);
+}
+
+.hangar-weapons .hangar-weapon:is(:hover:not(:disabled):not([data-locked='true']), :focus) {
+    background: var(--accent-amber-well);
+    border-bottom-color: var(--accent-amber);
+    color: var(--accent-amber);
+    outline: 0;
+    transform: translateY(-2px);
+}
+
+.hangar-weapons .hangar-weapon[aria-pressed='true']:is(:hover, :focus) {
+    background: var(--accent-cyan);
+    border-bottom-color: var(--accent-amber);
+    color: var(--accent-cyan-ink);
+}
+
+.hangar-weapons .hangar-weapon[data-locked='true'] {
+    background: rgba(11, 8, 48, 0.35);
+    border-bottom-color: var(--bg-surface-alt);
+    color: var(--ink-locked);
+}
+
+.hangar-weapons .hangar-weapon[data-locked='true'] canvas {
+    filter: brightness(0) invert(0.2);
+}
+
+.hangar-note {
+    margin: 0;
+    min-height: 1.2em;
+    color: var(--ink-secondary);
+    font-size: var(--text-body);
+}

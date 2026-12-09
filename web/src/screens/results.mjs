@@ -5,6 +5,7 @@ import { regionForWave } from '../render/regions.mjs';
 import { formatWave } from '../render/rocks-data.mjs';
 import { bossNames } from '../boss/scene.mjs';
 import { LEVELS, STAR_BITS, clock, starCount } from '../state/campaign-data.mjs';
+import { actLevel } from '../state/act-level.mjs';
 
 export function renderResultsScreen({
     results,
@@ -103,7 +104,7 @@ let shownLevel = null;
 function renderLevelResult(result, update) {
     const facts = result.levelRun;
     const coop = !!result.players;
-    update(element('personalBest'), `Act 1 Level ${facts.level}`);
+    update(element('personalBest'), actLevel(facts.level));
     update(element('levelOutcome'), facts.cleared ? 'LEVEL CLEARED!' : 'LEVEL FAILED');
     const remaining = facts.livesRemaining.reduce((total, lives) => total + lives, 0);
     update(element('levelTime'), `Time ${clock(facts.cleared ? facts.timeMs : result.elapsedMs)}`);

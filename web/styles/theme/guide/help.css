@@ -1,223 +1,394 @@
-/* How to Play: sections, pickups and the buttons both guide screens share. Imported second by
-   styles/theme/guide.css. */
+/* How to Play: Boxless 5-Slide Editorial Manual (Minimalist Indie Arcade).
+   Zero bordered cards, zero code pills, bare gold-underlined chapter tabs.
+   Preserves .pickup-icon[data-pickup='...'] sprite coordinates verified by guide-ui.test.mjs. */
 
-/* ---- How to Play ---------------------------------------------------------- */
-.utility-view[data-view='help'] .help-layout {
-    display: grid;
-    grid-template-columns: minmax(220px, 0.85fr) minmax(0, 1.25fr);
-    gap: clamp(14px, 2.4vw, 32px);
+.utility-view[data-view='help'].help-briefing {
+    padding: 12px max(clamp(28px, 5vw, 72px), calc((100% - var(--guide-w)) / 2)) 16px;
+}
+
+.utility-view[data-view='help'] .help-head {
     width: 100%;
-    max-width: var(--guide-w);
-    margin-inline: auto;
-    align-items: start;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border-subtle);
 }
-.utility-view[data-view='help'] .help-controls {
-    padding: clamp(14px, 2.4vh, 24px) clamp(14px, 2vw, 24px);
-    background: #0e0624c7;
-    border: 1px solid #3a2a64;
+
+.utility-view[data-view='help'] .help-head h1 {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    width: auto;
+    font-size: var(--text-display);
+    color: var(--ink-primary);
 }
+
+.utility-view[data-view='help'] .help-tabs {
+    display: flex;
+    align-items: baseline;
+    gap: 28px;
+}
+
+.utility-view[data-view='help'] .help-tabs button {
+    min-height: 0;
+    padding: 0 0 8px;
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    color: var(--ink-muted);
+    font-family: var(--font-display);
+    font-size: 26px;
+    letter-spacing: 0.03em;
+}
+
+.utility-view[data-view='help'] .help-tabs button:hover {
+    color: var(--ink-primary);
+    border-bottom-color: var(--border-strong);
+}
+
+.utility-view[data-view='help'] .help-tabs button[aria-selected='true'] {
+    color: var(--ink-primary);
+    border-bottom-color: var(--accent-amber);
+}
+
+/* ---- Open Stage ---- */
+.utility-view[data-view='help'] .help-stage {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    min-height: 0;
+}
+
+.utility-view[data-view='help'] .help-slide {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    animation: help-slide-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.utility-view[data-view='help'] .help-slide[hidden] {
+    display: none;
+}
+
+@keyframes help-slide-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.utility-view[data-view='help'] .col-label {
+    margin: 0 0 14px;
+    font-family: var(--font-body);
+    font-size: var(--text-small);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+}
+
 .utility-view[data-view='help'] h2 {
     margin: 0 0 8px;
     padding: 0;
     border: 0;
-    color: #ffe9c4;
+    color: var(--ink-primary);
     font-family: var(--font-display);
-    font-size: var(--size-menu);
+    font-size: 32px;
     font-weight: 400;
-    letter-spacing: 0.04em;
 }
-.utility-view[data-view='help'] .help-controls #helpDevice {
-    margin: 0 0 12px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid #3a2a64;
-    color: #be96e6;
-    font-size: var(--size-small);
-}
-.utility-view[data-view='help'] .binding-list {
-    grid-template-columns: minmax(90px, 0.8fr) minmax(0, 1.2fr);
-    column-gap: 14px;
-    row-gap: 0;
+
+.utility-view[data-view='help'] .help-slide p,
+.utility-view[data-view='help'] .help-slide li {
     margin: 0;
-    line-height: 1.3;
+    font-family: var(--font-prose);
+    font-size: var(--text-body);
+    line-height: 1.6;
+    color: var(--ink-secondary);
+    max-width: 52ch;
 }
+
+.utility-view[data-view='help'] .help-slide strong {
+    color: var(--ink-primary);
+    font-weight: 600;
+}
+
+/* ---- Slide 1: Controls & Flight ---- */
+.utility-view[data-view='help'] .slide-split {
+    display: grid;
+    grid-template-columns: minmax(340px, 430px) minmax(0, 1fr);
+    gap: clamp(40px, 6vw, 88px);
+    align-items: start;
+}
+
+.utility-view[data-view='help'] .binding-list {
+    display: grid;
+    grid-template-columns: minmax(120px, 0.8fr) minmax(0, 1.2fr);
+    column-gap: 16px;
+    margin: 0;
+}
+
 .utility-view[data-view='help'] .binding-list dt,
 .utility-view[data-view='help'] .binding-list dd {
-    padding: 7px 0;
-    border-bottom: 1px solid #2a1c4c;
+    padding: 11px 0;
+    margin: 0;
+    border-bottom: 1px solid var(--border-subtle);
 }
+
 .utility-view[data-view='help'] .binding-list dt {
-    color: #aa8cd2;
-    font-family: var(--font-display);
-    font-size: var(--size-label);
-    letter-spacing: 0.04em;
+    font-family: var(--font-prose);
+    font-size: var(--text-body);
+    color: var(--ink-secondary);
 }
+
 .utility-view[data-view='help'] .binding-list dd {
-    color: #ffbe6e;
-    font-size: var(--size-body);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    color: var(--accent-amber);
+    text-align: right;
 }
-.utility-view[data-view='help'] .help-guide {
+
+.utility-view[data-view='help'] .slide-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+}
+
+.utility-view[data-view='help'] .brief-item {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 10px;
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
 }
-.utility-view[data-view='help'] .help-card {
-    --tone: #be96e6;
-    position: relative;
-    padding: 10px 14px 10px 46px;
-    background: #0e0624c7;
-    border: 1px solid #3a2a64;
-    border-left: 2px solid var(--tone);
-}
-.utility-view[data-view='help'] .help-card::before {
-    content: '';
-    position: absolute;
-    left: 14px;
-    top: 12px;
-    width: 21px;
-    height: 21px;
+
+.utility-view[data-view='help'] .brief-glyph {
+    margin-top: 6px;
+    width: 22px;
+    height: 22px;
     background: var(--glyph, none) center / contain no-repeat;
     image-rendering: pixelated;
 }
-.utility-view[data-view='help'] .help-card[data-tone='flight'] {
-    --tone: #ffbe6e;
+
+.utility-view[data-view='help'] .brief-item[data-tone='flight'] {
     --glyph: url('../../../assets/ui/chevron.png');
 }
-.utility-view[data-view='help'] .help-card[data-tone='laser'] {
-    --tone: #ffc86e;
+
+.utility-view[data-view='help'] .brief-item[data-tone='laser'] {
     --glyph: url('../../../assets/ui/bolt.png');
 }
-.utility-view[data-view='help'] .help-card[data-tone='shield'] {
-    --tone: #78ebff;
+
+.utility-view[data-view='help'] .brief-item[data-tone='shield'] {
     --glyph: url('../../../assets/ui/shield.png');
 }
-.utility-view[data-view='help'] .help-card h2 {
-    margin-bottom: 2px;
-    font-size: var(--size-label);
-    color: var(--tone);
+
+.utility-view[data-view='help'] .coop-note {
+    padding-top: 18px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    gap: 20px;
+    font-size: var(--text-body);
+    color: var(--ink-muted);
 }
-.utility-view[data-view='help'] .help-card p {
-    margin: 0;
-    color: #cdb6f0;
-    font-size: var(--size-small);
-    line-height: 1.4;
+
+.utility-view[data-view='help'] .coop-note .p1 {
+    color: var(--accent-cyan);
 }
-/* Bosses: three one-line rules, no glyph. */
-.utility-view[data-view='help'] .help-bosses {
-    --tone: #ff9370;
-    padding-left: 14px;
+
+.utility-view[data-view='help'] .coop-note .p2 {
+    color: var(--accent-amber);
 }
-.utility-view[data-view='help'] .help-bosses::before {
-    display: none;
-}
-.utility-view[data-view='help'] .help-bosses ul {
+
+/* ---- Slide 2: Pickups & Loadouts ---- */
+.utility-view[data-view='help'] .pickup-grid {
     display: grid;
-    gap: 6px;
-    margin: 6px 0 0;
-    padding: 0;
-    list-style: none;
-    color: #cdb6f0;
-    font-size: var(--size-small);
-    line-height: 1.35;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 56px;
 }
-.utility-view[data-view='help'] .help-bosses li b {
-    color: #ffe9c4;
-    font-family: var(--font-display);
-    font-weight: 400;
-    margin-right: 6px;
-}
-/* Pickups: the sprite from the atlas at 3x, beside what it does. --ax/--ay mirror sprites.json. */
-.utility-view[data-view='help'] .help-pickups {
-    --tone: #ff82c8;
-    padding-left: 14px;
-}
-.utility-view[data-view='help'] .help-pickups::before {
-    display: none;
-}
-.utility-view[data-view='help'] .help-pickups ul {
+
+.utility-view[data-view='help'] .pickup-item {
     display: grid;
-    gap: 8px;
-    margin: 6px 0 0;
-    padding: 0;
-    list-style: none;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
 }
-.utility-view[data-view='help'] .help-pickups li {
-    display: grid;
-    grid-template-columns: 36px minmax(0, 1fr);
-    column-gap: 12px;
-    align-items: center;
-    color: #cdb6f0;
-    font-size: var(--size-small);
-    line-height: 1.35;
-}
-.utility-view[data-view='help'] .help-pickups li b {
-    grid-column: 2;
-    color: #ffe9c4;
-    font-family: var(--font-display);
-    font-size: var(--size-label);
-    font-weight: 400;
-    letter-spacing: 0.04em;
-}
+
 .utility-view[data-view='help'] .pickup-icon {
-    grid-row: 1 / span 2;
-    grid-column: 1;
     width: 36px;
     height: 36px;
+    margin-top: 4px;
     background-image: url('../../../assets/sprites.png');
     background-size: 768px 1248px;
     background-position: calc(var(--ax) * -3px) calc(var(--ay) * -3px);
     image-rendering: pixelated;
 }
+
 .pickup-icon[data-pickup='multishot'] {
     --ax: 32;
     --ay: 352;
 }
+
 .pickup-icon[data-pickup='shield'] {
     --ax: 64;
     --ay: 352;
 }
+
 .pickup-icon[data-pickup='health'] {
     --ax: 96;
     --ay: 352;
 }
+
 .pickup-icon[data-pickup='double'] {
     --ax: 128;
     --ay: 352;
 }
+
+.utility-view[data-view='help'] .editorial-foot {
+    padding-top: 22px;
+    border-top: 1px solid var(--border-subtle);
+}
+
+/* ---- Slide 3: Bosses ---- */
+.utility-view[data-view='help'] .boss-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 34px 64px;
+}
+
+.utility-view[data-view='help'] .cue-hit {
+    color: #f08cc4;
+}
+
+.utility-view[data-view='help'] .cue-block {
+    color: var(--accent-amber);
+}
+
+/* ---- Slide 4: Modes & Stars ---- */
+.utility-view[data-view='help'] .modes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 44px;
+}
+
+.utility-view[data-view='help'] .star-rules {
+    margin: 6px 0 14px;
+    padding-left: 18px;
+    display: grid;
+    gap: 6px;
+}
+
+.utility-view[data-view='help'] .brief-foot {
+    font-size: var(--text-body);
+    color: var(--ink-muted);
+}
+
+/* ---- Slide 5: Endless & Prestige ---- */
+.utility-view[data-view='help'] .endless-intro {
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.utility-view[data-view='help'] .endless-intro p {
+    max-width: 74ch;
+}
+
+.utility-view[data-view='help'] .upgrades-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 36px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.utility-view[data-view='help'] .upgrade-col h3 {
+    margin: 0 0 4px;
+    font-family: var(--font-display);
+    font-size: 26px;
+    color: var(--accent-amber);
+}
+
+.utility-view[data-view='help'] .upgrade-col em {
+    margin-left: 8px;
+    font-style: normal;
+    font-family: var(--font-body);
+    font-size: var(--text-small);
+    color: var(--ink-muted);
+}
+
+.utility-view[data-view='help'] .upgrade-col p {
+    font-size: var(--text-body);
+    line-height: 1.5;
+}
+
+.utility-view[data-view='help'] .rocks-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px 28px;
+}
+
+.utility-view[data-view='help'] .rock-col {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.utility-view[data-view='help'] .rock-col b {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--ink-primary);
+}
+
+.utility-view[data-view='help'] .rock-col em {
+    font-style: normal;
+    font-family: var(--font-body);
+    font-size: var(--text-small);
+    letter-spacing: 0.06em;
+    color: var(--accent-cyan);
+}
+
+.utility-view[data-view='help'] .rock-col span {
+    font-size: var(--text-body);
+    line-height: 1.45;
+    color: var(--ink-secondary);
+}
+
+/* ---- Persistent Bare Footer Bar ---- */
+.utility-view[data-view='help'] .help-bar {
+    width: 100%;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.utility-view[data-view='help'] .help-pager {
+    display: inline-flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.utility-view[data-view='help'] #helpStep {
+    font-family: var(--font-display);
+    font-size: 22px;
+    color: var(--ink-muted);
+}
+
 .utility-view[data-view='help'] .help-actions {
     display: flex;
     align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
-}
-.utility-view[data-view='help'] .help-actions p {
-    margin: 0;
-    color: #8a76b0;
-    font-size: var(--size-small);
+    gap: 24px;
 }
 
-/* ---- Buttons on both screens: quiet violet, amber when it is the action ------ */
-.utility-view[data-view='help'] .primary,
-.utility-view[data-view='lobby'] .primary {
-    min-height: 40px;
-    padding: 6px 18px;
-    color: #ffe9c4;
-    background: #2a1450cc;
-    border: 1px solid #ffbe6e;
-    font-family: var(--font-display);
-    font-size: var(--size-menu);
-    letter-spacing: 0.06em;
-    box-shadow: none;
-}
-.utility-view[data-view='help'] .primary:hover:not(:disabled),
-.utility-view[data-view='lobby'] .primary:hover:not(:disabled),
-.utility-view[data-view='help'] .primary:focus,
-.utility-view[data-view='lobby'] .primary:focus {
-    color: #fff;
-    background: #3a1c70;
-    box-shadow: 0 0 14px #ff785a66;
-}
-.utility-view[data-view='lobby'] .primary:disabled {
-    color: #6d5a96;
-    background: transparent;
-    border-color: #3a2a64;
+.utility-view[data-view='help'] .help-actions p {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: var(--text-small);
 }

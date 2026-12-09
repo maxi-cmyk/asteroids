@@ -1,40 +1,49 @@
             <section data-view="mode" class="utility-view flight-mode" hidden inert>
-                <h1 tabindex="-1">Choose your flight</h1>
+                <h1 tabindex="-1">Game mode selection</h1>
                 <div class="mode-options">
                     <button id="campaignPlay" class="mode-card primary">
                         <canvas id="modeArtCampaign" width="192" height="108" aria-hidden="true"></canvas>
-                        <em>ACT 1 · SIX LEVELS</em>
                         <strong>Campaign</strong>
-                        <span id="campaignNote">Fly the six regions</span>
                     </button>
                     <button id="endlessPlay" class="mode-card" aria-disabled="true">
                         <canvas id="modeArtEndless" width="192" height="108" aria-hidden="true"></canvas>
-                        <em>NO END</em>
                         <strong>Endless</strong>
-                        <span id="endlessNote">Finish Act 1 to unlock</span>
                     </button>
                     <button id="practice" class="mode-card" disabled>
                         <canvas id="modeArtPractice" width="192" height="108" aria-hidden="true"></canvas>
-                        <em>NO LIVES LOST</em>
                         <strong>Practice</strong>
-                        <span>Targets, waves and bosses</span>
                     </button>
                 </div>
                 <div class="mode-foot">
                     <div class="mode-pilots" role="group" aria-label="Pilots">
-                        <button id="pilotsOne" type="button" aria-pressed="true">One pilot</button>
-                        <button id="pilotsTwo" type="button" aria-pressed="false">Two pilots · local co-op</button>
+                        <button id="pilotsOne" type="button" aria-pressed="true">1 pilot</button>
+                        <button id="pilotsTwo" type="button" aria-pressed="false">2 pilots</button>
                     </div>
-                    <label id="endlessStartWrap" class="mode-prestige" hidden>
-                        Start at
-                        <select id="endlessStartPrestige" aria-label="Endless starting prestige"></select>
-                    </label>
                     <button id="modeHangar" data-go="hangar">
                         <canvas id="modeHull" width="24" height="16" aria-hidden="true"></canvas>
-                        <b id="modeHullName">Vanguard</b>
+                        <span class="mode-ship">
+                            <b id="modeHullName">Vanguard</b>
+                            <small id="modeLoadout"></small>
+                        </span>
                         <u>Change ship</u>
                     </button>
-                    <p id="modeLoadout"></p>
-                    <p>Co-op: two controllers, or keyboard + controller.</p>
+                    <p class="mode-coop">Co-op: two controllers, or keyboard and controller.</p>
                 </div>
+                <dialog id="endlessPicker" class="endless-picker" aria-labelledby="endlessPickerTitle">
+                    <h2 id="endlessPickerTitle">Endless</h2>
+                    <label class="prestige-pick" for="prestigeRange">
+                        <span>Start at prestige</span>
+                        <b id="prestigeValue">0</b>
+                    </label>
+                    <input id="prestigeRange" type="range" min="0" max="0" step="1" value="0" />
+                    <ul class="prestige-facts">
+                        <li id="prestigeScore"></li>
+                        <li id="prestigeSectors"></li>
+                        <li id="prestigeBest"></li>
+                    </ul>
+                    <div class="actions">
+                        <button id="prestigeBack" type="button">Back</button>
+                        <button id="prestigeStart" type="button" class="primary">Launch</button>
+                    </div>
+                </dialog>
             </section>

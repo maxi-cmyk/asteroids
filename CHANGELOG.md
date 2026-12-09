@@ -1,7 +1,7 @@
 # Changelog
 
 Versions before v0.3 were never tagged. Their boundaries below come from the git history and
-the plan archives in `docs/nextSteps-*.archive.md`. The web build shows its version and commit
+the plan archives that were in `docs/nextSteps-*.archive.md` (in git history up to `213149f`). The web build shows its version and commit
 in Settings → About (`web/package.json`, `web/tools/build-info.mjs`).
 
 ## v0.4: the campaign (unreleased)

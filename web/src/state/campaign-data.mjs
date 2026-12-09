@@ -2,9 +2,10 @@
 // profile's progress is validated and merged. Pure: no storage, no DOM, no engine.
 import { ACT2_REGIONS, REGIONS } from '../render/regions.mjs';
 import { KINDS } from '../boss/scene.mjs';
+import { LEVELS_PER_ACT } from './act-level.mjs';
 
 export const CAMPAIGN_KEY = 'asteroids.web.campaign-v1';
-export const ACT1_LEVELS = 6;
+export const ACT1_LEVELS = LEVELS_PER_ACT;
 export const LEVEL_COUNT = 12;
 export const WAVES_PER_LEVEL = 5;
 

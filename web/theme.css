@@ -1,12 +1,13 @@
 /* Pixel identity, component theme and presentation, in cascade order. Each file keeps its
    place: later files deliberately override earlier ones. */
+@import './styles/tokens.css';
 @import './styles/theme/base.css';
 @import './styles/theme/panels.css';
 @import './styles/theme/playfield.css';
 @import './styles/theme/hud.css';
 @import './styles/theme/home.css';
 @import './styles/theme/hangar.css';
-@import './styles/theme/hangar-carousel.css';
+@import './styles/theme/hangar-screen.css';
 @import './styles/theme/settings.css';
 @import './styles/theme/refinements.css';
 @import './styles/theme/pause.css';
@@ -20,3 +21,4 @@
 @import './styles/theme/calibration.css';
 @import './styles/theme/selects.css';
 @import './styles/theme/wide.css';
+@import './styles/theme/flight.css';

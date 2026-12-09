@@ -1,96 +1,123 @@
-/* Panels: raised, square cards on the space-blue surface. */
-.utility-view,
-.home-menu,
-.pause-menu,
-dialog {
-    border: 2px solid var(--edge);
-    border-radius: 0;
-}
-.home-menu {
-    border-color: var(--edge);
-}
-.help-layout > section,
-[data-settings-panel] {
-    background: var(--background);
-    border: 2px solid var(--edge);
-    padding: var(--space-4);
-}
-[data-settings-panel] {
-    padding-right: var(--space-4);
-}
-.help-layout > section > h2:first-child {
-    margin-top: 0;
-}
-.help-layout h2 {
-    margin-top: var(--space-4);
-    padding-top: var(--space-3);
-    border-top: 2px dashed var(--edge);
-}
-.help-layout h2:first-child {
-    border-top: 0;
-    padding-top: 0;
+/* Full-bleed midnight-indigo shell with borderless cyan scan-rule chrome. */
+
+.app-shell {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    min-height: 540px;
+    padding: 0;
+    gap: 0;
+    background: linear-gradient(180deg, #020110 0%, #05041a 60%, #0a0630 85%, #1b1450 100%);
+    grid-template-rows: 52px minmax(0, 1fr) 36px;
 }
 
-.settings-tabs {
-    gap: var(--space-2);
-}
-.settings-footer {
-    align-items: center;
-}
-#settingsStatus {
-    font-size: var(--size-small);
-    margin-left: auto;
-}
-.shell-footer,
-.settings-footer,
-.settings-tabs {
-    border-color: var(--edge);
-}
 .shell-header {
+    padding: 0 clamp(24px, 5vw, 72px);
+    align-items: center;
+    gap: 14px;
+    background: transparent;
     border-bottom: 0;
 }
-#profileLabel {
-    font-size: var(--size-small);
-}
-#controller {
-    font-size: var(--size-small);
+
+.shell-header button {
+    min-height: 32px;
+    padding: 2px 8px;
+    font-size: 22px;
 }
 
-@media (max-width: 600px) {
-    .settings-tabs button {
-        font-size: var(--size-label);
-        padding: 6px 2px;
-    }
-    .utility-view > h1 {
-        font-size: 16px;
-    }
-    .home-menu h1 {
-        font-size: 16px;
-    }
-    .home-menu button {
-        font-size: var(--size-label);
-        min-height: 40px;
-    }
-    .help-layout > section,
-    [data-settings-panel] {
-        padding: var(--space-3);
-    }
-    #screenTitle {
-        font-size: var(--size-label);
-    }
+/* Header icons (sound, music, fullscreen): translucent indigo with 2px cyan bottom rule */
+.shell-header .icon-button {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+    padding: 0;
+    border: 0;
+    border-bottom: 2px solid var(--accent-cyan);
+    background: rgba(11, 8, 48, 0.65);
+    color: var(--ink-primary);
 }
-@media (max-height: 650px) {
-    .home-menu h1 {
-        font-size: 16px;
-    }
-    .home-menu button {
-        font-size: var(--size-label);
-        min-height: 34px;
-    }
-    .pause-menu {
-        padding: var(--space-3);
-    }
+
+.shell-header .icon-button:is(:hover:not(:disabled), :focus) {
+    color: var(--accent-amber-ink);
+    background: var(--accent-amber);
+    border-bottom-color: var(--accent-amber);
 }
+
+.shell-header .icon-button svg {
+    width: 18px;
+    height: 18px;
+    shape-rendering: crispEdges;
+}
+
+.shell-footer {
+    padding: 0 clamp(24px, 5vw, 72px);
+    background: transparent;
+    border-top: 1px solid var(--border-subtle);
+    font-size: var(--text-small);
+    color: var(--ink-muted);
+    gap: 16px;
+}
+
+body[data-screen='home'] .shell-footer {
+    border-top-color: transparent;
+}
+
+.shell-footer [data-go='developer'] {
+    margin-left: auto;
+}
+
+.dev-badge {
+    padding: 2px 8px 0;
+    border: 0;
+    border-radius: 0;
+    background: var(--accent-magenta);
+    color: var(--ink-primary);
+    font-family: var(--font-display);
+    font-size: var(--text-small);
+    letter-spacing: 0;
+    line-height: 1.1;
+}
+
+.utility-view {
+    border: 0;
+    border-radius: 0;
+    background: linear-gradient(180deg, #020110 0%, #05041a 60%, #0a0630 85%, #1b1450 100%);
+}
+
+/* Open panels across utility views */
+.help-layout > section,
+[data-settings-panel] {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+}
+
+.settings-tabs {
+    gap: 4px;
+    border: 0;
+}
+
+.settings-footer {
+    align-items: center;
+    border-top: 1px solid var(--border-subtle);
+}
+
+#settingsStatus {
+    font-size: var(--text-small);
+    color: var(--ink-muted);
+    margin-left: auto;
+}
+
+#profileLabel,
+#controller {
+    font-size: var(--text-small);
+    color: var(--ink-muted);
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

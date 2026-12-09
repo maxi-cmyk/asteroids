@@ -1,222 +1,167 @@
-/* ---- Results ----------------------------------------------------------------
-   A big glowing score, one line of context, then six quiet stats on thin rules.
-   Sized in container units so it scales with the playfield. The HUD steps aside. */
+/* Results overlay: Minimalist Indie Arcade (open typography on deep warm scrim, zero nested boxes). */
+
 body[data-results='true'] .console .hud,
 body[data-results='true'] .console .combat-hud {
     visibility: hidden;
 }
+
 .screen .run-summary {
     align-items: center;
-    padding: clamp(14px, 3.4cqw, 40px);
-    background: radial-gradient(ellipse at 50% 38%, #1c0c40e6 0%, #0a0518f0 62%, #070312f5 100%);
+    padding: clamp(20px, 4cqw, 48px);
+    background: rgba(5, 4, 26, 0.92);
     text-align: center;
+    scrollbar-width: none;
 }
+
+.screen .run-summary::-webkit-scrollbar {
+    display: none;
+}
+
 .screen .run-summary .run-summary-content {
-    width: min(100%, 860px);
+    width: min(100%, 820px);
     margin: auto;
-    animation: result-rise 0.45s ease-out both;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    animation: result-rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
 @keyframes result-rise {
     from {
         opacity: 0;
-        transform: translateY(14px);
+        transform: translateY(12px);
     }
     to {
         opacity: 1;
         transform: none;
     }
 }
+
 .screen .run-summary #personalBest {
-    margin: 0 0 clamp(2px, 1cqw, 10px);
-    font-family: var(--font-display);
-    font-weight: 400;
-    letter-spacing: 0.22em;
+    margin: 0 0 6px;
+    font-family: var(--font-body);
+    font-size: var(--text-small);
+    letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: #be96e6;
+    color: var(--accent-amber);
 }
+
 .result-hero {
-    margin: 0 0 clamp(14px, 3cqw, 30px);
+    margin: 0 0 24px;
 }
+
 .result-label {
     display: block;
-    color: #8a76b0;
-    font-family: var(--font-display);
-    letter-spacing: 0.3em;
+    color: var(--ink-muted);
+    font-family: var(--font-body);
+    font-size: var(--text-small);
+    letter-spacing: 0.2em;
     text-transform: uppercase;
 }
+
 #resultScore {
     display: block;
     font-family: var(--font-display);
     font-weight: 400;
-    line-height: 0.95;
-    color: #fff4d6;
+    font-size: clamp(56px, 10cqw, 120px);
+    line-height: 0.92;
+    color: var(--ink-primary);
     font-variant-numeric: tabular-nums;
-    text-shadow:
-        0 0 26px #ffa05a99,
-        4px 4px 0 #3a1646;
 }
+
 .screen .run-summary #resultRegion {
-    margin: clamp(4px, 1cqw, 10px) 0 0;
-    max-width: none;
-    color: #cdb6f0;
-    font-size: clamp(15px, 2.1cqw, 22px);
+    margin: 8px 0 0;
+    color: var(--ink-secondary);
+    font-size: var(--text-body);
 }
+
 .screen .run-summary dl {
     display: grid;
-    margin: 0 0 clamp(10px, 2cqw, 20px);
-    border-top: 1px solid #3a2a64;
+    grid-template-columns: 1.6fr repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0 0 20px;
+    padding: 16px 0;
+    border-top: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--border-subtle);
 }
+
 .screen .run-summary dl > div {
     display: flex;
     flex-direction: column-reverse;
-    gap: 2px;
+    gap: 4px;
 }
+
 .screen .run-summary dd {
     margin: 0;
     font-family: var(--font-display);
+    font-size: clamp(22px, 3cqw, 36px);
     line-height: 1;
-    color: #ffe9c4;
+    color: var(--ink-primary);
     font-variant-numeric: tabular-nums;
 }
+
 .screen .run-summary dt {
-    color: #8a76b0;
-    letter-spacing: 0.04em;
+    color: var(--ink-muted);
+    font-family: var(--font-body);
+    font-size: var(--text-small);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
 }
+
 .screen .run-summary #resultLaser {
-    margin: 0 0 clamp(10px, 2cqw, 20px);
-    max-width: none;
-    color: #9a86c0;
-    font-size: clamp(14px, 1.8cqw, 18px);
+    margin: 0 0 18px;
+    color: var(--ink-muted);
+    font-size: var(--text-small);
 }
-/* Continue is the main action; Export fight log (dev) sits beside it as a quieter
-   buttons of the same height, with a clear gap between them. */
+
 .screen .run-summary .result-actions {
     display: flex;
     flex-wrap: wrap;
-    align-items: stretch;
+    align-items: center;
     justify-content: center;
-    gap: clamp(10px, 1.6cqw, 18px);
+    gap: 28px;
 }
-.screen .run-summary .result-actions button:not(#continueResults) {
-    min-height: 0;
-    padding: 6px clamp(14px, 2cqw, 24px) 4px;
-    background: transparent;
-    border: 1px solid #5a3c98;
-    color: #cdb6f0;
-    font-family: var(--font-display);
-    font-size: clamp(16px, 2cqw, 22px);
-    letter-spacing: 0.04em;
-}
-.screen .run-summary .result-actions button:not(#continueResults):hover,
-.screen .run-summary .result-actions button:not(#continueResults):focus {
-    border-color: #ffbe6e;
-    color: #fff4d6;
-    outline: none;
-}
+
 .screen .run-summary .result-actions [hidden] {
     display: none;
 }
+
 .screen .run-summary #continueResults {
-    min-height: 0;
-    padding: 6px clamp(26px, 4cqw, 48px) 4px;
-    background: #ffbe6e;
-    border: 1px solid #ffbe6e;
-    color: #2a0e3a;
-    font-family: var(--font-display);
-    letter-spacing: 0.04em;
+    font-size: 28px;
+    color: var(--accent-amber);
+    border-bottom: 2px solid var(--accent-amber);
 }
-.screen .run-summary #continueResults:hover,
-.screen .run-summary #continueResults:focus {
-    background: #ffd68c;
-    border-color: #fff4d6;
-    box-shadow:
-        0 0 0 1px #ffbe6e,
-        0 0 24px #ff785a88;
-    outline: none;
-}
-/* Co-op: two pilot cards under the team score. */
+
 #coopResults {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(8px, 2cqw, 24px);
-    margin: 0 0 clamp(12px, 2.4cqw, 24px);
+    gap: 32px;
+    margin: 0 0 20px;
     text-align: left;
 }
+
 #coopResults section {
-    padding: clamp(8px, 1.6cqw, 16px) clamp(10px, 2cqw, 20px);
-    border-left: 3px solid var(--pilot, #ffbe6e);
-    background: #12082ccc;
+    padding: 12px 0;
+    border-top: 2px solid var(--pilot, var(--accent-amber));
 }
+
 #coopResults h3 {
     margin: 0;
-    color: var(--pilot, #ffbe6e);
-    font-size: clamp(16px, 2cqw, 22px);
-    letter-spacing: 0.1em;
+    color: var(--pilot, var(--accent-amber));
+    font-size: 22px;
 }
+
 #coopResults b {
     display: block;
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: clamp(30px, 5cqw, 56px);
+    font-size: 48px;
     line-height: 1;
-    color: #ffe9c4;
-}
-#coopResults p {
-    margin: 4px 0 0;
-    max-width: none;
-    color: #9a86c0;
-    font-size: clamp(13px, 1.6cqw, 16px);
-    line-height: 1.35;
-}
-@container (max-width: 560px) {
-    #coopResults {
-        grid-template-columns: 1fr;
-    }
+    color: var(--ink-primary);
 }
 
-/* Results fit the playfield without scrolling: stats run in one row on wide
-   fields and fold into rows only when the field gets narrow. */
-.screen .run-summary {
-    scrollbar-width: none;
-}
-.screen .run-summary::-webkit-scrollbar {
-    display: none;
-}
-.screen .run-summary #personalBest {
-    font-size: clamp(16px, 2.2cqw, 24px);
-}
-.result-hero {
-    margin-bottom: clamp(8px, 1.8cqw, 20px);
-}
-.result-label {
-    font-size: clamp(14px, 1.7cqw, 20px);
-}
-#resultScore {
-    font-size: clamp(48px, 10.5cqw, 130px);
-}
-.screen .run-summary dl {
-    grid-template-columns: 1.7fr repeat(5, minmax(0, 1fr));
-    gap: 0 clamp(6px, 1.4cqw, 18px);
-    margin-bottom: clamp(8px, 1.4cqw, 14px);
-}
-.screen .run-summary dl > div {
-    padding: clamp(6px, 1.1cqw, 12px) 2px;
-    border-bottom: 0;
-}
-.screen .run-summary dd {
-    font-size: clamp(22px, 3.5cqw, 44px);
-}
-.screen .run-summary dt {
-    font-size: clamp(12px, 1.4cqw, 15px);
-}
-.screen .run-summary #continueResults {
-    font-size: clamp(24px, 3cqw, 34px);
-}
-@container (max-width: 560px) {
-    .screen .run-summary dl {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    #resultScore {
-        font-size: clamp(44px, 14cqw, 80px);
-    }
+#coopResults p {
+    margin: 4px 0 0;
+    color: var(--ink-secondary);
+    font-size: var(--text-small);
 }

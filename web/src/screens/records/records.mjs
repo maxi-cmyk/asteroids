@@ -3,6 +3,7 @@ import { accuracyText } from '../../state/records.mjs';
 import { ALL_BOSS_SHEETS, KINDS } from '../../boss/scene.mjs';
 import { renderLeaderboard } from '../leaderboard.mjs';
 import { LEVELS, STAR_BITS, STAR_NAMES, clock } from '../../state/campaign-data.mjs';
+import { actLevel } from '../../state/act-level.mjs';
 import { formatWave } from '../../render/rocks-data.mjs';
 
 // The three filters are chip groups that drive hidden selects, so the stored
@@ -221,7 +222,7 @@ function renderCampaign(runtime, profile, update) {
             tr.append(td);
             return td;
         };
-        cell(`${info.level} · ${info.region.name}`);
+        cell(`${actLevel(info.level)}: ${info.region.name}`);
         const marks = cell(
             best
                 ? STAR_BITS.map((bit) => (best.stars & bit ? '★' : '☆')).join('')

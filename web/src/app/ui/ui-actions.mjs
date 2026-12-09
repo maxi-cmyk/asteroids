@@ -15,26 +15,15 @@ export function installActions(app) {
         if (app.consumeDemo()) return;
         app.router.navigate('drills');
     });
-    // Play: Campaign opens the level select; Endless starts at once (one pilot) or goes through
-    // the lobby (two); the pilot switch decides which.
+    // Play: Campaign opens the level select; Endless opens the starting-prestige picker, which
+    // launches at once (one pilot) or goes through the lobby (two).
     on('campaignPlay', () => {
         if (app.consumeDemo()) return;
         app.router.navigate('levels');
     });
     on('endlessPlay', () => {
-        if (!app.modeScreen.endlessOpen()) return;
-        app.pendingLevel = 0;
-        app.pendingStartPrestige = app.modeScreen.startPrestige;
-        if (app.modeScreen.pilots === 2) {
-            nav().lobbyFrom = 'mode';
-            app.coopScreen.reset();
-            nav().request('lobby');
-            return;
-        }
-        app.coopInput.live = false;
-        app.launch.begin(() => nav().start(false, { startPrestige: app.pendingStartPrestige }), {
-            startPrestige: app.pendingStartPrestige,
-        });
+        if (!app.modeScreen.endlessOpen() || app.consumeDemo()) return;
+        app.endlessPicker.open();
     });
     on('pilotsOne', () => app.modeScreen.setPilots(1));
     on('pilotsTwo', () => app.modeScreen.setPilots(2));

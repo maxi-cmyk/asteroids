@@ -9,7 +9,7 @@ const TITLES = {
     settings: 'Settings',
     help: 'How to Play',
     developer: 'Developer tools',
-    mode: 'Choose flight',
+    mode: 'Game mode selection',
     levels: 'Campaign',
     hangar: 'Hangar',
     lobby: 'Local co-op',

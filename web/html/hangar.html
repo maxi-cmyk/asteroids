@@ -1,42 +1,51 @@
             <section data-view="hangar" class="utility-view hangar" hidden inert aria-label="Hangar">
                 <header class="hangar-header">
-                    <div class="hangar-heading"><h1 tabindex="-1">Hangar</h1><span>Loadout</span></div>
+                    <h1 tabindex="-1">Hangar</h1>
                     <div class="hangar-pilots" role="group" aria-label="Choose profile">
-                        <button type="button" data-pilot="0" aria-pressed="true">Profile 1</button>
-                        <button type="button" data-pilot="1" aria-pressed="false">Profile 2</button>
+                        <button type="button" data-pilot="0" aria-pressed="true">Player 1</button>
+                        <button type="button" data-pilot="1" aria-pressed="false">Player 2</button>
                     </div>
                 </header>
-                <div class="hangar-showroom">
-                    <aside class="hangar-selection" aria-live="polite">
+                <div class="hangar-ship">
+                    <div class="hangar-carousel" id="hangarCarousel">
+                        <span id="hangarTag" class="hangar-tag">Equipped</span>
+                        <canvas id="hangarStage" width="480" height="240" aria-label="Selected ship artwork"></canvas>
+                        <button id="hangarPrevious" class="hangar-arrow previous" aria-label="Previous ship">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
+                        </button>
+                        <button id="hangarNext" class="hangar-arrow next" aria-label="Next ship">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+                        </button>
+                        <span id="hangarCount" class="hangar-count">1 of 6</span>
+                        <figure id="hangarTest" class="loadout-range" hidden>
+                            <canvas id="hangarRange" width="480" height="270" aria-label="Automatic practice preview of the selected loadout"></canvas>
+                            <figcaption>Practice preview: no records or unlocks.</figcaption>
+                        </figure>
+                    </div>
+                    <div class="hangar-selection" aria-live="polite">
                         <h2 id="hangarName">Vanguard</h2>
-                        <span id="hangarCount">01 / 06</span>
-                        <span id="hangarTag">EQUIPPED</span>
                         <p id="hangarBlurb"></p>
                         <dl id="loadoutDetails" class="hangar-stats"></dl>
-                        <div class="hangar-paint"><span id="paintLabel">Ship colour · Cobalt</span><div id="hangarPaints" role="group" aria-labelledby="paintLabel"></div></div>
-                    </aside>
-                    <div class="hangar-carousel" id="hangarCarousel">
-                        <canvas id="hangarStage" width="960" height="400" aria-label="Selected ship artwork"></canvas>
-                        <button id="hangarPrevious" class="hangar-arrow previous" aria-label="Preview previous option"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
-                        <button id="hangarNext" class="hangar-arrow next" aria-label="Preview next option"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
-                        <figure id="hangarTest" class="loadout-range" hidden><canvas id="hangarRange" width="480" height="270" aria-label="Automatic practice preview of the selected loadout"></canvas><figcaption>Practice preview only · no records or unlocks.</figcaption></figure>
+                        <div class="hangar-actions">
+                            <div id="hangarPaints" class="hangar-paints" role="group" aria-labelledby="paintLabel"></div>
+                            <span id="paintLabel" class="visually-hidden">Accent colour</span>
+                            <button id="testLoadout" aria-expanded="false" aria-controls="hangarTest">Test flight</button>
+                            <button id="equipPreview" class="hangar-equip primary">Equip</button>
+                        </div>
+                        <details class="hangar-legacy">
+                            <summary>Legacy looks</summary>
+                            <div id="hangarBay" class="hangar-bay" role="group" aria-label="Legacy appearances"></div>
+                        </details>
                     </div>
                 </div>
-                <div id="hangarOptions" class="hangar-cards" role="group" aria-label="Preview options"></div>
-                <footer class="hangar-dock">
-                    <div class="hangar-tabs" role="group" aria-label="Loadout slot">
-                        <button data-hangar-slot="ship" aria-pressed="true"><span>Ship</span><strong id="equipped-ship">Vanguard</strong><small id="equipped-ship-detail"></small></button>
-                        <button data-hangar-slot="primary" aria-pressed="false"><span>Primary</span><strong id="equipped-primary">Repeater</strong><small id="equipped-primary-detail"></small></button>
-                        <button data-hangar-slot="secondary" aria-pressed="false"><span>Secondary</span><strong id="equipped-secondary">Beam</strong><small id="equipped-secondary-detail"></small></button>
-                    </div>
-                    <button id="equipPreview" class="hangar-equip">Equip ship</button>
-                    <button id="testLoadout" aria-expanded="false" aria-controls="hangarTest">Test loadout</button>
-                </footer>
-                <div class="hangar-notes">
-                    <p id="loadoutSummary" class="visually-hidden"></p>
-                    <p class="hangar-compatibility">Weapons fit any ship.</p>
-                    <details class="hangar-legacy"><summary>Legacy appearances</summary><p>Previously earned appearances stay available. They change appearance only.</p><div id="hangarBay" class="hangar-bay" role="group" aria-label="Legacy appearances"></div></details>
+                <div class="hangar-weapons">
+                    <span class="hangar-row-label" id="hangarPrimaryLabel">Primary</span>
+                    <div id="hangarPrimaries" class="hangar-row" role="group" aria-labelledby="hangarPrimaryLabel"></div>
+                    <span class="hangar-row-label" id="hangarSecondaryLabel">Secondary</span>
+                    <div id="hangarSecondaries" class="hangar-row" role="group" aria-labelledby="hangarSecondaryLabel"></div>
                 </div>
+                <p id="hangarNote" class="hangar-note">Weapons fit any ship.</p>
+                <p id="loadoutSummary" class="visually-hidden"></p>
                 <p id="loadoutStatus" role="status"></p>
                 <button id="retryLoadout" hidden>Retry saving loadout</button>
                 <p id="hangarStatus" role="status"></p>

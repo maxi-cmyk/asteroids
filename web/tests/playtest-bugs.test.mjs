@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createRuntime } from '../src/runtime/runtime.mjs';
 import { LEVEL_COUNT, WAVES_PER_LEVEL } from '../src/state/campaign-data.mjs';
+import { actLevel } from '../src/state/act-level.mjs';
 import { campaignWaveOf, waveLabel } from '../src/render/rocks-data.mjs';
 import { S } from '../src/runtime/scene-layout.mjs';
 import {
@@ -30,16 +31,19 @@ test('PB2: every campaign level opens on wave 1 of 5 and labels its boss wave', 
         assert.equal(info.wave, 1, `level ${level} first wave must read 1`);
         assert.equal(info.total, WAVES_PER_LEVEL);
         assert.equal(info.boss, false);
-        assert.equal(waveLabel(scene), `LEVEL ${level} · WAVE 1/5`);
-        assert.equal(waveLabel(scene, undefined, { ascii: true }), `LEVEL ${level} - WAVE 1/5`);
+        assert.equal(waveLabel(scene), `${actLevel(level).toUpperCase()} · WAVE 1/5`);
+        assert.equal(
+            waveLabel(scene, undefined, { ascii: true }),
+            `${actLevel(level).toUpperCase()} - WAVE 1/5`,
+        );
 
         // Simulate advancing to the boss wave of this level.
         const bossScene = new Float32Array(scene);
         bossScene[S.WAVE] = scene[S.LEVEL_LAST_WAVE];
-        assert.equal(waveLabel(bossScene), `LEVEL ${level} · WAVE 5/5 · BOSS`);
+        assert.equal(waveLabel(bossScene), `${actLevel(level).toUpperCase()} · WAVE 5/5 · BOSS`);
         assert.equal(
             waveLabel(bossScene, undefined, { ascii: true }),
-            `LEVEL ${level} - WAVE 5/5 - BOSS`,
+            `${actLevel(level).toUpperCase()} - WAVE 5/5 - BOSS`,
         );
     }
 });

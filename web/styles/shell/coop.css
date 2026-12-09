@@ -1,19 +1,6 @@
 /* Local co-op: mode options, crew slots, the co-op lobby and HUD, reconnect and the hull
    step. Imported last by styles/shell.css. */
 /* Local co-op extends the same arcade controls and fixed arena. */
-.mode-options button {
-    flex: 1;
-    min-height: 120px;
-    text-align: left;
-    padding: 24px;
-    font-size: 22px;
-}
-.mode-options span {
-    display: block;
-    margin-top: 16px;
-    color: var(--muted);
-    font-size: 16px;
-}
 .crew-slots {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -86,7 +73,7 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    font-size: 12px;
+    font-size: var(--text-small);
 }
 .team-hud b {
     font-size: 20px;
@@ -128,23 +115,19 @@
     }
     .pilot-hud {
         line-height: 1.3;
-        font-size: 11px;
+        font-size: var(--text-small);
     }
     .team-hud {
-        font-size: 10px;
+        font-size: var(--text-small);
         gap: 3px;
     }
     .team-hud b {
-        font-size: 16px;
+        font-size: var(--text-body);
     }
 }
 @media (max-width: 700px) {
     .crew-slots {
         gap: 12px;
-    }
-    .mode-options {
-        flex-direction: column;
-        grid-template-columns: minmax(0, 1fr);
     }
     .coop-hud {
         grid-template-columns: 1fr 1fr;

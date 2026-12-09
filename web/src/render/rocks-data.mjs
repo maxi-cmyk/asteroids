@@ -1,4 +1,5 @@
 import { S } from '../runtime/scene-layout.mjs';
+import { actLevel } from '../state/act-level.mjs';
 
 // Shared metadata for the 8 C2 new rock types, prestige wave formatting, and
 // 6-word-or-fewer introduction lines (nextSteps.md C2.2 & C2.4).
@@ -140,8 +141,8 @@ export function waveLabel(scene, level = scene?.[S.LEVEL_INDEX] | 0, { ascii = f
     if (campaign) {
         const sep = ascii ? ' - ' : ' · ';
         return campaign.boss
-            ? `LEVEL ${campaign.level}${sep}WAVE ${campaign.wave}/${campaign.total}${sep}BOSS`
-            : `LEVEL ${campaign.level}${sep}WAVE ${campaign.wave}/${campaign.total}`;
+            ? `${actLevel(campaign.level).toUpperCase()}${sep}WAVE ${campaign.wave}/${campaign.total}${sep}BOSS`
+            : `${actLevel(campaign.level).toUpperCase()}${sep}WAVE ${campaign.wave}/${campaign.total}`;
     }
     return formatWave(scene?.[S.WAVE] || 1, { ascii });
 }

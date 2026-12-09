@@ -1,221 +1,185 @@
-/* ---- Home: logo and a bare menu over a plain night sky ---------------------
-   The list floats straight on the dark sky, so no panel is needed. Selection is
-   a chevron, a bright label, and an underline. */
+/* Home: D. Attract Open — multi-stop chrome ASTEROIDS logo, borderless left menu with the
+   pixel-art Vanguard ship sprite as the active cursor, over the deep-indigo planet scene. */
+
 .home-view {
     image-rendering: pixelated;
-    justify-content: center;
+    justify-content: flex-start;
     overflow-y: auto;
-    padding: clamp(16px, 2.5vh, 28px) 24px;
-    scrollbar-color: #78469e #03071a;
+    padding: clamp(16px, 3vh, 40px) clamp(24px, 6vw, 96px);
+    background:
+        linear-gradient(
+            180deg,
+            rgba(2, 1, 16, 0.72) 0%,
+            rgba(10, 6, 48, 0.45) 60%,
+            rgba(27, 20, 80, 0.35) 100%
+        ),
+        url('../../assets/home-scene.png') center / cover;
 }
+
+body[data-look]:not([data-look='classic']) .home-view {
+    background: linear-gradient(
+            180deg,
+            rgba(2, 1, 16, 0.72) 0%,
+            rgba(10, 6, 48, 0.45) 60%,
+            rgba(27, 20, 80, 0.35) 100%
+        ),
+        var(--menu-backdrop);
+}
+
 .home-menu {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
     flex: none;
-    width: min(100%, 1000px);
     min-width: 0;
-    margin: auto;
+    margin: auto 0;
     padding: 0;
     background: transparent;
     border: 0;
     box-shadow: none;
-    text-align: center;
+    text-align: left;
 }
+
+/* Multi-stop arcade chrome logo with crisp white pixel outline and blue drop shadow */
 .home-menu h1 {
-    font-family: var(--font-display);
-    font-size: clamp(84px, min(13vw, 16vh), 168px);
-    line-height: 1;
+    font-size: clamp(84px, min(14vw, 19vh), 176px);
+    line-height: 0.88;
+    letter-spacing: 0.03em;
     margin: 0;
-    letter-spacing: 0;
-    background: linear-gradient(#fff4d6 0 38%, #ffbe6e 38% 70%, #e8608c 70%);
+    background: linear-gradient(
+        #ffffff 0 18%,
+        #8fe3ff 18% 36%,
+        #2f6bff 36% 50%,
+        #1a1050 50% 54%,
+        #ff7ac8 54% 72%,
+        #ffd36b 72%
+    );
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    -webkit-text-fill-color: transparent;
-    text-shadow: none;
-    filter: drop-shadow(3px 3px 0 #340e4a) drop-shadow(0 0 14px #ff785a59);
+    filter: drop-shadow(2px 0 0 #ffffff) drop-shadow(-2px 0 0 #ffffff) drop-shadow(0 2px 0 #ffffff)
+        drop-shadow(0 -2px 0 #ffffff) drop-shadow(0 5px 0 #2f6bff);
+    transform: none;
 }
-.home-subtitle {
-    margin: 12px 0 0;
-    font-family: var(--font-display);
-    font-size: clamp(20px, 2.5vh, 26px);
-    line-height: 1.4;
-    letter-spacing: 0.12em;
-    color: #be96e6;
-}
+
 .home-menu nav {
-    width: min(100%, 360px);
-    align-items: center;
-    margin-top: clamp(24px, 4vh, 40px);
-    gap: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: auto;
+    margin-top: clamp(24px, 5vh, 52px);
+    padding-left: 44px;
+    gap: clamp(2px, 0.7vh, 8px);
 }
+
 .home-menu button,
 .home-menu button.primary {
-    display: flex;
-    align-items: center;
-    justify-content: center;
     position: relative;
-    width: max-content;
-    max-width: 100%;
-    min-height: clamp(52px, 7vh, 68px);
-    font-size: clamp(32px, min(3.4vw, 4.6vh), 44px);
-    line-height: 1.2;
-    letter-spacing: 0;
-    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    width: auto;
+    min-height: 0;
+    padding: 4px 10px 4px 0;
+    font-size: clamp(34px, 5.4vh, 50px);
+    line-height: 1.04;
+    text-align: left;
     border: 0;
-    box-shadow: none;
-    padding: 6px 36px;
-    color: #aa8cd2;
-    transition: color 0.12s;
+    outline: 0;
+    background: transparent;
+    color: var(--ink-primary);
+    text-shadow: 0 3px 0 #020110;
+    transition:
+        color var(--dur-ui) var(--ease-ui),
+        transform var(--dur-ui) var(--ease-ui);
 }
+
+/* Pixel-art Vanguard ship sprite cursor */
 .home-menu button::before {
     content: '';
     position: absolute;
-    left: 8px;
-    width: 22px;
-    height: 22px;
-    background: url('../../assets/ui/chevron.png') center / 20px 20px no-repeat;
+    left: -42px;
+    top: calc(50% - 14px);
+    width: 28px;
+    height: 28px;
+    background: url('../../assets/ships/vanguard/states.png') 0 0 / 476px 28px no-repeat;
     image-rendering: pixelated;
+    transform: rotate(90deg) translateY(6px);
     opacity: 0;
+    pointer-events: none;
+    transition:
+        opacity var(--dur-ui) var(--ease-ui),
+        transform var(--dur-ui) var(--ease-ui);
 }
-.home-menu button.primary {
-    color: #ffd68c;
-}
-.home-menu button:hover:not(:disabled),
-.home-menu button:focus,
-.home-menu button.primary:hover:not(:disabled),
-.home-menu button.primary:focus {
+
+/* Active / focused / hovered item turns gold and reveals the ship cursor */
+.home-menu button:is(:hover:not(:disabled), :focus),
+.home-menu:not(:has(button:is(:hover:not(:disabled), :focus))) button.primary {
+    color: var(--accent-amber);
     background: transparent;
     border: 0;
-    color: #fff4d6;
-    text-shadow: 0 0 10px #ffa05acc;
-    box-shadow: none;
-    outline: 1px solid transparent;
+    transform: translateX(4px);
 }
-.home-menu button:focus::before,
-.home-menu button:hover:not(:disabled)::before {
-    content: '';
+
+.home-menu button:is(:hover:not(:disabled), :focus)::before,
+.home-menu:not(:has(button:is(:hover:not(:disabled), :focus))) button.primary::before {
     opacity: 1;
+    transform: rotate(90deg) translateY(0);
 }
-.home-menu button:focus span,
-.home-menu button:focus {
-    text-decoration: underline;
-    text-decoration-color: #ffbe6e;
-    text-underline-offset: 6px;
-    text-decoration-thickness: 2px;
-}
+
 .home-menu button:disabled {
-    color: #6a5890;
+    color: var(--ink-disabled);
 }
-/* A region menu look (H2) shows that region's sky behind Home, darkened where the menu sits. */
-body[data-look]:not([data-look='classic']) .home-view {
-    background: linear-gradient(90deg, #03071a80, #03071ae6 35% 65%, #03071a80),
-        var(--menu-backdrop);
-}
-/* How to play: a quiet link under the menu, not a fifth menu entry. */
+
 .home-menu .home-help {
-    margin-top: clamp(8px, 2vh, 20px);
-    min-height: 44px;
-    padding: 8px 12px;
-    font-family: var(--font-body);
-    font-size: var(--size-body);
-    color: #b39acd;
-    text-decoration: underline;
-    text-decoration-color: #4a3a74;
-    text-underline-offset: 4px;
+    margin-top: clamp(2px, 0.7vh, 8px);
 }
-.home-menu .home-help::before {
-    display: none;
+
+.home-menu .home-help[data-new='true']::after {
+    content: 'New';
+    margin-left: 14px;
+    padding: 2px 8px 0;
+    font-size: 0.52em;
+    color: var(--accent-cyan-ink);
+    background: var(--accent-cyan);
+    text-shadow: none;
 }
-/* On a first run, until it has been opened, the link is as bright as Play and its underline breathes. */
-.home-menu .home-help[data-new='true'] {
-    color: #ffd68c;
-    text-decoration-color: #ffbe6e;
-    animation: help-new-pulse 1.8s ease-in-out infinite;
-}
-@keyframes help-new-pulse {
-    50% {
-        text-decoration-color: #ffbe6e40;
-    }
-}
-@media (prefers-reduced-motion: reduce) {
-    .home-menu .home-help[data-new='true'] {
-        animation: none;
-    }
-}
+
 #homeHint {
     background: transparent;
-    color: #8a76b0;
+    color: var(--accent-amber);
     padding: 0;
+    left: clamp(24px, 6vw, 96px);
+    font-size: var(--text-body);
+    text-shadow: 0 2px 0 #020110;
 }
-body[data-screen='home'] .shell-header button,
-body[data-screen='home'] #screenTitle {
-    color: #a894cc;
-}
-body[data-screen='home'] .shell-header button {
-    background: transparent;
-    border-color: #3a2a64;
-}
-body[data-screen='home'] .shell-header .icon-button {
-    border-color: transparent;
-}
-/* Play carries the selection until another entry takes focus. */
-.home-menu button.primary::before {
-    opacity: 1;
-}
-.home-menu:has(button:focus) button.primary:not(:focus)::before,
-.home-menu:has(button:hover:not(:disabled)) button.primary:not(:hover)::before {
-    opacity: 0;
-}
-.home-menu:has(button:focus) button.primary:not(:focus) {
-    color: #aa8cd2;
-}
-/* Shown while music is on but the browser has not let audio start (no click or key yet). */
+
 #soundHint {
     position: absolute;
     z-index: 1;
     bottom: 16px;
     right: 20px;
-    font-size: 12px;
-    color: #ffbe6e;
-    animation: sound-hint-pulse 1.6s ease-in-out infinite;
+    padding: 4px 14px 2px;
+    font-size: var(--text-small);
+    color: var(--accent-amber-ink);
+    background: var(--accent-amber);
+    border-bottom: 2px solid var(--accent-cyan);
 }
+
 #soundHint[hidden] {
     display: none;
 }
-@keyframes sound-hint-pulse {
-    50% {
-        opacity: 0.55;
-    }
-}
-@media (prefers-reduced-motion: reduce) {
-    #soundHint {
-        animation: none;
-    }
+
+/* Full bleed: Home fills the whole shell, with the header and footer floating over it */
+body[data-screen='home'] .home-view {
+    grid-row: 1 / -1;
+    grid-column: 1 / -1;
 }
 
-/* Keep the same centered composition compact on short windows. */
-@media (max-height: 650px) {
-    .home-view {
-        padding-block: 16px;
-    }
-    .home-menu h1 {
-        font-size: clamp(64px, 14vh, 96px);
-    }
-    .home-subtitle {
-        margin-top: 6px;
-        font-size: 18px;
-    }
-    .home-menu nav {
-        margin-top: 16px;
-        gap: 0;
-    }
-    .home-menu nav button {
-        min-height: 44px;
-        font-size: clamp(28px, 5vh, 34px);
-    }
-    .home-menu .home-help {
-        margin-top: 8px;
-    }
+body[data-screen='home'] .shell-header,
+body[data-screen='home'] .shell-footer {
+    grid-column: 1 / -1;
+    position: relative;
+    z-index: 2;
+    border: 0;
+    background: transparent;
 }

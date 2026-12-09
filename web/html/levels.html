@@ -37,6 +37,22 @@
                         </button>
                     </div>
                 </header>
-                <div id="levelList" class="level-list" role="list" data-act="1"></div>
+                <div class="level-map">
+                    <div class="level-field">
+                        <svg class="level-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                            <path class="level-route-all" d="" />
+                            <path class="level-route-done" d="" />
+                        </svg>
+                        <div id="levelList" class="level-list" role="list" data-act="1"></div>
+                    </div>
+                </div>
+                <div id="levelDetail" class="level-detail">
+                    <canvas id="levelDetailBoss" width="72" height="72" aria-hidden="true"></canvas>
+                    <div class="level-detail-text">
+                        <strong id="levelDetailName">Celestial Frontier</strong>
+                        <span id="levelDetailInfo"></span>
+                    </div>
+                    <button id="levelLaunch" type="button" class="primary">Launch</button>
+                </div>
                 <p id="levelsNote" class="levels-note" role="status"></p>
             </section>
