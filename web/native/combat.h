@@ -60,6 +60,14 @@ static bool loadout_secondary(bool pressed);
 static void loadout_cancel(unsigned owner);
 static unsigned long upgrade_scale_cooldown(unsigned owner, unsigned long base_ms);
 static unsigned long upgrade_scale_windup(unsigned owner, unsigned long base_ms);
+static uint8_t upgrade_scale_damage(unsigned owner, uint8_t base_damage);
+static unsigned long upgrade_scale_fire_interval(unsigned owner, unsigned long base_ms);
+static float upgrade_scale_shot_speed(unsigned owner, float base_speed);
+static uint8_t upgrade_extra_pierce(unsigned owner);
+static float upgrade_engine_scale(unsigned owner);
+static unsigned long upgrade_chain_window(unsigned owner, unsigned long base_ms);
+static unsigned long upgrade_pickup_duration(unsigned owner, unsigned long base_ms);
+static float upgrade_pickup_radius_scale(unsigned owner);
 static void upgrade_on_primary_fired(unsigned owner, bool repeat);
 static void upgrade_on_boss_defeated(unsigned owner, bool mini, float bx, float by);
 static bool upgrade_boss_shot_hit(struct BossShot& s);
@@ -245,13 +253,31 @@ static void combat_move_ship(const InputState& input) {
 
 static void combat_collect_and_arm_shield() {
     bool active_before = ship.effects.shield;
+    unsigned long multi_before = ship.effects.multishot_left_ms;
+    unsigned long df_before = ship.effects.double_fire_left_ms;
+    // S9 Magnet: expand pickup collection radius in Endless without touching OLED powerup.cpp.
+    float mag = upgrade_pickup_radius_scale(0);
+    if (mag > 1.0f && pickup.active && ship.alive) {
+        float dx = pickup.position_x - ship.position_x;
+        float dy = pickup.position_y - ship.position_y;
+        float r = (PICKUP_RADIUS + SHIP_RADIUS) * mag;
+        if (dx * dx + dy * dy <= r * r) {
+            collect_pickup(ship);
+        }
+    }
     powerups_update(ship);
+    if (ship.effects.multishot_left_ms > multi_before) {
+        ship.effects.multishot_left_ms = upgrade_pickup_duration(0, MULTISHOT_DURATION_MS);
+    }
+    if (ship.effects.double_fire_left_ms > df_before) {
+        ship.effects.double_fire_left_ms = upgrade_pickup_duration(0, 6000UL);
+    }
     if (practice_mode) {
         if (practice_hold_multishot) {
-            ship.effects.multishot_left_ms = MULTISHOT_DURATION_MS;
+            ship.effects.multishot_left_ms = upgrade_pickup_duration(0, MULTISHOT_DURATION_MS);
         }
         if (practice_hold_double_fire) {
-            ship.effects.double_fire_left_ms = 6000;
+            ship.effects.double_fire_left_ms = upgrade_pickup_duration(0, 6000UL);
         }
     }
     if (!active_before && ship.effects.shield) {
@@ -296,7 +322,8 @@ static void combat_award_ex(uint32_t points,
                             bool count_kill = true) {
     if (points) {
         if (!combat.chain
-            || game_ms - combat.last_scoring_kill >= SCORE_CHAIN_WINDOW_MS) {
+            || game_ms - combat.last_scoring_kill
+                       >= upgrade_chain_window(0, SCORE_CHAIN_WINDOW_MS)) {
             combat.chain = 0;
         }
         combat.chain++;

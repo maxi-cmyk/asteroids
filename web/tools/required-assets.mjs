@@ -5,6 +5,7 @@ import { join } from 'node:path';
 
 export const REQUIRED_ASSETS = [
     'assets/weapons/icons.png',
+    'assets/ui/upgrades.png',
     'assets/rocks.png',
     'assets/rocks.json',
     'assets/bosses/act2-frontier.png',

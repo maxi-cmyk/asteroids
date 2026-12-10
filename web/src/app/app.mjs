@@ -19,6 +19,7 @@ import { CustomSelects } from './ui/custom-selects.mjs';
 import { element } from './ui/dom.mjs';
 import { GameLoop } from './game-loop.mjs';
 import { PracticeRange } from '../screens/practice/practice-range.mjs';
+import { UpgradeBay } from '../screens/play/upgrade-bay.mjs';
 import { MenuLook, furthestWave } from './flow/menu-look.mjs';
 import { HomeBackdrop } from './flow/home-backdrop.mjs';
 import { InputHub } from './input/input-hub.mjs';
@@ -70,6 +71,7 @@ export class App {
         this.homeBackdrop = new HomeBackdrop(this);
         this.menuLook = new MenuLook();
         this.practiceRange = new PracticeRange(this);
+        this.upgradeBay = new UpgradeBay(this);
         this.layout = new Layout(this);
         this.loop = new GameLoop(this);
         this.presenter = new Presenter(this);
@@ -168,6 +170,7 @@ export class App {
         return (
             this.navigation?.screen !== 'play' ||
             this.practiceRange?.open ||
+            this.upgradeBay?.open ||
             this.runtime?.state === 'results' ||
             (this.runtime?.coop && this.runtime.state === 'game-over') ||
             this.navigation.pending

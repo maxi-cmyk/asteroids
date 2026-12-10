@@ -22,9 +22,10 @@
                     <div class="score">
                         <b id="score">000000</b
                         ><span class="chain"
-                            ><span id="anchorIcon" class="upg-anchor" hidden title="Anchor held" aria-label="Anchor held">⚓</span
+                            ><span id="anchorIcon" class="upg-anchor" hidden title="Anchor held" aria-label="Anchor held"></span
                             ><span id="multiplier">x1</span
                             ><span class="track"><i id="chainFill"></i></span
+                            ><span id="upgradePtsHud" class="upg-pts" hidden></span
                         ></span>
                     </div>
                 </div>
@@ -226,6 +227,32 @@
                                 <button id="levelNext" class="primary" hidden>Next level</button>
                                 <button id="resultHangar" data-go="hangar" hidden>Hangar</button>
                             </div>
+                        </div>
+                    </div>
+                    <div
+                        id="upgradeBay"
+                        class="upgrade-bay"
+                        hidden
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="upgradeBayTitle"
+                    >
+                        <div class="upgrade-bay-panel">
+                            <header class="upgrade-bay-head">
+                                <div>
+                                    <p id="upgradeBaySub" class="upgrade-bay-sub">Wave clear</p>
+                                    <h2 id="upgradeBayTitle">CHOOSE UPGRADE</h2>
+                                </div>
+                                <div id="upgradeBayPts" class="upgrade-bay-pts">0 pts</div>
+                            </header>
+                            <div id="upgradeCards" class="upgrade-cards" role="group" aria-label="Upgrade choices"></div>
+                            <footer class="upgrade-bay-foot">
+                                <p class="upgrade-bay-hints">Pick modules or bank points for later · Esc to launch</p>
+                                <div class="upgrade-bay-actions">
+                                    <button id="upgradeReroll" type="button">Reroll · 1 pts</button>
+                                    <button id="upgradeLaunch" type="button" class="primary">Launch next wave</button>
+                                </div>
+                            </footer>
                         </div>
                     </div>
                 </div>

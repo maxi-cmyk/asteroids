@@ -1,0 +1,227 @@
+/* S9 Endless Upgrade Bay — Concept 1 (Steredenn / Downwell 3-card arcade draft)
+   styled in D. Attract Open (Borderless Cyan). */
+
+.hud .upg-pts {
+    padding: 0 8px;
+    color: var(--accent-amber);
+    border-bottom: 2px solid var(--accent-amber);
+    font-family: var(--font-display);
+    font-size: var(--text-label);
+}
+
+.upgrade-bay {
+    position: absolute;
+    inset: 0;
+    z-index: 12;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(16px, 3vw, 40px);
+    background: rgba(2, 1, 16, 0.88);
+    animation: view-enter 180ms var(--ease-ui) both;
+}
+
+.upgrade-bay[hidden] {
+    display: none;
+}
+
+.upgrade-bay-panel {
+    width: min(100%, 1040px);
+    display: flex;
+    flex-direction: column;
+    gap: clamp(14px, 2.4vh, 26px);
+}
+
+.upgrade-bay-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.upgrade-bay-sub {
+    margin: 0 0 4px;
+    color: var(--accent-magenta);
+    font-size: var(--text-body);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.upgrade-bay-head h2 {
+    margin: 0;
+    font-size: clamp(44px, 7vh, 68px);
+    line-height: 0.9;
+    background: linear-gradient(#ffffff 0 22%, #8fe3ff 22% 48%, #38e0ff 48% 68%, #ffd36b 68%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 3px 0 #1b1450);
+}
+
+.upgrade-bay-pts {
+    padding: 8px 22px 6px;
+    clip-path: var(--px-cut);
+    background: var(--px-scan), rgba(11, 8, 48, 0.9);
+    box-shadow: var(--px-bevel-amber);
+    color: var(--accent-amber);
+    font-family: var(--font-display);
+    font-size: clamp(34px, 5vh, 48px);
+    line-height: 0.95;
+}
+
+.upgrade-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(16px, 2.4vw, 30px);
+    align-items: stretch;
+}
+
+.upgrade-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+    padding: 18px 20px 20px;
+    clip-path: var(--px-cut);
+    background: var(--px-scan), rgba(11, 8, 48, 0.88);
+    border: 0;
+    box-shadow: var(--px-bevel-cyan);
+    color: var(--ink-primary);
+    text-shadow: none;
+    transition:
+        color var(--dur-ui) var(--ease-ui),
+        background-color var(--dur-ui) var(--ease-ui),
+        box-shadow var(--dur-ui) var(--ease-ui),
+        transform var(--dur-ui) var(--ease-ui);
+}
+
+.upgrade-card:is(:hover:not(:disabled), :focus:not(:disabled)) {
+    background: var(--px-scan), rgba(27, 20, 80, 0.95);
+    box-shadow: var(--px-bevel-amber);
+    color: var(--accent-amber);
+    transform: translateY(-6px);
+}
+
+.upgrade-card[data-state='locked'] {
+    opacity: 0.62;
+    cursor: not-allowed;
+}
+
+.upgrade-card[data-state='bought'] {
+    background: rgba(56, 224, 255, 0.16);
+    border-top-color: var(--accent-cyan);
+    border-bottom-color: var(--accent-cyan);
+}
+
+.upgrade-cat {
+    font-size: var(--text-small);
+    letter-spacing: 0.1em;
+    color: var(--tone, var(--accent-cyan));
+}
+
+.upgrade-art {
+    width: 84px;
+    height: 84px;
+    display: grid;
+    place-items: center;
+    background: rgba(4, 3, 22, 0.74);
+    clip-path: var(--px-cut);
+    box-shadow:
+        inset 2px 2px 0 #1e316e,
+        inset -2px -2px 0 #02010c;
+}
+
+.upgrade-icon-sprite {
+    width: 64px;
+    height: 64px;
+    background: url('../../assets/ui/upgrades.png') calc(var(--icon-i, 0) * -64px) 0 / 832px 64px
+        no-repeat;
+    image-rendering: pixelated;
+}
+
+.upgrade-card strong {
+    font-family: var(--font-display);
+    font-size: clamp(30px, 4.4vh, 40px);
+    font-weight: 400;
+    line-height: 0.95;
+    color: var(--ink-primary);
+}
+
+.upgrade-card:is(:hover:not(:disabled), :focus:not(:disabled)) strong {
+    color: var(--accent-amber);
+}
+
+.upgrade-pips {
+    display: flex;
+    gap: 5px;
+}
+
+.upgrade-pips i {
+    width: 22px;
+    height: 8px;
+    background: rgba(47, 107, 255, 0.3);
+}
+
+.upgrade-pips i.on {
+    background: var(--tone, var(--accent-cyan));
+}
+
+.upgrade-pips i.next {
+    background: var(--accent-amber);
+}
+
+.upgrade-desc {
+    font-size: var(--text-body);
+    color: var(--ink-secondary);
+    line-height: 1.15;
+    min-height: 2.3em;
+}
+
+.upgrade-cta {
+    margin-top: auto;
+    width: 100%;
+    padding: 6px 10px 4px;
+    background: rgba(5, 4, 26, 0.72);
+    border-bottom: 2px solid var(--tone, var(--accent-cyan));
+    font-size: var(--text-label);
+    color: var(--accent-amber);
+}
+
+.upgrade-card:is(:hover:not(:disabled), :focus:not(:disabled)) .upgrade-cta {
+    background: var(--accent-amber);
+    border-bottom-color: var(--accent-amber);
+    color: var(--accent-amber-ink);
+}
+
+.upgrade-card[data-state='locked'] .upgrade-cta {
+    color: var(--ink-muted);
+    border-bottom-color: var(--bg-surface-alt);
+}
+
+.upgrade-card[data-state='bought'] .upgrade-cta {
+    background: var(--accent-cyan);
+    border-bottom-color: var(--accent-cyan);
+    color: var(--accent-cyan-ink);
+}
+
+.upgrade-bay-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-subtle);
+}
+
+.upgrade-bay-hints {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: var(--text-small);
+}
+
+.upgrade-bay-actions {
+    display: flex;
+    gap: 16px;
+}

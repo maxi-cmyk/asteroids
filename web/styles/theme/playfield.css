@@ -245,9 +245,13 @@ body[data-coop='true'] .pause-menu {
     letter-spacing: 0.08em;
 }
 .upg-anchor {
-    color: #78e8a8;
-    font-size: 0.9em;
+    display: inline-block;
+    width: 16px;
+    height: 16px;
     margin-right: 4px;
+    vertical-align: -2px;
+    background: url('../../assets/ui/upgrades.png') -160px 0 / 208px 16px no-repeat;
+    image-rendering: pixelated;
 }
 .upg-pips {
     color: var(--amber, #efb963);

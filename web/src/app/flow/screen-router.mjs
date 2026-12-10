@@ -162,7 +162,14 @@ export class ScreenRouter {
         else if (screen === 'home') element('play').focus();
         else if (screen === 'pause') element('resume').focus();
         else if (screen === 'play') this.app.canvas.focus();
-        else document.querySelector(`[data-view="${view}"] h1`)?.focus();
+        else {
+            const panel = document.querySelector(`[data-view="${view}"]`);
+            const target =
+                panel?.querySelector('button.primary:not([hidden]):not(:disabled)') ??
+                panel?.querySelector('button:not([hidden]):not(:disabled)') ??
+                panel?.querySelector('h1');
+            target?.focus();
+        }
     }
     #syncHash(screen) {
         const hash = `#${['play', 'pause'].includes(screen) ? 'play' : screen}`;

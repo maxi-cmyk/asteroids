@@ -154,14 +154,14 @@ static bool bs_puppeteer_run(int id, unsigned long t) {
             boss.stamp[1] = 0;
             bs_hazard(HK_TELL, boss.target_x, boss.target_y, 0, 0, 18, 650, 0);
         }
-        if (t >= 650 && boss.stamp[1] < 4 && t >= 650 + boss.stamp[1] * 200) {
+        if (t >= 650 && boss.stamp[1] < 3 && t >= 650 + boss.stamp[1] * 220) {
             unsigned k = boss.stamp[1]++;
-            float a = bs_angle_to(boss.x - 24, boss.y, boss.target_x, boss.target_y) + (float(k) - 1.5f) * 0.24f;
+            float a = bs_angle_to(boss.x - 24, boss.y, boss.target_x, boss.target_y) + (float(k) - 1.0f) * 0.28f;
             BossShot *s = bs_shot_at(SF_MISSILE, boss.x - 24, boss.y, a, 2.2f, 1, 4000);
             if (s) s->turn = 0.048f;
         }
         if (t >= 950 && bs_once(2)) {
-            for (int i = -2; i <= 2; i++) bs_shot_at(SF_SHARD, boss.x - 24, boss.y, BOSS_PI + i * 0.28f, 2.4f);
+            for (int i = -1; i <= 1; i++) bs_shot_at(SF_SHARD, boss.x - 24, boss.y, BOSS_PI + i * 0.34f, 2.4f);
         }
         return t >= 1500;
     }
@@ -173,8 +173,8 @@ static bool bs_puppeteer_run(int id, unsigned long t) {
         }
         if (t >= 600 && boss.stamp[1] < 2 && t >= 600 + boss.stamp[1] * 340) {
             unsigned k = boss.stamp[1]++;
-            for (int i = -2; i <= 2; i++) {
-                bs_shot_at(SF_SHARD, boss.x - 26, boss.y, BOSS_PI + i * 0.26f + (k ? 0.13f : 0.0f), 2.55f);
+            for (int i = -1; i <= 1; i++) {
+                bs_shot_at(SF_SHARD, boss.x - 26, boss.y, BOSS_PI + i * 0.32f + (k ? 0.14f : 0.0f), 2.55f);
             }
             float a = bs_angle_to(boss.x - 26, boss.y, boss.target_x, boss.target_y);
             bs_shot_at(SF_NEEDLE, boss.x - 26, boss.y, a, 3.2f);
@@ -205,7 +205,7 @@ static bool bs_puppeteer_run(int id, unsigned long t) {
         }
         if (t >= 650 && boss.stamp[1] < 2 && t >= 650 + boss.stamp[1] * 380) {
             unsigned k = boss.stamp[1]++;
-            bs_burst(boss.x, boss.y - 18, 12, 2.1f, 0.2f + k * 0.26f);
+            bs_burst(boss.x, boss.y - 18, 8, 2.1f, 0.2f + k * 0.32f);
         }
         return t >= 1450;
     }
@@ -218,7 +218,7 @@ static bool bs_puppeteer_run(int id, unsigned long t) {
             bs_hazard(HK_POOL, bs_clamp(boss.target_x, 32.0f, 250.0f), bs_clamp(boss.target_y, 34.0f, 236.0f), 0, 0, 26, 900, 650);
         }
         if (t >= 800 && bs_once(2)) {
-            for (int i = -3; i <= 3; i++) bs_shot_at(SF_BOLT, h2.x, h2.y, BOSS_PI + i * 0.22f, 2.4f);
+            for (int i = -2; i <= 2; i++) bs_shot_at(SF_BOLT, h2.x, h2.y, BOSS_PI + i * 0.26f, 2.4f);
         }
         return t >= 1950;
     }

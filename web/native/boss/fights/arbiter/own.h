@@ -65,7 +65,7 @@ static bool bs_arb_strike(unsigned long t) {
         }
     }
     if (bs_at(t, ARB_STRIKE_AT + ARB_SHOCK_MS)) {
-        unsigned n = boss.phase >= 2 ? 14 : 12;
+        unsigned n = boss.phase >= 2 ? 10 : 8;
         for (unsigned k = 0; k < n; k++) {
             float a = .13f + k * TWO_PI / n;
             bs_shot_at(SF_EMBER, x + cosf(a) * 87, y + sinf(a) * 87, a, 1.4f, 0, 2400);
@@ -124,11 +124,11 @@ static bool bs_arb_volley(unsigned long t) {
         if (bs_at(t, 3600 + row * 450)) {
             float to = bs_angle_to(mx, my, boss.target_x, boss.target_y);
             float gap = bs_clamp(bs_wrap(to - BOSS_PI), -.6f, .6f) + (row ? .32f : 0);
-            // Ten slots across the fan; the one nearest the gap stays empty.
-            int skip = int(bs_clamp(bs_arb_round(gap / .16f), -4, 5));
-            for (int e = -4; e <= 5; e++) {
+            // Seven slots across the fan; the one nearest the gap stays empty.
+            int skip = int(bs_clamp(bs_arb_round(gap / .2f), -3, 3));
+            for (int e = -3; e <= 3; e++) {
                 if (e != skip) {
-                    bs_shot_at(SF_PELLET, mx, my, BOSS_PI + e * .16f, 1.4f);
+                    bs_shot_at(SF_PELLET, mx, my, BOSS_PI + e * .2f, 1.4f);
                 }
             }
         }

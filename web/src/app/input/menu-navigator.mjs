@@ -19,6 +19,7 @@ export class MenuNavigator {
         const decision = element('navigationDecision');
         if (decision.open) return decision;
         if (this.app.endlessPicker?.isOpen) return element('endlessPicker');
+        if (this.app.upgradeBay?.open) return element('upgradeBay');
         if (demo?.active) return element('demoControls');
         if (this.app.practiceRange?.open) return element('practiceDrawer');
         if (runtime?.state === 'results' && navigation.screen === 'play')
@@ -62,6 +63,10 @@ export class MenuNavigator {
         }
         if (this.app.practiceRange?.open) {
             this.app.practiceRange.close();
+            return;
+        }
+        if (this.app.upgradeBay?.open) {
+            this.app.upgradeBay.close();
             return;
         }
         if (this.app.endlessPicker?.isOpen) {
@@ -109,6 +114,7 @@ export class MenuNavigator {
             else if (app.customSelects?.isOpen) app.customSelects.close(true);
             else if (this.editing) this.editing = false;
             else if (navigation.pending) navigation.resolve('stay');
+            else if (this.app.upgradeBay?.open) this.app.upgradeBay.close();
             else if (app.endlessPicker?.isOpen) app.endlessPicker.close();
             else navigation.back();
         }

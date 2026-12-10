@@ -78,6 +78,11 @@ export class Presenter {
             'data-pulse',
             String(scene[S.COLLECT_CUE_MS] > 0 && scene[S.COLLECT_KIND] === 3),
         );
+        setAttr(
+            this.hud.lives,
+            'data-low-life',
+            String(scene[S.LIVES] === 1 && !scene[S.PRACTICE] && scene[S.STATE] === 2),
+        );
         renderPractice({
             scene,
             navigation,

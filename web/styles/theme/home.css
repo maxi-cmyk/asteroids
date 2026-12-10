@@ -1,19 +1,30 @@
-/* Home: D. Attract Open — multi-stop chrome ASTEROIDS logo, borderless left menu with the
-   pixel-art Vanguard ship sprite as the active cursor, over the deep-indigo planet scene. */
+/* Home: D. Attract Open — centered chrome ASTEROIDS logo & menu with the pixel-art Vanguard
+   ship sprite as the active cursor, over the deep-indigo moon-horizon backdrop. */
 
 .home-view {
+    position: relative;
+    overflow: clip;
     image-rendering: pixelated;
-    justify-content: flex-start;
-    overflow-y: auto;
+    justify-content: center;
+    align-items: center;
     padding: clamp(16px, 3vh, 40px) clamp(24px, 6vw, 96px);
-    background:
-        linear-gradient(
-            180deg,
-            rgba(2, 1, 16, 0.72) 0%,
-            rgba(10, 6, 48, 0.45) 60%,
-            rgba(27, 20, 80, 0.35) 100%
-        ),
-        url('../../assets/home-scene.png') center / cover;
+    background: linear-gradient(180deg, #020110 0%, #05041a 65%, #0e0a34 100%);
+}
+
+/* Classic pixel-art moon rising along the bottom horizon (integer 5x scale -> no uneven pixels) */
+.home-view::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 78%;
+    width: 122px;
+    height: 122px;
+    background: url('../../assets/worlds.png') 0 -551px no-repeat;
+    image-rendering: pixelated;
+    transform: translateX(-50%) scale(5);
+    transform-origin: center top;
+    pointer-events: none;
+    z-index: 0;
 }
 
 body[data-look]:not([data-look='classic']) .home-view {
@@ -26,23 +37,29 @@ body[data-look]:not([data-look='classic']) .home-view {
         var(--menu-backdrop);
 }
 
+body[data-look]:not([data-look='classic']) .home-view::before {
+    display: none;
+}
+
 .home-menu {
+    position: relative;
+    z-index: 2;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
     flex: none;
     min-width: 0;
-    margin: auto 0;
+    margin: auto;
     padding: 0;
     background: transparent;
     border: 0;
     box-shadow: none;
-    text-align: left;
+    text-align: center;
 }
 
 /* Multi-stop arcade chrome logo with crisp white pixel outline and blue drop shadow */
 .home-menu h1 {
-    font-size: clamp(84px, min(14vw, 19vh), 176px);
+    font-size: clamp(84px, min(14vw, 19vh), 172px);
     line-height: 0.88;
     letter-spacing: 0.03em;
     margin: 0;
@@ -65,24 +82,27 @@ body[data-look]:not([data-look='classic']) .home-view {
 .home-menu nav {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    width: auto;
-    margin-top: clamp(24px, 5vh, 52px);
-    padding-left: 44px;
+    align-items: center;
+    width: max-content;
+    margin-top: clamp(20px, 4vh, 44px);
+    padding-left: 0;
     gap: clamp(2px, 0.7vh, 8px);
 }
 
 .home-menu button,
-.home-menu button.primary {
+.home-menu button.primary,
+.home-menu .home-help {
     position: relative;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     width: auto;
     min-height: 0;
-    padding: 4px 10px 4px 0;
-    font-size: clamp(34px, 5.4vh, 50px);
+    margin: 0;
+    padding: 4px 12px;
+    font-size: clamp(34px, 5.2vh, 48px);
     line-height: 1.04;
-    text-align: left;
+    text-align: center;
     border: 0;
     outline: 0;
     background: transparent;
@@ -97,7 +117,7 @@ body[data-look]:not([data-look='classic']) .home-view {
 .home-menu button::before {
     content: '';
     position: absolute;
-    left: -42px;
+    left: -30px;
     top: calc(50% - 14px);
     width: 28px;
     height: 28px;
@@ -111,16 +131,29 @@ body[data-look]:not([data-look='classic']) .home-view {
         transform var(--dur-ui) var(--ease-ui);
 }
 
-/* Active / focused / hovered item turns gold and reveals the ship cursor */
-.home-menu button:is(:hover:not(:disabled), :focus),
+/* Only ONE active item at a time: hover takes precedence over focus, and Play is default.
+   Keep .primary bare text on Home (no gold slab fill behind Play). */
+.home-menu button:hover:not(:disabled),
+.home-menu button.primary:not(:disabled):is(:hover, :focus),
+.home-menu:not(:has(button:hover:not(:disabled))) button:focus,
 .home-menu:not(:has(button:is(:hover:not(:disabled), :focus))) button.primary {
     color: var(--accent-amber);
     background: transparent;
     border: 0;
+    text-shadow: 0 3px 0 #020110;
     transform: translateX(4px);
 }
 
-.home-menu button:is(:hover:not(:disabled), :focus)::before,
+.home-menu:has(button:hover:not(:disabled)) button.primary:not(:hover) {
+    color: var(--ink-primary);
+    background: transparent;
+    border: 0;
+    text-shadow: 0 3px 0 #020110;
+    transform: none;
+}
+
+.home-menu button:hover:not(:disabled)::before,
+.home-menu:not(:has(button:hover:not(:disabled))) button:focus::before,
 .home-menu:not(:has(button:is(:hover:not(:disabled), :focus))) button.primary::before {
     opacity: 1;
     transform: rotate(90deg) translateY(0);
@@ -130,8 +163,8 @@ body[data-look]:not([data-look='classic']) .home-view {
     color: var(--ink-disabled);
 }
 
-.home-menu .home-help {
-    margin-top: clamp(2px, 0.7vh, 8px);
+.home-menu button:active:not(:disabled) {
+    transform: translateX(4px) translateY(1px);
 }
 
 .home-menu .home-help[data-new='true']::after {
@@ -141,21 +174,25 @@ body[data-look]:not([data-look='classic']) .home-view {
     font-size: 0.52em;
     color: var(--accent-cyan-ink);
     background: var(--accent-cyan);
+    clip-path: var(--px-cut);
     text-shadow: none;
 }
 
 #homeHint {
+    z-index: 2;
     background: transparent;
     color: var(--accent-amber);
     padding: 0;
-    left: clamp(24px, 6vw, 96px);
+    left: 0;
+    right: 0;
+    text-align: center;
     font-size: var(--text-body);
     text-shadow: 0 2px 0 #020110;
 }
 
 #soundHint {
     position: absolute;
-    z-index: 1;
+    z-index: 2;
     bottom: 16px;
     right: 20px;
     padding: 4px 14px 2px;
@@ -179,7 +216,7 @@ body[data-screen='home'] .shell-header,
 body[data-screen='home'] .shell-footer {
     grid-column: 1 / -1;
     position: relative;
-    z-index: 2;
+    z-index: 3;
     border: 0;
     background: transparent;
 }

@@ -36,10 +36,14 @@ export const RECORDED_CALLS = [
     'web_start_prestige',
     'web_coop_start_prestige',
     'web_practice_rock',
+    'web_upgrade_buy',
+    'web_upgrade_reroll',
+    'web_upgrade_close',
 ];
 // How many arguments each recorded call takes (tests check this against the engine's exports).
 export const CALL_ARITY = [
-    5, 1, 5, 0, 1, 0, 1, 9, 1, 0, 0, 0, 2, 3, 2, 0, 0, 1, 2, 1, 6, 1, 0, 0, 0, 0, 3, 5, 2, 2, 1,
+    5, 1, 5, 0, 1, 0, 1, 9, 1, 0, 0, 0, 2, 3, 2, 0, 0, 1, 2, 1, 6, 1, 0, 0, 0, 0, 3, 5, 2, 2, 1, 2,
+    1, 0,
 ];
 // Settings that persist across runs: their latest values open every replay.
 export const SETTINGS = ['web_boss_assist', 'web_ascendant', 'web_practice_config'];

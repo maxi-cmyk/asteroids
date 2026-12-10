@@ -94,3 +94,34 @@ const float *web_scene() {
     scene_fill(scene);
     return scene;
 }
+const float *web_upgrade_state(int owner) {
+    static float out[24];
+    for (unsigned i = 0; i < 24; i++) {
+        out[i] = 0;
+    }
+#ifdef WEB_HD
+    const auto& u = upgrade_pilots[(owner < 0 ? 0 : owner) & 1];
+    out[0] = u.points;
+    out[1] = u.bay_pending;
+    out[2] = u.bay_last_earned;
+    out[3] = u.bay_last_flawless;
+    out[4] = u.bay_last_wave;
+    out[5] = u.draft[0];
+    out[6] = u.draft[1];
+    out[7] = u.draft[2];
+    out[8] = u.draft_bought[0];
+    out[9] = u.draft_bought[1];
+    out[10] = u.draft_bought[2];
+    for (unsigned i = 0; i < BAY_TRACK_COUNT; i++) {
+        out[11 + i] = i == 3 ? u.overclock : u.ranks[i];
+    }
+    out[19] = u.extra_lives_bought;
+    out[20] = u.wingmen;
+    out[21] = u.anchor;
+    out[22] = u.shield_reserve;
+    out[23] = u.piercing;
+#else
+    (void)owner;
+#endif
+    return out;
+}

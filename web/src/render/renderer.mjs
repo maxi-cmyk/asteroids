@@ -52,6 +52,8 @@ export class PixelRenderer {
         this.px = new PixelCanvas(this.context, art);
         this.observer = new SceneObserver();
         this.gate = new FrameGate();
+        this._soloScenes = [null];
+        this._settingsCache = { key: '', vals: null };
         this.shake = 0.5; // screen-shake strength, 0-1, from settings
         this.aimMarker = true; // the chevron ahead of the nose, from settings
         this.title = new TitleScreen();
@@ -125,15 +127,50 @@ export class PixelRenderer {
                     : null,
         });
     }
-    // Everything besides the scene that changes what render() paints.
+    // Everything besides the scene that changes what render() paints (cached to avoid per-frame alloc).
     #settingsKey() {
-        const { backgrounds } = this;
-        return `${this.shake}|${this.aimMarker}|${backgrounds.motion}|${backgrounds.brightness}|${this.reduced}|${this.hulls.join()}|${this.paints.join()}|${this.bossArt.version}`;
+        const { backgrounds, hulls, paints, bossArt } = this;
+        const c = this._settingsCache;
+        const v = c.vals;
+        if (
+            v &&
+            v[0] === this.shake &&
+            v[1] === this.aimMarker &&
+            v[2] === backgrounds.motion &&
+            v[3] === backgrounds.brightness &&
+            v[4] === this.reduced &&
+            v[5] === hulls[0] &&
+            v[6] === hulls[1] &&
+            v[7] === paints[0] &&
+            v[8] === paints[1] &&
+            v[9] === bossArt.version
+        )
+            return c.key;
+        c.vals = [
+            this.shake,
+            this.aimMarker,
+            backgrounds.motion,
+            backgrounds.brightness,
+            this.reduced,
+            hulls[0],
+            hulls[1],
+            paints[0],
+            paints[1],
+            bossArt.version,
+        ];
+        c.key = c.vals.join('|');
+        return c.key;
     }
     // render() for the live loop: the same pixels, but only when the scene or a setting moved
     // since the last call. Repeat calls between engine ticks cost a comparison, not a repaint.
     renderIfChanged(scene, players = null) {
-        const scenes = players ? [scene, ...players.map((p) => p.scene)] : [scene];
+        let scenes;
+        if (players) {
+            scenes = [scene, ...players.map((p) => p.scene)];
+        } else {
+            this._soloScenes[0] = scene;
+            scenes = this._soloScenes;
+        }
         if (!this.gate.changed(this.#settingsKey(), scenes)) return false;
         this.render(scene, players);
         return true;
@@ -158,13 +195,21 @@ export class PixelRenderer {
             // Pause is drawn by the DOM pause menu over a scrim; the canvas stays clean.
         }
     }
-    // Hit shake from the engine, plus the kick of a boss going down.
+    // Hit shake from decaying trauma² + engine shake offset, plus the kick of a boss going down.
     #shake(scene) {
         const ctx = this.context;
         const offset =
             scene[S.SHAKE_OFFSET] > 31 ? scene[S.SHAKE_OFFSET] - 64 : scene[S.SHAKE_OFFSET];
-        ctx.translate(0, Math.round(offset * this.shake * 2));
-        const { finale } = this.observer;
+        let dx = 0;
+        let dy = Math.round(offset * this.shake * 2);
+        const { trauma, finale } = this.observer;
+        if (!this.reduced && !finale && trauma > 0 && this.shake > 0) {
+            const t = scene[S.VISUAL_MS] * 0.03;
+            const s = trauma * trauma * this.shake * 2;
+            dx += Math.round(6 * s * Math.sin(t * 1.7));
+            dy += Math.round(4 * s * Math.sin(t * 2.3));
+        }
+        ctx.translate(dx, dy);
         if (finale && !this.reduced) {
             const kick = bossShake(scene[S.VISUAL_MS], finale) * 5 * this.shake * 2;
             ctx.translate(

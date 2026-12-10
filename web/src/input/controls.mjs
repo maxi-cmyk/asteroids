@@ -78,6 +78,9 @@ export class Controls {
         this.pulseUntil = 0;
         this.l1Held = false;
         this.l1UsedForPrecision = false;
+        this.shieldKeyHeld = false;
+        this.shieldBufferUntil = 0;
+        this.laserBufferUntil = 0;
         this.pointerAim = null;
         this.mouseFire = false;
         this.mouseLaser = false;
@@ -122,6 +125,9 @@ export class Controls {
         this.optionsHeld = false;
         this.l1Held = false;
         this.l1UsedForPrecision = false;
+        this.shieldKeyHeld = false;
+        this.shieldBufferUntil = 0;
+        this.laserBufferUntil = 0;
         this.pointerAim = null;
         this.mouseFire = false;
         this.mouseLaser = false;
@@ -169,14 +175,23 @@ export class Controls {
         const keyboardY = +(action('down') || has('ArrowDown')) - +(action('up') || has('ArrowUp'));
         const keyboardAimX = +action('aimRight') - +action('aimLeft');
         const keyboardAimY = +action('aimDown') - +action('aimUp');
-        const l1 = !!controller?.l1 || action('shield');
+        const padL1 = !!controller?.l1;
+        const keyShield = action('shield');
         const r1 = !!controller?.r1 || (!this.settings && has('KeyE'));
         const precision =
-            (l1 && r1) || action('precision') || (!this.settings && has('ShiftRight'));
-        if (l1 && !this.l1Held) this.l1UsedForPrecision = false;
-        if (l1 && precision) this.l1UsedForPrecision = true;
-        const shield = !l1 && this.l1Held && !this.l1UsedForPrecision;
-        this.l1Held = l1;
+            ((padL1 || keyShield) && r1) ||
+            action('precision') ||
+            (!this.settings && has('ShiftRight'));
+        // Controller L1 shares a chord with L1+R1 precision; keyboard Shield fires immediately on press.
+        if (padL1 && !this.l1Held) this.l1UsedForPrecision = false;
+        if (padL1 && precision) this.l1UsedForPrecision = true;
+        const padShieldEdge = !padL1 && this.l1Held && !this.l1UsedForPrecision;
+        this.l1Held = padL1;
+        const keyShieldEdge = keyShield && !this.shieldKeyHeld && !r1;
+        this.shieldKeyHeld = keyShield;
+        if (keyShieldEdge || padShieldEdge) this.shieldBufferUntil = now + 120;
+        const shield = keyShieldEdge || padShieldEdge || (now > 0 && now < this.shieldBufferUntil);
+        if (shield) this.shieldBufferUntil = 0;
         let aimX = controller?.aimX || 0,
             aimY = controller?.aimY || 0;
         let mouseAim = false;
@@ -193,16 +208,16 @@ export class Controls {
         this.pointerAim = null;
         if (this.settings && Math.hypot(aimX, aimY) > 0) {
             const angle = Math.atan2(aimY, aimX);
-            if (this.lastAim !== null) {
+            const mouseSens = this.settings.mouseAimSensitivity ?? this.settings.aimSensitivity;
+            if (mouseAim && mouseSens >= 1) {
+                // Direct 1:1 mouse aim snap at default/high sensitivity (no sluggish flick cap).
+                this.lastAim = angle;
+            } else if (this.lastAim !== null) {
                 const difference = Math.atan2(
                     Math.sin(angle - this.lastAim),
                     Math.cos(angle - this.lastAim),
                 );
-                const limit =
-                    0.45 *
-                    (mouseAim
-                        ? (this.settings.mouseAimSensitivity ?? this.settings.aimSensitivity)
-                        : this.settings.aimSensitivity);
+                const limit = 0.45 * (mouseAim ? mouseSens : this.settings.aimSensitivity);
                 this.lastAim += Math.max(-limit, Math.min(limit, difference));
             } else this.lastAim = angle;
             aimX = Math.cos(this.lastAim);
@@ -216,6 +231,9 @@ export class Controls {
             action('fire') || has('Enter') || !!controller?.fire || this.mouseFire;
         const fireHeld = fireSustained || now < this.pulseUntil;
         const firePressed = queued || (!!this.settings?.holdToFire && fireSustained);
+        const laserDown = action('laser') || !!controller?.laser || this.mouseLaser;
+        if (laserDown) this.laserBufferUntil = now + 120;
+        const laser = laserDown || (now > 0 && now < this.laserBufferUntil);
         return {
             x: keyboardX ? axisToRaw(keyboardX) : (controller?.x ?? 2048),
             y: keyboardY ? axisToRaw(keyboardY) : (controller?.y ?? 2048),
@@ -225,7 +243,7 @@ export class Controls {
             pause,
             aimX,
             aimY,
-            laser: action('laser') || !!controller?.laser || this.mouseLaser,
+            laser,
             precision,
             shield,
         };

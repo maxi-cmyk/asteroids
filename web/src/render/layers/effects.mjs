@@ -5,10 +5,21 @@ import { waveLabel } from '../rocks-data.mjs';
 import { deathMs, drawDeath } from '../../boss/death.mjs';
 import { KINDS } from '../../boss/scene.mjs';
 
-// Small explosions from rocks and ships.
+// Small explosions from rocks and ships, plus brief floating score pops on rock kills.
 export class EffectsLayer {
-    draw({ ctx, observer, time }) {
+    draw({ ctx, px, observer, time, reduced }) {
         for (const effect of observer.effects) smallBlast(ctx, effect, time);
+        for (const pop of observer.pops) {
+            const age = time - pop.time;
+            if (age < 0 || age >= 550) continue;
+            const t = age / 550;
+            const x = Math.max(24, Math.min(WIDTH - 24, Math.round(pop.x)));
+            const y = Math.max(12, Math.round(pop.y - 6 - (reduced ? 0 : t * 14)));
+            ctx.globalAlpha = t > 0.65 ? (1 - t) / 0.35 : 1;
+            px.text(pop.text, x + 1, y + 1, '#1a0c2c', 1, 'center');
+            px.text(pop.text, x, y, pop.colour, 1, 'center');
+            ctx.globalAlpha = 1;
+        }
     }
 }
 
@@ -44,10 +55,17 @@ export class FinaleLayer {
     }
 }
 
-// "WAVE n" at the start of a wave, the region name on entry, and brief max-combo bonus pops.
+// "WAVE n" on mid-run wave advances, the region name when crossing regions in Endless,
+// and brief max-combo bonus pops. Initial level load stays clean after the warp transition.
 export class CueLayer {
     draw({ ctx, px, scene, players, cue, reduced }) {
-        if (!scene[S.PRACTICE] && scene[S.WAVE_CUE] && scene[S.STATE] === 2)
+        const firstWave = scene[S.LEVEL_FIRST_WAVE] || 1;
+        if (
+            !scene[S.PRACTICE] &&
+            scene[S.WAVE_CUE] &&
+            scene[S.STATE] === 2 &&
+            scene[S.WAVE] > firstWave
+        )
             px.text(
                 waveLabel(scene, undefined, { ascii: true }),
                 WIDTH / 2,
@@ -56,7 +74,13 @@ export class CueLayer {
                 1,
                 'center',
             );
-        if (cue && !scene[S.PRACTICE] && scene[S.STATE] !== 3) {
+        if (
+            cue &&
+            !scene[S.PRACTICE] &&
+            !scene[S.LEVEL_INDEX] &&
+            scene[S.STATE] === 2 &&
+            scene[S.WAVE] > 1
+        ) {
             ctx.globalAlpha = cue.alpha;
             px.text(cue.name.toUpperCase(), WIDTH / 2, 44, COLOUR.cyan, 1, 'center');
             ctx.globalAlpha = 1;

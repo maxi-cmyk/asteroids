@@ -85,6 +85,10 @@ const exports = [
     'web_coop_pause',
     'web_coop_input',
     'web_coop_player',
+    'web_upgrade_buy',
+    'web_upgrade_reroll',
+    'web_upgrade_close',
+    'web_upgrade_state',
 ];
 if (test)
     exports.push(

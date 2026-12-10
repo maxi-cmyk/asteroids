@@ -108,22 +108,22 @@ static bool bs_umbra_run(int id, unsigned long t) {
             boss.scratch[0] = a;
             bs_hazard(HK_AIM, boss.x, boss.y, a, 460, 0, 580, 0);
         }
-        if (t >= 580 && boss.stamp[1] < 3 && t >= 580 + boss.stamp[1] * 170) {
+        if (t >= 580 && boss.stamp[1] < 2 && t >= 580 + boss.stamp[1] * 210) {
             boss.stamp[1]++;
             float a = boss.scratch[0];
             bs_shot_at(SF_BOLT, boss.x, boss.y, a, 3.1f);
             if (!boss.mini) {
-                bs_shot_at(SF_BOLT, boss.x, boss.y, a - 0.16f, 2.85f);
-                bs_shot_at(SF_BOLT, boss.x, boss.y, a + 0.16f, 2.85f);
+                bs_shot_at(SF_BOLT, boss.x, boss.y, a - 0.18f, 2.85f);
+                bs_shot_at(SF_BOLT, boss.x, boss.y, a + 0.18f, 2.85f);
             }
         }
         return t >= 1220;
     }
     if (id == UM_ECHO) {
-        // Shadow Overdrive: 3-stop blink-ambush firing aimed twin bolts + mine at each teleport!
-        unsigned stops = boss.phase >= 3 ? 3u : 2u;
+        // Shadow Overdrive: 2-stop blink-ambush firing aimed twin bolts + a mine on the final blink.
+        unsigned stops = 2u;
         if (bs_once(0)) boss.stamp[1] = 0;
-        if (boss.stamp[1] < stops && t >= boss.stamp[1] * 520) {
+        if (boss.stamp[1] < stops && t >= boss.stamp[1] * 560) {
             unsigned k = boss.stamp[1]++;
             boss.x = bs_clamp(290.0f + (k == 1 ? -45.0f : 35.0f), 200.0f, float(SCREEN_W - 32));
             boss.y = bs_clamp(56.0f + float((k * 79 + boss.seq * 37) % 160), 34.0f, float(SCREEN_H - 34));
@@ -131,9 +131,11 @@ static bool bs_umbra_run(int id, unsigned long t) {
             float a = bs_angle_to(boss.x, boss.y, boss.target_x, boss.target_y);
             bs_shot_at(SF_BOLT, boss.x, boss.y, a - 0.14f, 2.8f);
             bs_shot_at(SF_BOLT, boss.x, boss.y, a + 0.14f, 2.8f);
-            bs_shot_at(SF_MINE, boss.x - 24.0f, boss.y, BOSS_PI, 0.45f, 0, 2600);
+            if (k == stops - 1) {
+                bs_shot_at(SF_MINE, boss.x - 24.0f, boss.y, BOSS_PI, 0.45f, 0, 2600);
+            }
         }
-        return t >= stops * 520 + 380;
+        return t >= stops * 560 + 380;
     }
     if (id == UM_BEAM) {
         // Minefield Web + Sweeping Dark Beam forcing you to weave or shoot open a gap!
@@ -142,9 +144,9 @@ static bool bs_umbra_run(int id, unsigned long t) {
             float a = bs_angle_to(boss.x, boss.y, boss.target_x, boss.target_y) - 0.34f;
             bs_hazard(HK_BEAM, boss.x, boss.y, a, 0.008f, a + 0.68f, 900, 850);
             if (hard) {
-                for (int i = 0; i < 3; i++) {
-                    float mx = bs_clamp(boss.x - 52.0f - float(i) * 28.0f, 120.0f, float(SCREEN_W - 40));
-                    float my = bs_clamp(64.0f + float(i) * 70.0f, 34.0f, float(SCREEN_H - 34));
+                for (int i = 0; i < 2; i++) {
+                    float mx = bs_clamp(boss.x - 56.0f - float(i) * 34.0f, 120.0f, float(SCREEN_W - 40));
+                    float my = bs_clamp(82.0f + float(i) * 104.0f, 34.0f, float(SCREEN_H - 34));
                     bs_shot_at(SF_MINE, mx, my, BOSS_PI, 0.35f, 0, 2800);
                 }
             }
@@ -159,7 +161,7 @@ static bool bs_umbra_run(int id, unsigned long t) {
                 boss.aux[AUX_SHADE_SOLID] = 1.0f;
                 boss.aux[AUX_SHADE_MS] = 3000.0f;
             }
-            unsigned count = boss.mini ? 2u : (hard ? 4u : 3u);
+            unsigned count = boss.mini ? 1u : 2u;
             for (unsigned i = 0; i < count; i++) {
                 float mx = bs_clamp(boss.x - 38.0f - float(i) * 22.0f, 110.0f, float(SCREEN_W - 40));
                 float my = bs_clamp(boss.y + (float(i) - float(count - 1) * 0.5f) * 44.0f, 32.0f, float(SCREEN_H - 32));

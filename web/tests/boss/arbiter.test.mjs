@@ -239,7 +239,7 @@ test('three-mask volley: each mask turns to you and fires its own pattern from i
     assert(faces.indexOf(0) < faces.lastIndexOf(1) && faces.lastIndexOf(1) < faces.lastIndexOf(2));
     assert.equal(seen.fire, 3);
     assert.equal(seen.needle, 5);
-    assert.equal(seen.pellet, 9, 'nine pellets: a curtain with one gap');
+    assert.equal(seen.pellet, 6, 'six pellets: a curtain with one gap');
     assert(aims > 0, 'the needles are aimed (shown) first');
 });
 

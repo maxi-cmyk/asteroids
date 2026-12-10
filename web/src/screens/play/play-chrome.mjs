@@ -1,6 +1,7 @@
 import { S, BLOCKS, leaderboardEntries } from '../../runtime/scene-layout.mjs';
 import { element, setHidden, setProp, setText } from '../../app/ui/dom.mjs';
 import { renderLeaderboard } from '../leaderboard.mjs';
+import { readUpgradeState, formatUpgradeBuild } from './upgrade-bay.mjs';
 
 // The leaderboard changes a few times a session, so the scene's score block is compared as
 // numbers and the entries are only decoded (and the list only diffed) when it moved.
@@ -48,7 +49,9 @@ export function renderPlayChrome({
             state !== 'demo';
         setHidden(pauseUpgrades, !isEndless);
         if (isEndless) {
-            const held = (s) => {
+            const held = (owner, s) => {
+                const bay = formatUpgradeBuild(readUpgradeState(runtime, owner));
+                if (bay) return bay;
                 const parts = [];
                 if (s[S.UPG_WINGMEN] > 0) parts.push(`Wingman ×${s[S.UPG_WINGMEN] | 0}`);
                 if (s[S.UPG_OVERCLOCK] > 0) parts.push(`Overclock ×${s[S.UPG_OVERCLOCK] | 0}`);
@@ -59,10 +62,10 @@ export function renderPlayChrome({
                 const ps = runtime.coopPlayers();
                 setText(
                     pauseUpgrades,
-                    `Upgrades · P1: ${held(ps[0].scene)} | P2: ${held(ps[1].scene)}`,
+                    `Upgrades · P1: ${held(0, ps[0].scene)} | P2: ${held(1, ps[1].scene)}`,
                 );
             } else {
-                setText(pauseUpgrades, `Upgrades · ${held(scene)}`);
+                setText(pauseUpgrades, `Upgrades · ${held(0, scene)}`);
             }
         }
     }
@@ -113,7 +116,7 @@ export function renderPlayChrome({
             results: '',
             demo: 'Demo · move or press fire to exit',
             menu: 'Press fire to start',
-            countdown: 'Get ready',
+            countdown: '',
             playing: '',
             paused: '',
             death: 'Ship lost',

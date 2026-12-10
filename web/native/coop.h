@@ -154,6 +154,16 @@ static void coop_begin(bool friendly, unsigned start_prestige = 0) {
         return owner < 2 ? &coop_players[owner].hull : nullptr;
     };
     upgrade_pilot_count_hook = []() -> unsigned { return 2u; };
+    upgrade_grant_life_hook = [](unsigned owner) {
+        if (owner < 2 && coop_players[owner].hull.lives < 5) {
+            coop_players[owner].hull.lives++;
+        }
+    };
+    upgrade_grant_shield_hook = [](unsigned owner) {
+        if (owner < 2) {
+            coop_players[owner].weapons.shield_stored = true;
+        }
+    };
     upgrade_reset();
     coop_load(0);
 }

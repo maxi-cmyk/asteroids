@@ -29,8 +29,15 @@ export class GameAudio {
                 this.onStateChange?.();
             });
             this.master = this.context.createGain();
-            this.master.connect(this.context.destination);
-            this.music = new MusicPlayer(this.context, this.context.destination, {
+            this.limiter = this.context.createDynamicsCompressor?.() ?? null;
+            if (this.limiter) {
+                this.limiter.threshold.value = -2;
+                this.limiter.ratio.value = 12;
+                this.master.connect(this.limiter).connect(this.context.destination);
+            } else {
+                this.master.connect(this.context.destination);
+            }
+            this.music = new MusicPlayer(this.context, this.limiter || this.context.destination, {
                 manifest: () => this.manifest,
             });
             this.#loadAssets();
@@ -76,8 +83,9 @@ export class GameAudio {
     apply() {
         if (!this.context) return;
         const now = this.context.currentTime;
+        const vol = this.settings.volume;
         this.master.gain.setTargetAtTime(
-            this.settings.soundEnabled && !this.suspended ? this.settings.volume : 0,
+            this.settings.soundEnabled && !this.suspended ? vol * vol : 0,
             now,
             0.015,
         );
@@ -95,10 +103,11 @@ export class GameAudio {
             gain = this.context.createGain();
         const discharge = kind === 'discharge',
             bonus = kind === 'bonus';
+        const jitter = bonus ? 0.95 + Math.random() * 0.1 : 1;
         osc.type = discharge ? 'sawtooth' : bonus ? 'triangle' : 'sine';
-        osc.frequency.setValueAtTime(discharge ? 1200 : bonus ? 880 : 660, now);
+        osc.frequency.setValueAtTime((discharge ? 1200 : bonus ? 880 : 660) * jitter, now);
         osc.frequency.exponentialRampToValueAtTime(
-            discharge ? 60 : 1320,
+            (discharge ? 60 : 1320) * jitter,
             now + (discharge ? 0.28 : bonus ? 0.11 : 0.16),
         );
         gain.gain.setValueAtTime(0, now);
@@ -135,9 +144,10 @@ export class GameAudio {
         const now = this.context.currentTime,
             osc = this.context.createOscillator(),
             env = this.context.createGain();
+        const jitter = 0.95 + Math.random() * 0.1;
         osc.type = p.type;
-        osc.frequency.setValueAtTime(p.f0, now);
-        osc.frequency.exponentialRampToValueAtTime(Math.max(40, p.f1), now + p.ms);
+        osc.frequency.setValueAtTime(p.f0 * jitter, now);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(40, p.f1 * jitter), now + p.ms);
         env.gain.setValueAtTime(0.0001, now);
         env.gain.linearRampToValueAtTime(p.gain, now + 0.008);
         env.gain.exponentialRampToValueAtTime(0.001, now + p.ms + 0.03);
@@ -181,7 +191,8 @@ export class GameAudio {
         }, 250);
     }
     #tickMusic() {
-        this.music?.update(this.request, this.settings.musicEnabled, this.settings.volume, false);
+        const vol = this.settings.volume;
+        this.music?.update(this.request, this.settings.musicEnabled, vol * vol, false);
     }
     preloadMusic(request) {
         if (this.settings.musicEnabled) this.music?.prepare(request);
@@ -193,8 +204,8 @@ export class GameAudio {
         const source = this.context.createBufferSource();
         const gain = this.context.createGain();
         source.buffer = this.launchBuffer;
-        gain.gain.value = this.settings.volume * 0.3;
-        source.connect(gain).connect(this.context.destination);
+        gain.gain.value = this.settings.volume * this.settings.volume * 0.3;
+        source.connect(gain).connect(this.limiter || this.context.destination);
         source.start(now);
         this.warp = { source, gain };
         source.onended = () => {

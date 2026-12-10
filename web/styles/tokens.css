@@ -26,7 +26,7 @@
     --text-section: 40px;
     --text-label: 28px;
     --text-body: 21px;
-    --text-small: 18px;
+    --text-small: 19px;
 
     /* Legacy size aliases */
     --size-heading: var(--text-display);
@@ -42,11 +42,34 @@
     --space-4: 24px;
     --space-5: 36px;
 
-    /* Crisp pixel corners */
+    /* Crisp pixel corners & Variant A 16-bit stepped chamfer + upper-left rim bevels */
     --r-panel: 0;
     --r-card: 0;
     --r-control: 0;
     --r-pill: 0;
+    --px-cut: polygon(
+        4px 0,
+        calc(100% - 4px) 0,
+        calc(100% - 4px) 4px,
+        100% 4px,
+        100% calc(100% - 4px),
+        calc(100% - 4px) calc(100% - 4px),
+        calc(100% - 4px) 100%,
+        4px 100%,
+        4px calc(100% - 4px),
+        0 calc(100% - 4px),
+        0 4px,
+        4px 4px
+    );
+    --px-scan: repeating-linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.025) 0 2px,
+        transparent 2px 4px
+    );
+    --px-bevel-cyan: inset 2px 2px 0 var(--accent-cyan), inset -2px -2px 0 #18235e,
+        inset 4px 4px 0 rgba(184, 246, 255, 0.12);
+    --px-bevel-amber: inset 2px 2px 0 var(--accent-amber), inset -2px -2px 0 #4d2e12,
+        inset 4px 4px 0 rgba(255, 240, 184, 0.16);
 
     /* Deep indigo space & translucent indigo panes */
     --bg-void: #05041a;
@@ -65,8 +88,8 @@
     --ink-primary: #eef8ff;
     --ink-secondary: #c8c3f5;
     --ink-muted: #a09be0;
-    --ink-locked: #5a54a6;
-    --ink-disabled: #4a4490;
+    --ink-locked: #7a74c4;
+    --ink-disabled: #5c56a3;
 
     /* Gold selection / focus */
     --accent-amber: #ffd36b;

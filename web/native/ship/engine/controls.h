@@ -20,7 +20,7 @@ static bool loadout_primary(bool repeat) {
         return false;
     }
     if (!repeat) {
-        s.primary_left = PRIMARY_INTERVAL[s.primary];
+        s.primary_left = upgrade_scale_fire_interval(loadout_owner, PRIMARY_INTERVAL[s.primary]);
     }
     unsigned before = combat.spawned;
     LoadoutEmitter emitter = {loadout_owner, &ship, &combat, false};
@@ -66,10 +66,11 @@ static void loadout_move(const InputState& input) {
     s.vx = c.vx;
     s.vy = c.vy;
     ship_update(ship, 0, 0); // shared effect and invulnerability timers
-    ship.position_x = constrain(ship.position_x + s.vx * SHIP_MAX_SPEED,
+    float engine_boost = upgrade_engine_scale(loadout_owner);
+    ship.position_x = constrain(ship.position_x + s.vx * SHIP_MAX_SPEED * engine_boost,
                                 float(SHIP_MIN_X),
                                 float(SHIP_MAX_X));
-    ship.position_y = constrain(ship.position_y + s.vy * SHIP_MAX_SPEED,
+    ship.position_y = constrain(ship.position_y + s.vy * SHIP_MAX_SPEED * engine_boost,
                                 float(SHIP_MIN_Y),
                                 float(SHIP_MAX_Y));
 }

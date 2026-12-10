@@ -260,9 +260,10 @@ static unsigned bs_arbiter_body(float *out) {
     bs_guard_body(out, n, wx, wy, 7);
     return n;
 }
-// The singularity (core): 2x during the Conviction window.
+// The singularity (core): 1.5x weak-point bonus, doubled during the Conviction window.
 static unsigned bs_arbiter_soak(unsigned damage, bool) {
-    return boss.aux[AUX_ARB_CONVICT] > 0.5f ? damage * 2 : damage;
+    unsigned hit = max(damage + 1u, damage * 3u / 2u);
+    return boss.aux[AUX_ARB_CONVICT] > 0.5f ? hit * 2 : hit;
 }
 static void bs_arb_add_contempt() {
     float c = boss.aux[AUX_ARB_CONTEMPT];

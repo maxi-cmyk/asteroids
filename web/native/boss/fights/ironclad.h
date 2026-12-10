@@ -123,7 +123,7 @@ static void bs_ironclad_phase(unsigned phase) {
         }
         bs_iron_plate_mask();
         // Armour Purge radial iron-shard burst!
-        bs_burst(boss.x, boss.y, 10, 2.3f, 0.15f);
+        bs_burst(boss.x, boss.y, 6, 2.3f, 0.15f);
     }
 }
 
@@ -153,13 +153,13 @@ static bool bs_ironclad_run(int id, unsigned long t) {
             boss.scratch[0] = a;
             bs_hazard(HK_AIM, boss.x - 24, boss.y, a, 460, 0, 580, 0);
         }
-        if (t >= 580 && boss.stamp[1] < 3 && t >= 580 + boss.stamp[1] * 170) {
+        if (t >= 580 && boss.stamp[1] < 2 && t >= 580 + boss.stamp[1] * 220) {
             unsigned k = boss.stamp[1]++;
             float a = boss.scratch[0];
             bs_shot_at(SF_BOLT, boss.x - 24, boss.y, a, 3.1f);
             if (!boss.mini) {
-                bs_shot_at(SF_BOLT, boss.x - 24, boss.y, a - 0.15f, 2.9f);
-                bs_shot_at(SF_BOLT, boss.x - 24, boss.y, a + 0.15f, 2.9f);
+                bs_shot_at(SF_BOLT, boss.x - 24, boss.y, a - 0.16f, 2.9f);
+                bs_shot_at(SF_BOLT, boss.x - 24, boss.y, a + 0.16f, 2.9f);
                 if (k == 1) {
                     const BossPart& b = boss.parts[6 + (boss.seq % 4)];
                     float fa = bs_angle_to(b.x, b.y, boss.target_x, boss.target_y);
@@ -175,8 +175,8 @@ static bool bs_ironclad_run(int id, unsigned long t) {
             boss.stamp[1] = 0;
             bs_hazard(HK_TELL, boss.target_x, boss.target_y, 0, 0, 18, 650, 0);
         }
-        unsigned count = (boss.parts[1].exists ? 2u : 1u) + (boss.parts[2].exists ? 2u : 1u) + (hard ? 1u : 0u);
-        if (t >= 650 && boss.stamp[1] < count && t >= 650 + boss.stamp[1] * 150) {
+        unsigned count = 1u + (boss.parts[1].exists ? 1u : 0u) + (boss.parts[2].exists ? 1u : 0u);
+        if (t >= 650 && boss.stamp[1] < count && t >= 650 + boss.stamp[1] * 180) {
             unsigned k = boss.stamp[1]++;
             float a = BOSS_PI + (float(k) - float(count - 1) * 0.5f) * 0.34f;
             BossShot *s = bs_shot_at(SF_MISSILE, boss.x, boss.y - 24, a, 2.2f, 1, 4000);
@@ -192,7 +192,7 @@ static bool bs_ironclad_run(int id, unsigned long t) {
             boss.x = boss.home_x - u * 65.0f;
         }
         if (bs_once(0)) boss.stamp[1] = 0;
-        if (t >= 500 && boss.stamp[1] < 2 && t >= 500 + boss.stamp[1] * 550) {
+        if (t >= 600 && boss.stamp[1] < 1) {
             boss.stamp[1]++;
             for (unsigned i = 0; i < 2; i++) {
                 const BossPart& b = boss.parts[6 + i];

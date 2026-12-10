@@ -2,6 +2,7 @@ import { TOOLS_KEY } from '../../screens/practice/practice-range.mjs';
 import { adjustField } from '../../input/menu-fields.mjs';
 import { element } from '../ui/dom.mjs';
 import { FLIGHT_STATES } from '../../state/navigation.mjs';
+import { S } from '../../runtime/scene-layout.mjs';
 
 const ARROWS = ['ArrowLeft', 'ArrowUp', 'ArrowRight', 'ArrowDown'];
 const ADJUSTABLE = 'select,.px-select-trigger,input[type=range]';
@@ -36,7 +37,7 @@ export class KeyboardRouter {
         if (
             event.repeat &&
             ['Enter', 'Space'].includes(event.code) &&
-            (navigation.screen !== 'play' || runtime.state === 'results')
+            (navigation?.screen !== 'play' || runtime?.state === 'results')
         ) {
             event.preventDefault();
             return;
@@ -57,6 +58,11 @@ export class KeyboardRouter {
             event.preventDefault();
             app.customSelects?.close(false);
             app.practiceRange.close();
+            return;
+        }
+        if (app.upgradeBay?.open && event.code === 'Escape' && !event.repeat) {
+            event.preventDefault();
+            app.upgradeBay.close();
             return;
         }
         if (app.isSettingsOpen()) this.settingsKey(event);
@@ -128,11 +134,29 @@ export class KeyboardRouter {
             return;
         }
         const keySettings = controls?.settings ?? settings;
-        if (app.practiceRange?.key(event, Object.values(keySettings.keys))) {
+        const boundKeys = Object.values(keySettings.keys);
+        if (app.practiceRange?.key(event, boundKeys)) {
             event.preventDefault();
             return;
         }
-        const accepted = [...ARROWS, 'Enter', 'Escape', ...Object.values(keySettings.keys)];
+        if (
+            navigation.live &&
+            !event.repeat &&
+            event.code === 'KeyR' &&
+            !boundKeys.includes('KeyR')
+        ) {
+            if (runtime.level) {
+                event.preventDefault();
+                app.restartLevel();
+                return;
+            }
+            if (runtime.scene()[S.PRACTICE]) {
+                event.preventDefault();
+                runtime.resetTargets();
+                return;
+            }
+        }
+        const accepted = [...ARROWS, 'Enter', 'Escape', ...boundKeys];
         if (!accepted.includes(event.code)) return;
         if (event.target.closest('button, input, select, textarea')) {
             // Clicking Fullscreen, Music or Sound mid-flight leaves focus on that button. While

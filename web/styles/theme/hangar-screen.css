@@ -1,10 +1,39 @@
-/* Hangar: D. Attract Open — translucent indigo ship stage with top/bottom cyan scan-rules,
-   gold ship title, upright segmented cyan stat bars, solid cyan equipped weapon tiles, and
-   gold focus. */
+/* Hangar: Variant C (Celeste) — airy open composition over the Outer Rift black hole,
+   crisp cream (#fff6e8) postcard ship stage, strawberry-pink (#ff5a8a) ribbon title & active
+   accents, floating ship specs with pixel drop shadows, and cream equipped weapon tiles. */
+
+/* Full bleed: Hangar fills the whole shell so the black hole extends behind the header */
+body[data-screen='hangar'] .utility-view.hangar {
+    grid-row: 1 / -1;
+    grid-column: 1 / -1;
+    padding-top: 64px;
+    padding-bottom: 44px;
+}
+
+body[data-screen='hangar'] .shell-header,
+body[data-screen='hangar'] .shell-footer {
+    grid-column: 1 / -1;
+    position: relative;
+    z-index: 3;
+    border: 0;
+    background: transparent;
+}
 
 .utility-view.hangar {
+    position: relative;
+    overflow: hidden;
     padding: 20px clamp(28px, 5vw, 72px) 20px;
     padding-inline: max(clamp(28px, 5vw, 72px), calc((100% - 1360px) / 2));
+    image-rendering: pixelated;
+    background:
+        linear-gradient(180deg, rgba(2, 1, 16, 0.28) 0%, rgba(5, 4, 26, 0.36) 100%),
+        var(--hangar-backdrop, linear-gradient(180deg, #030208 0%, #080414 55%, #100a22 100%))
+            center / cover no-repeat;
+}
+
+.utility-view.hangar > * {
+    position: relative;
+    z-index: 1;
 }
 
 .utility-view.hangar:not([hidden]) {
@@ -22,12 +51,20 @@
 
 .hangar-header h1 {
     margin: 0;
-    color: var(--accent-cyan);
-    font-size: clamp(52px, 8vh, 76px);
+    padding: 4px 22px 2px;
+    background: #0c0a24;
+    border-left: 6px solid #ff5a8a;
+    box-shadow: 5px 5px 0 rgba(4, 3, 16, 0.85);
+    color: #fff6e8;
+    font-size: clamp(48px, 7.2vh, 68px);
     font-weight: 400;
-    line-height: 1;
-    text-shadow: var(--shadow-title);
+    line-height: 0.96;
+    text-shadow: 3px 3px 0 #070518;
     transform: none;
+}
+
+.hangar-header h1:focus {
+    outline: none;
 }
 
 .hangar-pilots {
@@ -38,32 +75,35 @@
 .hangar-pilots button {
     padding: 4px 6px 4px;
     font-size: var(--text-label);
-    color: var(--ink-muted);
-    border-bottom: 2px solid transparent;
+    color: #9e96c7;
+    border-bottom: 3px solid transparent;
+    text-shadow: 2px 2px 0 #050312;
 }
 
 .hangar-pilots button[aria-pressed='true'] {
-    color: var(--accent-amber);
-    border-bottom-color: var(--accent-amber);
+    color: #fff6e8;
+    border-bottom-color: #ff5a8a;
 }
 
-/* ---- The ship stage pane (borderless cyan scan-rules) ---- */
+/* ---- Open airy ship stage: crisp cream postcard on left, floating specs over black hole on right ---- */
 .hangar-ship {
     display: grid;
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: clamp(18px, 2.4vw, 32px);
     flex: 1 0 auto;
-    background: var(--bg-surface);
-    border-top: 2px solid var(--accent-cyan);
-    border-bottom: 2px solid var(--border-default);
-    box-shadow: var(--shadow-panel);
+    background: transparent;
+    border: 0;
+    box-shadow: none;
 }
 
 .hangar-carousel {
     position: relative;
     min-height: 200px;
-    margin: 12px;
+    margin: 0;
     overflow: hidden;
-    background: rgba(5, 4, 26, 0.62);
+    background: rgba(9, 7, 28, 0.56);
+    border: 3px solid #fff6e8;
+    box-shadow: 6px 6px 0 rgba(4, 3, 18, 0.9);
 }
 
 #hangarStage {
@@ -80,12 +120,13 @@
 
 .hangar-tag {
     position: absolute;
-    top: 10px;
+    top: 12px;
     left: 12px;
     z-index: 2;
-    padding: 1px 10px 0;
-    background: var(--accent-cyan);
-    color: var(--accent-cyan-ink);
+    padding: 2px 12px 0;
+    background: #ff5a8a;
+    color: #fff6e8;
+    box-shadow: 3px 3px 0 #050312;
     font-size: var(--text-body);
 }
 
@@ -120,15 +161,20 @@
     width: 44px;
     height: 44px;
     padding: 0;
-    background: rgba(11, 8, 48, 0.72);
-    border-bottom: 2px solid var(--accent-cyan);
-    color: var(--accent-cyan);
+    background: rgba(12, 10, 34, 0.78);
+    border: 2px solid rgba(255, 246, 232, 0.55);
+    box-shadow: 3px 3px 0 #050312;
+    color: #fff6e8;
 }
 
 .hangar-arrow:is(:hover:not(:disabled), :focus) {
-    background: var(--accent-amber);
-    border-bottom-color: var(--accent-amber);
-    color: var(--accent-amber-ink);
+    background: #fff6e8;
+    border-color: #fff6e8;
+    color: #0b0824;
+}
+
+.hangar-arrow:active:not(:disabled) {
+    transform: translateY(1px);
 }
 
 .hangar-arrow.previous {
@@ -178,23 +224,24 @@
     flex-direction: column;
     gap: 10px;
     min-width: 0;
-    padding: 18px 26px 18px 16px;
+    padding: 10px 8px;
+    text-shadow: 2px 2px 0 #050312;
 }
 
 #hangarName {
     margin: 0;
-    color: var(--accent-amber);
+    color: #fff6e8;
     font-family: var(--font-display);
-    font-size: clamp(46px, 7.6vh, 74px);
+    font-size: clamp(52px, 8vh, 76px);
     font-weight: 400;
-    line-height: 0.92;
-    text-shadow: 0 3px 0 #020110;
+    line-height: 0.9;
+    text-shadow: 4px 4px 0 #070518;
 }
 
 #hangarBlurb {
-    margin: 0;
-    color: var(--ink-secondary);
-    font-size: var(--text-body);
+    margin: 0 0 6px;
+    color: #d6cff5;
+    font-size: 24px;
 }
 
 .hangar-stats {
@@ -236,13 +283,14 @@
 
 .hangar-bar i {
     flex: 1;
-    height: 12px;
-    background: rgba(47, 107, 255, 0.28);
+    height: 10px;
+    background: rgba(255, 246, 232, 0.16);
     transform: none;
 }
 
 .hangar-bar i[data-on='true'] {
-    background: var(--accent-cyan);
+    background: #5ce1ff;
+    box-shadow: 2px 2px 0 #050312;
 }
 
 .hangar-actions {
@@ -282,20 +330,34 @@
 }
 
 .hangar-actions > button {
-    padding: 6px 14px 4px;
+    padding: 7px 20px 5px;
     font-size: var(--text-label);
     white-space: nowrap;
-    background: var(--accent-cyan-well);
-    border-bottom: 2px solid var(--accent-cyan);
-    color: var(--ink-primary);
+    background: #fff6e8;
+    border: 0;
+    box-shadow: 4px 4px 0 #050312;
+    color: #0b0824;
+    text-shadow: none;
 }
 
-.hangar-actions > button.primary,
+.hangar-actions > button.primary:not(:disabled),
 .hangar-actions > button:is(:hover:not(:disabled), :focus) {
-    background: var(--accent-amber);
-    border-bottom-color: var(--accent-amber);
-    color: var(--accent-amber-ink);
+    background: #ff5a8a;
+    color: #fff6e8;
+    box-shadow: 4px 4px 0 #050312;
     text-shadow: none;
+}
+
+.hangar-actions > button:disabled {
+    background: rgba(12, 10, 34, 0.55);
+    border: 2px solid rgba(255, 246, 232, 0.22);
+    box-shadow: none;
+    color: #9e96c7;
+    cursor: default;
+}
+
+.hangar-actions > button:active:not(:disabled) {
+    transform: translateY(1px);
 }
 
 .hangar-legacy summary {
@@ -325,8 +387,9 @@
 }
 
 .hangar-row-label {
-    color: var(--accent-cyan);
+    color: #fff6e8;
     font-size: var(--text-label);
+    text-shadow: 2px 2px 0 #050312;
 }
 
 .hangar-row {
@@ -341,10 +404,10 @@
     gap: 2px;
     height: clamp(72px, 11vh, 90px);
     padding: 8px 4px 6px;
-    background: rgba(11, 8, 48, 0.72);
+    background: rgba(12, 10, 34, 0.68);
     border: 0;
-    border-bottom: 2px solid var(--accent-blue);
-    color: var(--ink-primary);
+    border-bottom: 3px solid rgba(255, 246, 232, 0.25);
+    color: #fff6e8;
     text-shadow: none;
     transition:
         color var(--dur-ui) var(--ease-ui),
@@ -364,49 +427,61 @@
 }
 
 .hangar-weapon-name {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
     font-size: var(--text-small);
     white-space: nowrap;
 }
 
-/* Equipped weapon tile: solid electric cyan with dark indigo ink */
+/* Equipped weapon tile: Celeste crisp cream postcard with strawberry-pink bottom rule */
 .hangar-weapons .hangar-weapon[aria-pressed='true'],
 .hangar-weapons .hangar-weapon[aria-pressed='true'] * {
-    color: var(--accent-cyan-ink);
+    color: #0b0824;
 }
 
 .hangar-weapons .hangar-weapon[aria-pressed='true'] {
-    background: var(--accent-cyan);
-    border-bottom-color: var(--accent-cyan);
-    color: var(--accent-cyan-ink);
+    background: #fff6e8;
+    border-bottom-color: #ff5a8a;
+    box-shadow: 4px 4px 0 #050312;
+    color: #0b0824;
 }
 
 .hangar-weapons .hangar-weapon:is(:hover:not(:disabled):not([data-locked='true']), :focus) {
-    background: var(--accent-amber-well);
-    border-bottom-color: var(--accent-amber);
-    color: var(--accent-amber);
+    background: rgba(255, 90, 138, 0.22);
+    border-bottom-color: #ff5a8a;
+    color: #fff6e8;
     outline: 0;
-    transform: translateY(-2px);
+}
+
+.hangar-weapons .hangar-weapon:active:not(:disabled):not([data-locked='true']) {
+    transform: translateY(1px);
 }
 
 .hangar-weapons .hangar-weapon[aria-pressed='true']:is(:hover, :focus) {
-    background: var(--accent-cyan);
-    border-bottom-color: var(--accent-amber);
-    color: var(--accent-cyan-ink);
+    background: #fff6e8;
+    border-bottom-color: #ff5a8a;
+    color: #0b0824;
 }
 
 .hangar-weapons .hangar-weapon[data-locked='true'] {
-    background: rgba(11, 8, 48, 0.35);
-    border-bottom-color: var(--bg-surface-alt);
-    color: var(--ink-locked);
+    background: rgba(10, 8, 28, 0.42);
+    border-bottom-color: rgba(255, 246, 232, 0.12);
+    color: #7c75ab;
 }
 
 .hangar-weapons .hangar-weapon[data-locked='true'] canvas {
     filter: brightness(0) invert(0.2);
 }
 
-.hangar-note {
+.utility-view.hangar .hangar-note {
     margin: 0;
-    min-height: 1.2em;
-    color: var(--ink-secondary);
-    font-size: var(--text-body);
+    width: 100%;
+    max-width: none;
+    flex: none;
+    min-height: 2.4em;
+    line-height: 1.2;
+    color: #fff6e8;
+    text-shadow: 2px 2px 0 #050312;
+    font-size: 26px;
 }

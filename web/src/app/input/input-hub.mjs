@@ -127,6 +127,7 @@ export class InputHub {
             const { runtime, navigation } = app;
             if (
                 !runtime ||
+                !navigation ||
                 app.loop.suspended ||
                 navigation.screen !== 'play' ||
                 runtime.state === 'results' ||

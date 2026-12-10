@@ -61,7 +61,7 @@ export class RunRecorder {
     discardResult() {
         this.result = null;
     }
-    finishSolo(stats, scene) {
+    finishSolo(stats, scene, bay = null) {
         const { run } = this;
         if (!run) return;
         this.result = {
@@ -86,6 +86,7 @@ export class RunRecorder {
                 overclockEarned: scene[S.UPG_OVERCLOCK_EARNED] | 0,
                 overclockLost: scene[S.UPG_OVERCLOCK_LOST] | 0,
                 anchorEarned: scene[S.UPG_ANCHOR_EARNED] | 0,
+                ...(bay ? { bay } : {}),
             },
             ...(run.level ? { levelRun: levelFacts(scene, run.level) } : {}),
         };
@@ -94,7 +95,7 @@ export class RunRecorder {
         this.run = null;
     }
     // `players` are the decoded co-op scenes; `profiles` says whose records they are.
-    finishCoop(profiles, players) {
+    finishCoop(profiles, players, bays = []) {
         const { run } = this;
         if (!run) return false;
         const summaries = players.map((p, i) => ({
@@ -116,6 +117,7 @@ export class RunRecorder {
                 overclockEarned: p.scene[S.UPG_OVERCLOCK_EARNED] | 0,
                 overclockLost: p.scene[S.UPG_OVERCLOCK_LOST] | 0,
                 anchorEarned: p.scene[S.UPG_ANCHOR_EARNED] | 0,
+                ...(bays[i] ? { bay: bays[i] } : {}),
             },
         }));
         const mask = players[0].scene[BOSS_AT + BOSS.DEFEATED_MASK];

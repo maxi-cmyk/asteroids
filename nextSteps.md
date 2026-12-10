@@ -18,15 +18,13 @@ The implemented rules live in `web/COMBAT.md`; art in `web/assets/ART.md`; archi
 
 | Order | Stage | Remaining outcome |
 | --- | --- | --- |
-| 0 | C3.2 (balance) | Tune Arbiter fight length against the Zodiarch's (`tests/level-baseline.mjs`) |
-| 1 | S9 | Endless upgrade bay: points from minis and bosses spent on permanent upgrades (decide whether to fold S7 into S9) |
-| 2 | C4 | Achievements across the completed gameplay features |
-| 3 | S8 | Barebones ESP32 handheld release; decide on optional portability |
-| 4 | Maintenance / B1 | Remaining M5/M8 refactors and hosted GitHub Actions CI verification |
-| 5 | R1 | **Still pending:** final feature-complete human playtest and tuning, before LAN |
-| 6 | S3 → S4 | Network foundation, LAN co-op, diagnostics and two-machine acceptance |
-| 7 | W1 → W2/S5 → optional W3 | Website, online rooms, optional accounts/saves/leaderboards |
-| 8 | R6 → R8 | Final browser/hardware checks, release tag and production deployment |
+| 1 | C4 | Achievements across the completed gameplay features |
+| 2 | S8 | Barebones ESP32 handheld release; decide on optional portability |
+| 3 | Maintenance / B1 | Remaining M5/M8 refactors and hosted GitHub Actions CI verification |
+| 4 | R1 | **Still pending:** final feature-complete human playtest and tuning, before LAN |
+| 5 | S3 → S4 | Network foundation, LAN co-op, diagnostics and two-machine acceptance |
+| 6 | W1 → W2/S5 → optional W3 | Website, online rooms, optional accounts/saves/leaderboards |
+| 7 | R6 → R8 | Final browser/hardware checks, release tag and production deployment |
 
 Stage IDs are retained for existing references. Within each stage, implement its remaining
 checklist in order. Routine automated verification continues throughout; R1 is the deferred
@@ -34,117 +32,18 @@ human playtest, not a reason to skip checks while building features.
 
 ---
 
-## C3.2 Arbiter balance follow-up (remaining from 2026-12-07 rework)
+## C3.2 Arbiter balance follow-up — completed 2026-12-09
 
-Stages 1–6 (engine core, own attacks, ten jurors, phase 3 & verdict, renderer, death & sound,
-scene golden, guide/help, 23 tests, replay determinism) are complete and archived in
-`docs/nextSteps-2026-12-09.archive.md`.
-
-- [ ] **Balance:** scripted-pilot times per tier within ±15% of the Zodiarch's
-  (`tests/level-baseline.mjs`, fight log). Counterplay is documented in `COMBAT.md`.
-  Current baseline (2026-12-07): practice 80 / 84 / 90 s at tier I and 103 s at tiers II and III,
-  against the Zodiarch's 40 / 54 / 53 s; the gap is the shared health curve (84 design hits at
-  Act 2's last region vs 48 for the Zodiarch), and every Act 2 boss runs 48–113 s. Level 12:
-  6/6 cleared, 92 / 108 / 119 s, 0.3 lives lost (par 160 s).
+- [x] **Balance:** lowered `OPS_ARBITER.k` from `5` to `3` and added a `1.5×` weak-point bonus on the open chest singularity (`bs_arbiter_soak`, doubled during Conviction). Scripted-pilot times are now within ±15% of the Zodiarch at every tier (`45 / 52 / 54 s` vs Zodiarch `40 / 54 / 53 s`; 0 faults; Level 12 5/5 cleared at `82 s` avg, par `125 s`).
 
 ---
 
-## S9. Endless upgrade bay: points spent on permanent ship upgrades (planned 2026-12-05)
+## S9. Endless upgrade bay — completed 2026-12-10
 
-Endless only (Campaign, Practice and the demo never show it). Every mini-boss and boss wave
-pays **upgrade points**; after that wave a short **upgrade bay** opens and the pilot spends
-them on permanent upgrades for the rest of the run (damage, fire rate and the rest below).
-A long run gets stronger by the player's own choices, which offsets the prestige speed-ups.
-Web engine only (`web/native/`); the ESP32 build is out of scope.
-
-**Relationship to S7 (decide first, blocks S9).** S7 (implemented 2026-12-07) currently hands
-out fixed rewards on the same two triggers (Wingman on a boss, Overclock on a mini, Anchor on
-a flawless region). Running both unchanged would pay twice for the same kill. **Proposed: fold
-S7 into this bay.** Overclock becomes the *Secondary cooldown* track, Wingman and Anchor become
-bay items (rows below), and S7's direct pickup-drop triggers are replaced by upgrade points.
-S7.1's wingman behaviour and S7.3's Anchor rule stay unchanged as the items' specifications.
-
-**S9.1 Points (settle the numbers; blocks the rest).**
-- [ ] Proposed: a **mini-boss** defeat pays **1 point**, a **boss** defeat **2 points**, plus
-  **+1** if the fight was flawless (reuses the existing flawless-bonus test). One 30-wave
-  lap: 6 minis + 6 bosses = **18 points**, up to 30 with every fight flawless.
-- [ ] Points can be **banked** (spent at a later bay). Unspent points are shown on Results
-  and are worth nothing at the end.
-- [ ] A mini or boss that is not defeated (wave timer or death) pays nothing. Confirm whether a
-  boss fight can end any other way in Endless; if not, nothing more to settle.
-- [ ] **Prestige starts:** a run started at Prestige *N* starts with no points (matches
-  open decision 7: the start-at choice stays a pure challenge). Alternative to consider:
-  `6 × N` points so a P5 start is survivable.
-
-**S9.2 Upgrade tracks (first list; tuned in R1).** Each track has ranks with increasing cost
-(proposed **1 / 2 / 3 / 4 / 5** points), so spreading points is cheaper than maxing one track.
-All values are multipliers on the equipped loadout (`src/ship/catalogue.mjs` and the native
-registry), so every hull and weapon stays itself.
-
-| Track | Per rank | Max ranks | Notes |
-| --- | --- | --- | --- |
-| **Damage** | +25% primary damage | 4 (×2) | Fractions accumulate per target (sub-hits). Lance stays 3 → up to 6. |
-| **Fire rate** | −8% primary interval | 5 | Repeater 160 → ~106 ms at max; keep the 48-shot bullet cap. |
-| **Shot speed** | +10% bolt speed | 3 | Helps Seeker and long lanes; cheap utility rank. |
-| **Secondary cooldown** (was Overclock) | −10% cooldown, +10% charge speed | 5 | Beam at 5 ranks must not trivialise Ironclad's plates (C3.1). |
-| **Engines** | +5% top speed and acceleration | 3 | Applied to the hull's own values (Dart stays fastest). |
-| **Combo window** | +0.4 s chain time | 3 | Chain is 3.0 s today; the max-combo bonus (S2) rewards it. |
-| **Power-up time** | +20% multishot, 2× fire and shield duration | 3 | Timed pickups only. |
-| **Magnet** | +40% pickup collection radius | 2 | Quality of life; cheap. |
-
-**S9.3 One-off items (not ranked).**
-
-| Item | Cost | Cap | Effect |
-| --- | --- | --- | --- |
-| **Extra life** | 3, then 5, then 7 | lives ≤ 5 | +1 life now. Rising cost stops points turning straight into lives. |
-| **Wingman** (S7.1 spec) | 4 | 2 | Escort that fires your primary at half rate; dies instead of you. |
-| **Anchor** (S7.3 spec) | 3 | 1 | On death the multiplier halves (never below the prestige base) instead of resetting. |
-| **Shield reserve** | 2 | 1 | Every region starts with a stored shield (L1). |
-| **Piercing** | 4 | 1 | Every primary bolt passes through one extra rock (Lance: 3 → 4). |
-
-**S9.4 The bay (UI).**
-- [ ] Opens after the wave that contained the mini or boss is cleared, before the next wave's
-  countdown; the game clock and the run timer are **stopped** while it is open (it is a menu,
-  like Pause). Esc / B closes it with points banked.
-- [ ] Layout: a single panel over the dimmed playfield, tracks as rows with rank pips and the
-  next rank's cost, items below; current points top right. Buy = Enter / A, refund the purchase
-  made in this visit = Backspace / X (no refunds after the bay closes). Works with keyboard,
-  controller and pointer, using the existing menu focus (`menu-navigator.mjs`).
-- [ ] Fast path: if the pilot has 0 points nothing opens; a "Skip" option and a setting
-  *Upgrade bay: open / only when I can buy something / never (bank all)*.
-- [ ] HUD: points counter next to the multiplier when non-zero; Pause lists every rank held;
-  Results shows the build (tracks and items) and unspent points.
-- [ ] Help gets one paragraph; the first bay shows a six-word card (C2.4 style).
-
-**S9.5 Co-op.**
-- [ ] Each pilot earns and spends their **own** points. A boss's points go to **every pilot
-  alive at its defeat** (not just the killer), so co-op does not race for last hits.
-- [ ] The bay opens for both pilots side by side, each on their own controller; the next wave
-  starts when both have pressed Done (or after 20 s with whatever is bought).
-
-**S9.6 Engine, replays and records.**
-- [ ] Upgrade state per pilot is engine data (one table: id, cost per rank, cap, apply), read
-  by the weapon, cooldown, movement, chain and pickup code. No JS-side stat changes.
-- [ ] Bay purchases are **inputs**: recorded in the replay with the tick they happen on, so
-  replays reproduce bit for bit (`replay-check`).
-- [ ] Scene fields: points, rank per track, items held (`scene-layout.mjs`, scene golden).
-- [ ] Records: Endless boards stay as they are (every Endless run has the same bay). The
-  rules key does not change. Fight logs record the build at each boss for tuning.
-
-**S9.7 Before building: checks and additions.**
-- [ ] **Damage model:** confirm every damage path (primaries, secondaries, wingman, boss
-  sub-hits, iron rock 3-hit, armour plates) can take a fractional multiplier without changing
-  Campaign numbers. If not, Damage becomes integer: +1 damage at ranks 2 and 4 only.
-- [ ] **Balance against prestige:** with the scripted pilot (`tests/level-baseline.mjs`), run
-  P0–P3 with a "max damage + fire rate" build and with no upgrades; the upgraded P3 boss times
-  should stay above the Act 1 tier I times. Set caps from that, not by feel.
-- [ ] **Boss health scaling:** decide whether boss health keeps scaling only with wave
-  (`COMBAT.md`, design hits) or also with total ranks held; proposed: wave only, caps do the work.
-- [ ] **Achievements (C4):** add candidates (max one track; finish a lap without buying;
-  10 ranks in one run) once the bay exists.
-- [ ] **Tests:** points per trigger and flawless bonus, Endless-only, costs and caps, extra-life
-  cost escalation, refund only inside a visit, co-op split, replay determinism with purchases,
-  bay skipped at 0 points, scene golden.
+- [x] **S9.1–S9.3 Engine & tracks (`web/native/upgrades.h`, `combat.h`, `coop.h`):** Mini-boss = 1 pt, Boss = 2 pts, +1 flawless (Endless only; Prestige starts at 0 pts; points bank across waves). All 8 ranked tracks (Damage w/ deterministic quarter-damage accumulator, Fire rate, Shot speed, Secondary CD/Overclock, Engines, Combo window, Power-up time, Magnet) and 5 one-offs (Extra life 3/5/7 up to 5, Wingman, Anchor, Shield reserve, Piercing) implemented with co-op per-pilot hooks.
+- [x] **S9.4–S9.5 UI & co-op (`upgrade-bay.mjs`, `menu-navigator.mjs`, `play-chrome.mjs`, `results.mjs`, `help.html`):** Concept 1 3-card arcade draft with custom 16×16 pixel icons (`assets/ui/upgrades.png`), drop handoff delay for S7 pickups, keyboard/controller/pointer support, co-op P1→P2 handoff, HUD points counter, Pause & Results build summaries (with unspent points), and Help Endless slide note.
+- [x] **S9.6–S9.7 Replays & tests (`replay-schema.mjs`, `tests/upgrade-bay.test.mjs`):** `web_upgrade_buy`, `web_upgrade_reroll`, and `web_upgrade_close` recorded in replays with deterministic hash verification, plus co-op, cap, stat-scaling, and Results snapshot tests.
+- [ ] **Deferred to R1 playtest:** final prestige-balance tuning and optional bay auto-open preference if playtesting asks for it.
 
 ---
 

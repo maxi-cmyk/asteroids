@@ -6,6 +6,7 @@ import { formatWave } from '../render/rocks-data.mjs';
 import { bossNames } from '../boss/scene.mjs';
 import { LEVELS, STAR_BITS, clock, starCount } from '../state/campaign-data.mjs';
 import { actLevel } from '../state/act-level.mjs';
+import { formatUpgradeBuild } from './play/upgrade-bay.mjs';
 
 export function renderResultsScreen({
     results,
@@ -44,18 +45,21 @@ export function renderResultsScreen({
         const upgEl = element('resultUpgrades');
         if (upgEl) {
             const u = result.upgrades;
+            const bayText = formatUpgradeBuild(u?.bay);
             const parts = [];
-            if (u?.wingmenEarned)
-                parts.push(
-                    `Wingman ${u.wingmenEarned}${u.wingmenLost ? ` (${u.wingmenLost} lost)` : ''}`,
-                );
-            if (u?.overclockEarned)
-                parts.push(
-                    `Overclock ${u.overclockEarned}${u.overclockLost ? ` (${u.overclockLost} lost)` : ''}`,
-                );
-            if (u?.anchorEarned) parts.push(`Anchor ${u.anchorEarned}`);
-            const upgLine =
-                !coop && !level && parts.length ? `Upgrades · ${parts.join(' · ')}` : '';
+            if (!bayText) {
+                if (u?.wingmenEarned)
+                    parts.push(
+                        `Wingman ${u.wingmenEarned}${u.wingmenLost ? ` (${u.wingmenLost} lost)` : ''}`,
+                    );
+                if (u?.overclockEarned)
+                    parts.push(
+                        `Overclock ${u.overclockEarned}${u.overclockLost ? ` (${u.overclockLost} lost)` : ''}`,
+                    );
+                if (u?.anchorEarned) parts.push(`Anchor ${u.anchorEarned}`);
+            }
+            const summary = bayText || parts.join(' · ');
+            const upgLine = !coop && !level && summary ? `Upgrades · ${summary}` : '';
             update(upgEl, upgLine);
             setHidden(upgEl, !upgLine);
         }

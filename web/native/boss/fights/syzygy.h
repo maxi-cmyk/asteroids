@@ -148,15 +148,14 @@ static bool bs_syzygy_run(int id, unsigned long t) {
         }
         if (t >= 650 && boss.stamp[1] < 2 && t >= 650 + boss.stamp[1] * 340) {
             unsigned k = boss.stamp[1]++;
-            unsigned n = bs_density(7);
+            unsigned n = bs_density(5);
             for (unsigned i = 0; i < n; i++) {
-                float a = BOSS_PI - 0.95f + 1.9f * float(i) / float(n - 1);
+                float a = BOSS_PI - 0.9f + 1.8f * float(i) / float(n - 1);
                 BossShot *s = bs_shot_at(SF_CURVE, src.x, src.y, a, 1.85f + k * 0.2f);
                 if (s) s->turn = 0.013f * (i < n / 2 ? 1.0f : -1.0f);
             }
             if (!boss.mini && blue.exists) {
-                bs_shot_at(SF_NEEDLE, blue.x, blue.y, boss.scratch[1] + (k ? 0.12f : -0.12f), 3.1f);
-                bs_shot_at(SF_NEEDLE, blue.x, blue.y, boss.scratch[1], 3.3f);
+                bs_shot_at(SF_NEEDLE, blue.x, blue.y, boss.scratch[1] + (k ? 0.1f : -0.1f), 3.1f);
             }
         }
         return t >= 1350;
@@ -170,11 +169,11 @@ static bool bs_syzygy_run(int id, unsigned long t) {
             boss.scratch[0] = a;
             bs_hazard(HK_AIM, src.x, src.y, a, 460, 0, 600, 0);
         }
-        if (t >= 600 && boss.stamp[1] < 4 && t >= 600 + boss.stamp[1] * 170) {
+        if (t >= 600 && boss.stamp[1] < 3 && t >= 600 + boss.stamp[1] * 210) {
             unsigned k = boss.stamp[1]++;
             float a = boss.scratch[0] + (k >= 2 ? 0.08f : 0.0f);
             bs_shot_at(SF_NEEDLE, src.x, src.y, a, 3.2f);
-            if (!boss.mini && (k == 1 || k == 3) && red.exists) {
+            if (!boss.mini && k == 1 && red.exists) {
                 for (int j = -1; j <= 1; j++) {
                     BossShot *c = bs_shot_at(SF_CURVE, red.x, red.y, BOSS_PI + j * 0.34f, 2.0f);
                     if (c) c->turn = j * -0.01f;
@@ -275,8 +274,8 @@ static bool bs_syzygy_run(int id, unsigned long t) {
         }
         if (t >= 600 && boss.stamp[1] < 2 && t >= 600 + boss.stamp[1] * 420) {
             unsigned k = boss.stamp[1]++;
-            for (int i = -3; i <= 3; i++) {
-                float a = BOSS_PI + i * 0.23f + (k ? 0.11f : 0.0f);
+            for (int i = -2; i <= 2; i++) {
+                float a = BOSS_PI + i * 0.28f + (k ? 0.12f : 0.0f);
                 bs_shot_at(SF_SHARD, src.x, src.y, a, 2.5f);
             }
         }

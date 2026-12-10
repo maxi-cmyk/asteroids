@@ -10,7 +10,7 @@ import { buildAppearances } from './hangar-appearances.mjs';
 import { HangarWeapons, weaponFacts } from './hangar-weapons.mjs';
 import { renderHangarStats } from './hangar-stats.mjs';
 
-const DEFAULT_NOTE = 'Weapons fit any ship.';
+const DEFAULT_NOTE = '';
 
 // The Hangar: one big box for the ship (browse with the arrows, then Equip) and two rows of
 // small weapon tiles underneath (press one to equip it). The selection model keeps browsing

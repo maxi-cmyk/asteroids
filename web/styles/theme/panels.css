@@ -25,7 +25,7 @@
     font-size: 22px;
 }
 
-/* Header icons (sound, music, fullscreen): translucent indigo with 2px cyan bottom rule */
+/* Header icons (sound, music, fullscreen): stepped 16-bit pixel buttons with upper-left rim */
 .shell-header .icon-button {
     display: inline-grid;
     place-items: center;
@@ -35,15 +35,20 @@
     min-height: 34px;
     padding: 0;
     border: 0;
-    border-bottom: 2px solid var(--accent-cyan);
-    background: rgba(11, 8, 48, 0.65);
+    clip-path: var(--px-cut);
+    background: rgba(11, 8, 48, 0.78);
+    box-shadow:
+        inset 2px 2px 0 rgba(56, 224, 255, 0.55),
+        inset -2px -2px 0 #05041a;
     color: var(--ink-primary);
 }
 
 .shell-header .icon-button:is(:hover:not(:disabled), :focus) {
     color: var(--accent-amber-ink);
     background: var(--accent-amber);
-    border-bottom-color: var(--accent-amber);
+    box-shadow:
+        inset 2px 2px 0 #fff0b8,
+        inset -2px -2px 0 #9e6b18;
 }
 
 .shell-header .icon-button svg {

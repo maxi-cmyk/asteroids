@@ -157,6 +157,12 @@ export class PlayersLayer {
                 1,
                 paints[style.owner ?? 0] || 'cobalt',
             );
+            if (scene[S.PRECISION]) {
+                ctx.fillStyle = '#ff4fa8';
+                ctx.fillRect(x - 2, y - 2, 5, 5);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(x - 1, y - 1, 3, 3);
+            }
         }
         if (scene[S.MULTISHOT_MS]) {
             ctx.fillStyle = colour;

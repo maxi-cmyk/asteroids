@@ -92,9 +92,7 @@ void web_start_prestige(int practice, int start_prestige) {
     loadout_reset();
     level_reset();
     coop_active = false;
-    upgrade_award_hook = nullptr;
-    upgrade_hull_hook = nullptr;
-    upgrade_pilot_count_hook = nullptr;
+    upgrade_clear_hooks();
     boss_bind_solo();
     practice_mode = practice != 0;
     practice_hold_multishot = practice_hold_double_fire = false;
@@ -137,9 +135,7 @@ void web_start_level(int level, int players, int friendly) {
         coop_begin(friendly != 0, 0);
     } else {
         coop_active = false;
-        upgrade_award_hook = nullptr;
-        upgrade_hull_hook = nullptr;
-        upgrade_pilot_count_hook = nullptr;
+        upgrade_clear_hooks();
         boss_bind_solo();
         begin_game();
         rocks_reset_run(0);
@@ -160,9 +156,7 @@ void web_demo() {
 #ifdef WEB_HD
     loadout_reset();
     level_reset();
-    upgrade_award_hook = nullptr;
-    upgrade_hull_hook = nullptr;
-    upgrade_pilot_count_hook = nullptr;
+    upgrade_clear_hooks();
     rocks_reset_run(0);
     scoring_set_base(1);
     upgrade_reset();
@@ -183,9 +177,7 @@ void web_menu() {
 #ifdef WEB_HD
     level_reset();
     coop_active = false;
-    upgrade_award_hook = nullptr;
-    upgrade_hull_hook = nullptr;
-    upgrade_pilot_count_hook = nullptr;
+    upgrade_clear_hooks();
     practice_mode = false;
     practice_hold_multishot = practice_hold_double_fire = false;
     ship.effects.double_fire_left_ms = 0;
@@ -243,5 +235,28 @@ void web_loadout(
     (void)primary;
     (void)secondary;
     (void)version;
+#endif
+}
+// S9 Endless Upgrade Bay actions (recorded in replays).
+int web_upgrade_buy(int owner, int slot) {
+#ifdef WEB_HD
+    return upgrade_bay_buy(unsigned(owner < 0 ? 0 : owner), slot) ? 1 : 0;
+#else
+    (void)owner;
+    (void)slot;
+    return 0;
+#endif
+}
+int web_upgrade_reroll(int owner) {
+#ifdef WEB_HD
+    return upgrade_bay_reroll(unsigned(owner < 0 ? 0 : owner)) ? 1 : 0;
+#else
+    (void)owner;
+    return 0;
+#endif
+}
+void web_upgrade_close() {
+#ifdef WEB_HD
+    upgrade_bay_close();
 #endif
 }

@@ -43,6 +43,25 @@ struct WingmanSlot {
     float angle = 0;
 };
 
+static const unsigned BAY_TRACK_COUNT = 8;
+static const unsigned BAY_MOD_COUNT = 13;
+static const unsigned BAY_DRAFT_SLOTS = 3;
+static const uint8_t BAY_MAX_RANK[BAY_MOD_COUNT] = {
+    4, // 0: Damage (+25% primary)
+    5, // 1: Fire rate (-8% interval)
+    3, // 2: Shot speed (+10% bolt speed)
+    5, // 3: Secondary CD (Overclock)
+    3, // 4: Engines (+5% speed & accel)
+    3, // 5: Combo window (+0.4s chain)
+    3, // 6: Power-up time (+20% duration)
+    2, // 7: Magnet (+40% pickup radius)
+    3, // 8: Extra life (cost 3/5/7, lives <= 5)
+    2, // 9: Wingman (cost 4)
+    1, // 10: Anchor (cost 3)
+    1, // 11: Shield reserve (cost 2)
+    1, // 12: Piercing (cost 4)
+};
+
 struct UpgradePilotState {
     uint8_t wingmen = 0;
     uint8_t overclock = 0;
@@ -61,6 +80,20 @@ struct UpgradePilotState {
     float event_y = 0;
     unsigned long card_ms = 0;
     uint8_t card_kind = 0;
+    // S9 Endless Upgrade Bay state
+    uint16_t points = 0;
+    uint8_t bay_pending = 0;
+    uint8_t bay_last_earned = 0;
+    uint8_t bay_last_flawless = 0;
+    uint16_t bay_last_wave = 0;
+    uint16_t bay_rerolls = 0;
+    int8_t draft[BAY_DRAFT_SLOTS] = {-1, -1, -1};
+    uint8_t draft_bought[BAY_DRAFT_SLOTS] = {0, 0, 0};
+    uint8_t ranks[BAY_TRACK_COUNT] = {};
+    uint8_t extra_lives_bought = 0;
+    uint8_t shield_reserve = 0;
+    uint8_t piercing = 0;
+    uint8_t dmg_acc = 0;
 };
 
 struct UpgradeDrop {
@@ -81,6 +114,16 @@ static bool upgrade_region_life_lost = false;
 static void (*upgrade_award_hook)(unsigned owner, uint32_t points, float x, float y, bool count_kill) = nullptr;
 static const Ship *(*upgrade_hull_hook)(unsigned owner) = nullptr;
 static unsigned (*upgrade_pilot_count_hook)() = nullptr;
+static void (*upgrade_grant_life_hook)(unsigned owner) = nullptr;
+static void (*upgrade_grant_shield_hook)(unsigned owner) = nullptr;
+
+static void upgrade_clear_hooks() {
+    upgrade_award_hook = nullptr;
+    upgrade_hull_hook = nullptr;
+    upgrade_pilot_count_hook = nullptr;
+    upgrade_grant_life_hook = nullptr;
+    upgrade_grant_shield_hook = nullptr;
+}
 
 static bool upgrade_endless_active() {
     return !practice_mode && !boss.practice && !level_run.active && !demo_running;
@@ -272,6 +315,139 @@ static void upgrade_spawn_drop(UpgradeId id, unsigned owner_pref, float x, float
     upgrade_spawn_drop_force(id, owner_pref, x, y);
 }
 
+static uint8_t upgrade_bay_rank(const UpgradePilotState& u, unsigned mod) {
+    if (mod < BAY_TRACK_COUNT) {
+        return mod == 3 ? u.overclock : u.ranks[mod];
+    }
+    if (mod == 8) return u.extra_lives_bought;
+    if (mod == 9) return u.wingmen;
+    if (mod == 10) return u.anchor;
+    if (mod == 11) return u.shield_reserve;
+    if (mod == 12) return u.piercing;
+    return 0;
+}
+
+static uint8_t upgrade_bay_cost(const UpgradePilotState& u, unsigned mod) {
+    uint8_t r = upgrade_bay_rank(u, mod);
+    if (mod < BAY_TRACK_COUNT) {
+        return uint8_t(r + 1); // 1 / 2 / 3 / 4 / 5 pts
+    }
+    if (mod == 8) return uint8_t(3 + r * 2); // 3, 5, 7 pts
+    if (mod == 9) return 4;
+    if (mod == 10) return 3;
+    if (mod == 11) return 2;
+    if (mod == 12) return 4;
+    return 99;
+}
+
+static bool upgrade_bay_can_offer(unsigned owner, const UpgradePilotState& u, unsigned mod) {
+    if (mod >= BAY_MOD_COUNT) return false;
+    if (upgrade_bay_rank(u, mod) >= BAY_MAX_RANK[mod]) return false;
+    if (mod == 8) {
+        const Ship *h = upgrade_pilot_hull(owner);
+        if (h && h->lives >= 5) return false;
+    }
+    return true;
+}
+
+static void upgrade_bay_roll(unsigned owner) {
+    auto& u = upgrade_pilots[owner & 1];
+    uint8_t pool[BAY_MOD_COUNT];
+    unsigned n = 0;
+    for (unsigned m = 0; m < BAY_MOD_COUNT; m++) {
+        if (upgrade_bay_can_offer(owner, u, m)) {
+            pool[n++] = uint8_t(m);
+        }
+    }
+    // Deterministic seeded shuffle from game_ms + wave + pilot + reroll count (never touches sim RNG)
+    uint32_t seed = uint32_t(game_ms) ^ (uint32_t(wave_number) * 2654435761u)
+                    ^ (uint32_t(owner) * 131u) ^ (uint32_t(u.bay_rerolls) * 2246822519u) ^ 0x9e3779b9u;
+    for (unsigned i = n; i > 1; i--) {
+        seed = seed * 1664525u + 1013904223u;
+        unsigned j = (seed >> 16) % i;
+        uint8_t tmp = pool[i - 1];
+        pool[i - 1] = pool[j];
+        pool[j] = tmp;
+    }
+    for (unsigned s = 0; s < BAY_DRAFT_SLOTS; s++) {
+        u.draft[s] = s < n ? int8_t(pool[s]) : -1;
+        u.draft_bought[s] = 0;
+    }
+}
+
+static bool upgrade_bay_buy(unsigned owner, int slot) {
+    if (!upgrade_endless_active() || slot < 0 || slot >= int(BAY_DRAFT_SLOTS)) {
+        return false;
+    }
+    auto& u = upgrade_pilots[owner & 1];
+    int mod = u.draft[slot];
+    if (mod < 0 || mod >= int(BAY_MOD_COUNT) || u.draft_bought[slot]) {
+        return false;
+    }
+    if (!upgrade_bay_can_offer(owner, u, unsigned(mod))) {
+        return false;
+    }
+    uint8_t cost = upgrade_bay_cost(u, unsigned(mod));
+    if (u.points < cost) {
+        return false;
+    }
+    u.points = uint16_t(u.points - cost);
+    u.draft_bought[slot] = 1;
+    const Ship *h = upgrade_pilot_hull(owner);
+    float hx = h ? h->position_x : SCREEN_W * 0.25f;
+    float hy = h ? h->position_y : SCREEN_H * 0.5f;
+    if (mod < int(BAY_TRACK_COUNT)) {
+        if (mod == 3) {
+            upgrade_apply_overclock(owner, hx, hy);
+            u.ranks[3] = u.overclock;
+        } else {
+            u.ranks[mod]++;
+        }
+    } else if (mod == 8) {
+        u.extra_lives_bought++;
+        if (upgrade_grant_life_hook) {
+            upgrade_grant_life_hook(owner);
+        } else if (owner == 0 && ship.lives < 5) {
+            ship.lives++;
+        }
+    } else if (mod == 9) {
+        upgrade_apply_wingman(owner, hx, hy);
+    } else if (mod == 10) {
+        upgrade_apply_anchor(owner, hx, hy);
+    } else if (mod == 11) {
+        u.shield_reserve = 1;
+        if (upgrade_grant_shield_hook) {
+            upgrade_grant_shield_hook(owner);
+        } else if (owner == 0) {
+            combat.shield_stored = true;
+        }
+    } else if (mod == 12) {
+        u.piercing = 1;
+    }
+    sound_play(SFX_HIGHSCORE);
+    return true;
+}
+
+static bool upgrade_bay_reroll(unsigned owner) {
+    if (!upgrade_endless_active()) {
+        return false;
+    }
+    auto& u = upgrade_pilots[owner & 1];
+    if (u.points < 1) {
+        return false;
+    }
+    u.points = uint16_t(u.points - 1);
+    u.bay_rerolls++;
+    upgrade_bay_roll(owner);
+    sound_play(SFX_SHOOT);
+    return true;
+}
+
+static void upgrade_bay_close() {
+    upgrade_pilots[0].bay_pending = 0;
+    upgrade_pilots[1].bay_pending = 0;
+}
+
 // ---------------------------------------------------------------- triggers
 static void upgrade_on_boss_defeated(unsigned owner, bool mini, float bx, float by) {
     if (!upgrade_endless_active()) {
@@ -281,6 +457,23 @@ static void upgrade_on_boss_defeated(unsigned owner, bool mini, float bx, float 
     // Offset vertically from the health drop so both pickups are clearly visible side by side.
     float dy = by > SCREEN_H * 0.5f ? -24.0f : 24.0f;
     upgrade_spawn_drop(id, owner, bx, by + dy);
+
+    // S9: award upgrade points to every living pilot and prepare 3-card draft.
+    bool flawless = (boss.hits_taken == 0);
+    uint8_t pts = uint8_t((mini ? 1u : 2u) + (flawless ? 1u : 0u));
+    unsigned count = upgrade_pilot_count();
+    for (unsigned p = 0; p < count && p < 2; p++) {
+        const Ship *h = upgrade_pilot_hull(p);
+        if (count == 1 || (h && h->alive)) {
+            auto& u = upgrade_pilots[p];
+            u.points = uint16_t(u.points + pts);
+            u.bay_last_earned = pts;
+            u.bay_last_flawless = flawless ? 1 : 0;
+            u.bay_last_wave = wave_number;
+            u.bay_pending = u.points > 0 ? 1 : 0;
+            upgrade_bay_roll(p);
+        }
+    }
 }
 
 static void upgrade_check_region_clear() {
@@ -307,8 +500,72 @@ static void upgrade_check_region_clear() {
             }
         }
         upgrade_region_life_lost = false;
+        // S9: Shield reserve grants a stored shield at the start of each new region.
+        unsigned count = upgrade_pilot_count();
+        for (unsigned p = 0; p < count && p < 2; p++) {
+            if (upgrade_pilots[p].shield_reserve > 0) {
+                if (upgrade_grant_shield_hook) {
+                    upgrade_grant_shield_hook(p);
+                } else if (p == 0 && !combat.shield_stored) {
+                    combat.shield_stored = true;
+                }
+            }
+        }
     }
     upgrade_region_wave = cur;
+}
+
+// ---------------------------------------------------------------- S9 stat scalers
+static uint8_t upgrade_scale_damage(unsigned owner, uint8_t base_damage) {
+    auto& u = upgrade_pilots[owner & 1];
+    uint8_t r = u.ranks[0];
+    if (!r) {
+        return base_damage;
+    }
+    // Exact +25% primary damage per rank via deterministic remainder accumulator (even on 1-dmg shots).
+    unsigned quarters = unsigned(base_damage) * r + u.dmg_acc;
+    u.dmg_acc = uint8_t(quarters & 3u);
+    unsigned scaled = unsigned(base_damage) + (quarters >> 2);
+    return uint8_t(scaled > 255u ? 255u : scaled);
+}
+
+static unsigned long upgrade_scale_fire_interval(unsigned owner, unsigned long base_ms) {
+    uint8_t r = upgrade_pilots[owner & 1].ranks[1];
+    if (!r) {
+        return base_ms;
+    }
+    // -8% shot interval per rank (floor 60 ms).
+    unsigned long scaled = (base_ms * (100u - r * 8u)) / 100u;
+    return scaled < 60UL ? 60UL : scaled;
+}
+
+static float upgrade_scale_shot_speed(unsigned owner, float base_speed) {
+    uint8_t r = upgrade_pilots[owner & 1].ranks[2];
+    return r ? base_speed * (1.0f + 0.10f * float(r)) : base_speed;
+}
+
+static uint8_t upgrade_extra_pierce(unsigned owner) {
+    return upgrade_pilots[owner & 1].piercing;
+}
+
+static float upgrade_engine_scale(unsigned owner) {
+    uint8_t r = upgrade_pilots[owner & 1].ranks[4];
+    return r ? (1.0f + 0.05f * float(r)) : 1.0f;
+}
+
+static unsigned long upgrade_chain_window(unsigned owner, unsigned long base_ms) {
+    uint8_t r = upgrade_pilots[owner & 1].ranks[5];
+    return r ? base_ms + (unsigned long)(r) * 400UL : base_ms;
+}
+
+static unsigned long upgrade_pickup_duration(unsigned owner, unsigned long base_ms) {
+    uint8_t r = upgrade_pilots[owner & 1].ranks[6];
+    return r ? (base_ms * (10u + r * 2u)) / 10u : base_ms;
+}
+
+static float upgrade_pickup_radius_scale(unsigned owner) {
+    uint8_t r = upgrade_pilots[owner & 1].ranks[7];
+    return r ? (1.0f + 0.40f * float(r)) : 1.0f;
 }
 
 // ---------------------------------------------------------------- Overclock & Anchor rules
@@ -635,7 +892,8 @@ static void upgrade_update_drops() {
 
         // Collection check: in co-op, owner_pref collects if alive; otherwise any alive pilot.
         int collector = -1;
-        float reach = UPGRADE_DROP_RADIUS + SHIP_RADIUS;
+        float reach = (UPGRADE_DROP_RADIUS + SHIP_RADIUS)
+                      * upgrade_pickup_radius_scale(target >= 0 ? unsigned(target) : 0u);
         float reach2 = reach * reach;
         if (target >= 0) {
             const Ship *h = upgrade_pilot_hull(unsigned(target));
