@@ -49,7 +49,26 @@ export class Presenter {
                 .map((profile) => app.hangarStore.paints?.[profile] || 'cobalt');
             app.renderer.renderIfChanged(scene, session.players());
         } else app.renderer?.gate.invalidate();
-        app.bossUnlocks.track(scene);
+        if (
+            navigation.screen === 'play' &&
+            ['playing', 'countdown', 'death'].includes(runtime.state)
+        ) {
+            app.achievementToast.observeTick(scene);
+            const shipAlive = !!scene[S.SHIP_ALIVE];
+            const bossActive = !!scene[S.BOSS_ACTIVE];
+            if (this.wasShipAlive && !shipAlive) app.input.rumble(0.75, 0.5, 180);
+            else if (this.wasBossActive && !bossActive && scene[S.STATE] === 2)
+                app.input.rumble(0.9, 0.7, 260);
+            this.wasShipAlive = shipAlive;
+            this.wasBossActive = bossActive;
+        } else {
+            this.wasShipAlive = false;
+            this.wasBossActive = false;
+        }
+        if (navigation.screen === 'help' && scene[S.BOSS_ACTIVE])
+            app.achievementToast.observeMeta('mid_boss_scholar');
+        if (app.demo?.active && scene[S.GAME_MS] >= 120_000)
+            app.achievementToast.observeMeta('attract_watcher');
         app.bossUi.render(
             scene,
             navigation.screen === 'play' &&
@@ -103,8 +122,10 @@ export class Presenter {
                 resetProfile: app.recordsActions.profile,
                 disarmRecordsReset: app.recordsActions.disarmRecordsReset,
                 bossArt: app.renderer?.bossArt,
+                achievements: app.achievements,
                 update,
             });
+        if (showResults) app.achievementToast.observeResult(result);
         renderResultsScreen({
             results: element('runSummary'),
             showResults,
@@ -114,6 +135,7 @@ export class Presenter {
             scene,
             update,
             fightLogCount: runtime.fightLog.enabled ? runtime.fightLog.count : 0,
+            achievementsEarned: app.achievementWatcher.runEarned,
         });
         renderPlayHud({ hud: this.hud, scene, update });
         const nextState = renderPlayChrome({

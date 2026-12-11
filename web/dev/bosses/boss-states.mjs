@@ -2,7 +2,6 @@
 // at a time, taken from the real engine (test.wasm, so the state hooks work) and drawn with
 // the real renderer. Open boss-states.html?kind=5 (needs `npm run stress` to serve test.wasm).
 // `window.exportSheet(url)` posts the composed PNG to `${url}/save?name=…`.
-import { S } from '../../src/runtime/scene-layout.mjs';
 import { PixelRenderer, loadArt } from '../../src/render/renderer.mjs';
 import { createRuntime } from '../../src/runtime/runtime.mjs';
 import { GUIDE } from '../../src/boss/guide.mjs';

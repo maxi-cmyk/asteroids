@@ -73,7 +73,10 @@ export function renderPlayChrome({
     setProp(toolbar, 'inert', navigation.screen === 'pause' || showResults);
     if (!showResults) setProp(canvas, 'inert', navigation.screen !== 'play');
     setHidden(element('gameHome'), state !== 'game-over');
-    setHidden(element('restartLevel'), !runtime.level);
+    const restartBtn = element('restartLevel');
+    const canRestart = Boolean(runtime.level || (!scene[S.PRACTICE] && state !== 'demo'));
+    setHidden(restartBtn, !canRestart);
+    setText(restartBtn, runtime.level ? 'Restart level' : 'Restart run');
     setHidden(fireButton, !['initials', 'game-over'].includes(state));
     setText(
         fireButton,

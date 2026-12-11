@@ -5,6 +5,12 @@ import { renderLeaderboard } from '../leaderboard.mjs';
 import { LEVELS, STAR_BITS, STAR_NAMES, clock } from '../../state/campaign-data.mjs';
 import { actLevel } from '../../state/act-level.mjs';
 import { formatWave } from '../../render/rocks-data.mjs';
+import {
+    ACHIEVEMENTS,
+    ACHIEVEMENT_CATEGORIES,
+    VALID_UNLOCK_KEYS,
+    tierKey,
+} from '../../achievements/list.mjs';
 
 // The three filters are chip groups that drive hidden selects, so the stored
 // filter state and the reset logic keep working on plain values.
@@ -85,6 +91,7 @@ export function renderRecordsScreen({
     disarmRecordsReset,
     update,
     bossArt,
+    achievements,
 }) {
     wireChips();
     const recordProfile = Number(element('recordsProfile').value);
@@ -194,7 +201,64 @@ export function renderRecordsScreen({
     );
     renderBossLog(runtime, recordProfile, bossArt);
     update(element('recordsBosses'), runtime.bossRecords.text(recordProfile));
+    if (achievements) renderAchievements(achievements, recordProfile, update);
     if (!resetRecordsArmed) update(element('recordsStatus'), runtime.records.status);
+}
+
+function renderAchievements(store, profile, update) {
+    const grid = document.getElementById('recordsAchievements');
+    const summary = document.getElementById('recordsAchievementsSummary');
+    if (!grid) return;
+    const data = store.profile(profile);
+    const total = VALID_UNLOCK_KEYS.size;
+    const earnedTotal = Object.keys(data.earned).length;
+    if (summary) update(summary, `Player ${profile + 1} · ${earnedTotal} of ${total} unlocked`);
+    const sig = JSON.stringify([profile, data]);
+    if (grid.dataset.signature === sig) return;
+    grid.dataset.signature = sig;
+    grid.replaceChildren();
+    for (const def of ACHIEVEMENTS) {
+        const tiers = def.tiers;
+        const earnedTiers = tiers
+            ? tiers.filter((_, i) => Boolean(data.earned[tierKey(def.id, i)])).length
+            : data.earned[def.id]
+              ? 1
+              : 0;
+        const isEarned = earnedTiers > 0;
+        const maxTiers = tiers ? tiers.length : 1;
+        const date = tiers
+            ? data.earned[tierKey(def.id, Math.max(0, earnedTiers - 1))]
+            : data.earned[def.id];
+        const card = document.createElement('article');
+        card.className = 'ach-tile';
+        card.dataset.state = isEarned ? (earnedTiers >= maxTiers ? 'maxed' : 'earned') : 'locked';
+        const iconIdx = isEarned ? (ACHIEVEMENT_CATEGORIES[def.category]?.icon ?? 0) : 6;
+        const icon = document.createElement('span');
+        icon.className = 'ach-icon';
+        icon.style.setProperty('--ach-i', String(iconIdx));
+        icon.setAttribute('aria-hidden', 'true');
+        const body = document.createElement('div');
+        body.className = 'ach-body';
+        const title = document.createElement('b');
+        title.textContent = def.hidden && !isEarned ? '???' : def.name;
+        const desc = document.createElement('p');
+        desc.textContent = def.hidden && !isEarned ? 'Hidden achievement' : def.desc;
+        const meta = document.createElement('small');
+        if (tiers) {
+            const count = data.counters[def.counter] || 0;
+            const nextTarget = tiers[Math.min(earnedTiers, tiers.length - 1)];
+            const prog =
+                earnedTiers >= tiers.length
+                    ? `Complete · ${date.slice(0, 10)}`
+                    : `${count.toLocaleString('en-US')} / ${nextTarget.toLocaleString('en-US')}`;
+            meta.textContent = `${earnedTiers}/${tiers.length} · ${prog}`;
+        } else {
+            meta.textContent = isEarned ? date.slice(0, 10) : 'Locked';
+        }
+        body.append(title, desc, meta);
+        card.append(icon, body);
+        grid.append(card);
+    }
 }
 
 // The Campaign tab: one row per level for the chosen profile, with the stars as three marks.

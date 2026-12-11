@@ -449,16 +449,11 @@ static void upgrade_bay_close() {
 }
 
 // ---------------------------------------------------------------- triggers
-static void upgrade_on_boss_defeated(unsigned owner, bool mini, float bx, float by) {
+static void upgrade_on_boss_defeated(unsigned, bool mini, float, float) {
     if (!upgrade_endless_active()) {
         return;
     }
-    UpgradeId id = mini ? UPG_OVERCLOCK : UPG_WINGMAN;
-    // Offset vertically from the health drop so both pickups are clearly visible side by side.
-    float dy = by > SCREEN_H * 0.5f ? -24.0f : 24.0f;
-    upgrade_spawn_drop(id, owner, bx, by + dy);
-
-    // S9: award upgrade points to every living pilot and prepare 3-card draft.
+    // S9: rewards flow directly into the Upgrade Bay (no duplicate S7 playfield drop).
     bool flawless = (boss.hits_taken == 0);
     uint8_t pts = uint8_t((mini ? 1u : 2u) + (flawless ? 1u : 0u));
     unsigned count = upgrade_pilot_count();

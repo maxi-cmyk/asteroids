@@ -41,7 +41,7 @@ export function installActions(app) {
         app.controls.clear();
         nav().request('levels');
     });
-    on('restartLevel', () => app.restartLevel());
+    on('restartLevel', () => (app.runtime.level ? app.restartLevel() : app.restartEndless()));
     // Help's "Watch a flight": the demo plays on Home, so go there first.
     on('watchDemo', () => {
         if (app.consumeDemo()) return;

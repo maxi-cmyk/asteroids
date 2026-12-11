@@ -7,6 +7,7 @@ import { bossNames } from '../boss/scene.mjs';
 import { LEVELS, STAR_BITS, clock, starCount } from '../state/campaign-data.mjs';
 import { actLevel } from '../state/act-level.mjs';
 import { formatUpgradeBuild } from './play/upgrade-bay.mjs';
+import { achievementLabel } from '../achievements/list.mjs';
 
 export function renderResultsScreen({
     results,
@@ -17,6 +18,7 @@ export function renderResultsScreen({
     scene,
     update,
     fightLogCount = 0,
+    achievementsEarned = [],
 }) {
     if (results.hidden === showResults) {
         results.hidden = !showResults;
@@ -62,6 +64,14 @@ export function renderResultsScreen({
             const upgLine = !coop && !level && summary ? `Upgrades · ${summary}` : '';
             update(upgEl, upgLine);
             setHidden(upgEl, !upgLine);
+        }
+        const achEl = document.getElementById('resultAchievements');
+        if (achEl) {
+            const achLine = achievementsEarned?.length
+                ? `Achievements · ${achievementsEarned.map(achievementLabel).join(' · ')}`
+                : '';
+            update(achEl, achLine);
+            setHidden(achEl, !achLine);
         }
         setHidden(element('exportFightLog'), !fightLogCount);
         update(element('resultScore'), String(result.score));

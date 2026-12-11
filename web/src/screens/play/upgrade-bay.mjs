@@ -1,5 +1,4 @@
 import { element, setHidden } from '../../app/ui/dom.mjs';
-import { BLOCKS, recordAt } from '../../runtime/scene-layout.mjs';
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
 
@@ -186,17 +185,24 @@ export class UpgradeBay {
     constructor(app) {
         this.app = app;
         this.open = false;
-        this.pendingSince = 0;
+        this.stage = 'reward'; // 'reward' -> 'shop'
         this.activeOwner = 0;
         this.root = element('upgradeBay');
         this.titleEl = element('upgradeBayTitle');
+        this.rewardEl = document.getElementById('upgradeReward');
+        this.rewardBadgeEl = document.getElementById('upgradeRewardBadge');
+        this.rewardPtsEl = document.getElementById('upgradeRewardPts');
+        this.rewardDetailEl = document.getElementById('upgradeRewardDetail');
+        this.openShopBtn = document.getElementById('upgradeOpenShop');
         this.cardsEl = element('upgradeCards');
+        this.footEl = document.getElementById('upgradeBayFoot');
         this.ptsEl = element('upgradeBayPts');
         this.subEl = element('upgradeBaySub');
         this.rerollBtn = element('upgradeReroll');
         this.launchBtn = element('upgradeLaunch');
         this.hudPts = document.getElementById('upgradePtsHud');
 
+        this.openShopBtn?.addEventListener('click', () => this.openShop());
         this.rerollBtn?.addEventListener('click', () => this.reroll());
         this.launchBtn?.addEventListener('click', () => this.advance());
         this.root?.addEventListener('keydown', (event) => this.#onKey(event));
@@ -206,7 +212,6 @@ export class UpgradeBay {
         const { app } = this;
         const { navigation, runtime } = app;
         if (!runtime || navigation?.screen !== 'play' || runtime.state !== 'playing') {
-            this.pendingSince = 0;
             if (this.open) this.#hide();
             if (this.hudPts) setHidden(this.hudPts, true);
             return false;
@@ -222,34 +227,28 @@ export class UpgradeBay {
         const pendingOwner = owners.find((o) => states[o]?.pending && states[o]?.points > 0);
         if (this.open || pendingOwner !== undefined) {
             if (!this.open) {
-                const scene = runtime.scene?.();
-                let dropActive = false;
-                if (scene) {
-                    for (let i = 0; i < BLOCKS.UPGRADE_DROPS.count; i++) {
-                        if (scene[recordAt(BLOCKS.UPGRADE_DROPS, i)]) {
-                            dropActive = true;
-                            break;
-                        }
-                    }
-                }
-                if (dropActive) {
-                    const now = performance.now();
-                    if (!this.pendingSince) this.pendingSince = now;
-                    if (now - this.pendingSince < 2800) return false;
-                }
-                this.pendingSince = 0;
                 this.activeOwner = pendingOwner ?? 0;
+                this.stage = this.rewardEl ? 'reward' : 'shop';
                 this.open = true;
                 setHidden(this.root, false);
                 this.render(states[this.activeOwner]);
-                const first = this.cardsEl.querySelector('button:not(:disabled)') ?? this.launchBtn;
+                const first =
+                    this.stage === 'reward'
+                        ? this.openShopBtn
+                        : (this.cardsEl.querySelector('button:not(:disabled)') ?? this.launchBtn);
                 first?.focus?.();
             }
             return true;
         }
-        this.pendingSince = 0;
         if (this.open) this.#hide();
         return false;
+    }
+
+    openShop() {
+        this.stage = 'shop';
+        this.render(readUpgradeState(this.app.runtime, this.activeOwner));
+        const first = this.cardsEl.querySelector('button:not(:disabled)') ?? this.launchBtn;
+        first?.focus?.();
     }
 
     #hasNextPilot() {
@@ -273,13 +272,29 @@ export class UpgradeBay {
     render(state = readUpgradeState(this.app.runtime, this.activeOwner)) {
         if (!state || !this.root) return;
         const coop = !!this.app.runtime?.coop;
+        const showReward = this.stage === 'reward' && !!this.rewardEl;
+        if (this.rewardEl) setHidden(this.rewardEl, !showReward);
+        setHidden(this.cardsEl, showReward);
+        if (this.footEl) setHidden(this.footEl, showReward);
         if (this.titleEl)
-            this.titleEl.textContent = coop
-                ? `CHOOSE UPGRADE · P${this.activeOwner + 1}`
-                : 'CHOOSE UPGRADE';
+            this.titleEl.textContent = showReward
+                ? 'REWARD EARNED'
+                : coop
+                  ? `UPGRADE SHOP · P${this.activeOwner + 1}`
+                  : 'UPGRADE SHOP';
         this.ptsEl.textContent = `${state.points} pts`;
         const flawless = state.lastFlawless ? ' · flawless +1' : '';
         this.subEl.textContent = `Wave ${state.lastWave || 1} clear · +${state.lastEarned} pts${flawless}`;
+        if (showReward) {
+            const isBoss = (state.lastWave || 0) % 5 === 0;
+            const basePts = isBoss ? 2 : 1;
+            if (this.rewardBadgeEl)
+                this.rewardBadgeEl.textContent = `Wave ${state.lastWave || 1} ${isBoss ? 'Boss' : 'Mini-boss'} cleared`;
+            if (this.rewardPtsEl) this.rewardPtsEl.textContent = `+${state.lastEarned} PTS`;
+            if (this.rewardDetailEl)
+                this.rewardDetailEl.textContent = `${isBoss ? 'Boss' : 'Mini-boss'} +${basePts}${flawless} · ${state.points} pts banked`;
+            return;
+        }
 
         const nextWave = (state.lastWave || 1) + 1;
         this.launchBtn.textContent = this.#hasNextPilot()

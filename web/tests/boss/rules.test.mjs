@@ -11,7 +11,6 @@ import {
     KINDS,
     S,
     SHOT,
-    bend,
     body,
     bossHazards,
     bossShots,

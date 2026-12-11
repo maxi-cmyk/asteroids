@@ -1,4 +1,5 @@
 import { Loadouts } from '../state/loadouts.mjs';
+import { AchievementStore } from '../achievements/store.mjs';
 import { CoopInput } from '../input/coop-input.mjs';
 import { Controls } from '../input/controls.mjs';
 import { GameAudio } from '../audio/audio.mjs';
@@ -36,6 +37,7 @@ export function createServices() {
         devUnlock,
         storage,
         loadouts: new Loadouts(storage, { unlockAll: devUnlock }),
+        achievements: new AchievementStore(storage),
         profileStore,
         settings,
         unlocks: createUnlocks(storage, { unlockAll: devUnlock }),

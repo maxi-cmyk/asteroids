@@ -1,4 +1,10 @@
 import { Loadouts, LOADOUT_KEY, mergeLoadoutProfiles } from './loadouts.mjs';
+import {
+    ACHIEVEMENTS_KEY,
+    ACHIEVEMENTS_VERSION,
+    AchievementStore,
+    mergeAchievementProfiles,
+} from '../achievements/store.mjs';
 // One save (nextSteps.md R4): everything this browser keeps about the players, as one
 // versioned object that can be exported, imported and merged. The parts still live under
 // their own storage keys (each module keeps reading its own); this module reads them all
@@ -125,6 +131,7 @@ export function readSave(storage) {
         shipPaint: loadHangar(storage).paints,
         settings: loadProfiles(storage),
         loadouts: new Loadouts(storage).profiles,
+        achievements: new AchievementStore(storage).profiles,
     };
 }
 
@@ -160,6 +167,12 @@ export function parseSave(text) {
         profiles: pair(data.unlocks?.profiles, []),
     });
     put(LOADOUT_KEY, data.loadouts ? { version: 1, profiles: pair(data.loadouts) } : undefined);
+    put(
+        ACHIEVEMENTS_KEY,
+        data.achievements
+            ? { version: ACHIEVEMENTS_VERSION, profiles: pair(data.achievements) }
+            : undefined,
+    );
     put(HANGAR_KEY, { version: 1, profiles: list(data.hangar), paints: data.shipPaint });
     if (data.settings) put(SETTINGS_KEY, data.settings);
     const save = readSave(scratch);
@@ -198,6 +211,7 @@ export function writeSaveDetailed(storage, save) {
         [CAMPAIGN_KEY, { version: 1, profiles: save.campaign }],
         [UNLOCKS_KEY, { version: 1, ...save.unlocks }],
         [LOADOUT_KEY, { version: 1, profiles: save.loadouts }],
+        [ACHIEVEMENTS_KEY, { version: ACHIEVEMENTS_VERSION, profiles: save.achievements }],
         [HANGAR_KEY, { version: 1, profiles: save.hangar, paints: save.shipPaint }],
         [
             SETTINGS_KEY,
@@ -274,6 +288,9 @@ export function mergeSaves(a, b, { settingsFrom = 'a' } = {}) {
                 pick.loadouts?.[i],
                 pick === a ? b.loadouts?.[i] : a.loadouts?.[i],
             ),
+        ),
+        achievements: [0, 1].map((i) =>
+            mergeAchievementProfiles(a.achievements?.[i], b.achievements?.[i]),
         ),
         unlocks: {
             all: a.unlocks.all || b.unlocks.all,

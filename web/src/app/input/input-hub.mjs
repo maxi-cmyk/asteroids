@@ -29,6 +29,24 @@ export class InputHub {
     findController() {
         return this.app.session.findPad();
     }
+    rumble(strong = 0.6, weak = 0.4, duration = 180) {
+        if (
+            typeof matchMedia === 'function' &&
+            matchMedia('(prefers-reduced-motion: reduce)').matches
+        )
+            return;
+        for (const pad of this.connectedPads()) {
+            try {
+                pad?.vibrationActuator?.playEffect?.('dual-rumble', {
+                    duration,
+                    strongMagnitude: strong,
+                    weakMagnitude: weak,
+                });
+            } catch {
+                // Ignore unsupported browsers/controllers.
+            }
+        }
+    }
     // Anything pressed on any device (the player must let go before gameplay resumes).
     held(pad) {
         // A key whose release was swallowed (a native dropdown takes the keyup of the Enter

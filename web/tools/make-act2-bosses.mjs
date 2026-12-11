@@ -28,7 +28,6 @@ const ICE = pal('#10164a', '#2a3c9c', '#5a8ae0', '#a4d4ff', '#f0fcff');
 const FIRE = pal('#4a0a08', '#b01c10', '#f0541c', '#ffa830', '#fff0b0');
 const CHAR = pal('#0a0610', '#201418', '#443034', '#7a564c', '#b88a70');
 const GUN = pal('#0c0e1c', '#1c2440', '#34447a', '#5e74b0', '#a4bce8');
-const MAG = pal('#2a0828', '#6a1060', '#b4249c', '#f060cc', '#ffc8f4');
 const VOID = pal('#04020a', '#0c0618', '#1c1038', '#341e68', '#5a3aa8');
 const REDSTAR = pal('#2a0610', '#6a1018', '#b42a1c', '#f0682c', '#ffc890');
 const WHITE = pal('#1c1c34', '#4a4a74', '#9a9ac8', '#dcdcf8', '#ffffff');

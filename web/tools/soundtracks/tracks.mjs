@@ -1,7 +1,6 @@
 // The soundtrack. `home` loops in exactly one minute (24 bars at 96 BPM); each planet and boss
 // track is a different key, mode, tempo and instrument mix. See score.mjs for the notation.
 // `tonic` is the MIDI note of scale degree 1 for the lead; melody `b` bars that are null reuse `a`.
-const A = 'pad arp bass lead';
 const FULL = 'pad arp bass lead drums';
 const FULL_HARM = 'pad arp bass lead drums harm';
 

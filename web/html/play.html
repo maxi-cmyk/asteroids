@@ -142,7 +142,13 @@
                             </div>
                         </section>
                     </aside>
-                    <div id="unlockToast" class="unlock-toast" role="status" hidden></div>
+                    <div
+                        id="unlockToast"
+                        class="unlock-toast"
+                        role="status"
+                        aria-live="polite"
+                        hidden
+                    ></div>
                     <div id="pauseMenu" class="pause-menu" hidden>
                         <h2>Paused</h2>
                         <p id="pauseUpgrades" class="pause-upgrades" hidden></p>
@@ -179,6 +185,7 @@
                                 <p id="resultRegion"></p>
                                 <p id="resultBosses" hidden></p>
                                 <p id="resultUpgrades" class="result-upgrades" hidden></p>
+                                <p id="resultAchievements" class="result-upgrades" hidden></p>
                             </div>
                             <div id="coopResults" hidden></div>
                             <div id="levelResult" class="level-result" hidden>
@@ -245,8 +252,18 @@
                                 </div>
                                 <div id="upgradeBayPts" class="upgrade-bay-pts">0 pts</div>
                             </header>
+                            <div id="upgradeReward" class="upgrade-reward" hidden>
+                                <p id="upgradeRewardBadge" class="upgrade-reward-badge">
+                                    WAVE CLEAR REWARD
+                                </p>
+                                <b id="upgradeRewardPts" class="upgrade-reward-pts">+2 PTS</b>
+                                <p id="upgradeRewardDetail" class="upgrade-reward-detail"></p>
+                                <button id="upgradeOpenShop" type="button" class="primary">
+                                    Open Upgrade Shop
+                                </button>
+                            </div>
                             <div id="upgradeCards" class="upgrade-cards" role="group" aria-label="Upgrade choices"></div>
-                            <footer class="upgrade-bay-foot">
+                            <footer id="upgradeBayFoot" class="upgrade-bay-foot">
                                 <p class="upgrade-bay-hints">Pick modules or bank points for later · Esc to launch</p>
                                 <div class="upgrade-bay-actions">
                                     <button id="upgradeReroll" type="button">Reroll · 1 pts</button>

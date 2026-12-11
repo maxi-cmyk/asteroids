@@ -1,14 +1,13 @@
 # Next steps
 
-Updated 2026-12-09. This file contains remaining work in priority order. Completed work and
-earlier plans are archived in `docs/nextSteps-2026-12-09.archive.md` and git history
-(`git show 213149f:docs/nextSteps-2026-11-23.archive.md`).
+Updated 2026-12-10. This file contains remaining work in priority order. Completed work is
+archived in `docs/nextSteps-2026-12-10.archive.md`, `docs/nextSteps-2026-12-09.archive.md`, and
+git history (`git show 213149f:docs/nextSteps-2026-11-23.archive.md`).
 
-**Priority: finish the game features first, then playtest and tune, then LAN, then website
-features and deployment.** No early public-site launch or v0.3 release blocks feature work.
-Version numbers and release tags will be chosen at release time rather than determining this order.
+**Priority: finish local polish & handheld, then playtest and tune (R1), then LAN (S3–S4),
+then website features and deployment (W1–W3, R6–R8).**
 Local co-op is the only multiplayer mode; LAN and online play reuse its rules.
-Optional items remain optional and need an explicit build-or-defer decision before the feature phase ends.
+Optional items remain optional and need an explicit build-or-defer decision before shipping.
 
 The implemented rules live in `web/COMBAT.md`; art in `web/assets/ART.md`; architecture in
 `web/ARCHITECTURE.md`; design rationale in `DESIGN-DECISIONS.md`; networking in
@@ -18,118 +17,16 @@ The implemented rules live in `web/COMBAT.md`; art in `web/assets/ART.md`; archi
 
 | Order | Stage | Remaining outcome |
 | --- | --- | --- |
-| 1 | C4 | Achievements across the completed gameplay features |
-| 2 | S8 | Barebones ESP32 handheld release; decide on optional portability |
-| 3 | Maintenance / B1 | Remaining M5/M8 refactors and hosted GitHub Actions CI verification |
-| 4 | R1 | **Still pending:** final feature-complete human playtest and tuning, before LAN |
-| 5 | S3 → S4 | Network foundation, LAN co-op, diagnostics and two-machine acceptance |
-| 6 | W1 → W2/S5 → optional W3 | Website, online rooms, optional accounts/saves/leaderboards |
-| 7 | R6 → R8 | Final browser/hardware checks, release tag and production deployment |
+| 1 | S8 | Barebones ESP32 handheld release; decide on optional portability |
+| 2 | Maintenance / B1 | Remaining M5/M8 refactors, clean commits on `dev`, and hosted GitHub Actions CI verification |
+| 3 | R1 | **Still pending:** final feature-complete human playtest and tuning, before LAN |
+| 4 | S3 → S4 | Network foundation, LAN co-op, diagnostics and two-machine acceptance |
+| 5 | W1 → W2/S5 → optional W3 | Website, online rooms, optional accounts/saves/leaderboards |
+| 6 | R6 → R8 | Final browser/hardware checks, release tag and production deployment |
 
 Stage IDs are retained for existing references. Within each stage, implement its remaining
 checklist in order. Routine automated verification continues throughout; R1 is the deferred
 human playtest, not a reason to skip checks while building features.
-
----
-
-## C3.2 Arbiter balance follow-up — completed 2026-12-09
-
-- [x] **Balance:** lowered `OPS_ARBITER.k` from `5` to `3` and added a `1.5×` weak-point bonus on the open chest singularity (`bs_arbiter_soak`, doubled during Conviction). Scripted-pilot times are now within ±15% of the Zodiarch at every tier (`45 / 52 / 54 s` vs Zodiarch `40 / 54 / 53 s`; 0 faults; Level 12 5/5 cleared at `82 s` avg, par `125 s`).
-
----
-
-## S9. Endless upgrade bay — completed 2026-12-10
-
-- [x] **S9.1–S9.3 Engine & tracks (`web/native/upgrades.h`, `combat.h`, `coop.h`):** Mini-boss = 1 pt, Boss = 2 pts, +1 flawless (Endless only; Prestige starts at 0 pts; points bank across waves). All 8 ranked tracks (Damage w/ deterministic quarter-damage accumulator, Fire rate, Shot speed, Secondary CD/Overclock, Engines, Combo window, Power-up time, Magnet) and 5 one-offs (Extra life 3/5/7 up to 5, Wingman, Anchor, Shield reserve, Piercing) implemented with co-op per-pilot hooks.
-- [x] **S9.4–S9.5 UI & co-op (`upgrade-bay.mjs`, `menu-navigator.mjs`, `play-chrome.mjs`, `results.mjs`, `help.html`):** Concept 1 3-card arcade draft with custom 16×16 pixel icons (`assets/ui/upgrades.png`), drop handoff delay for S7 pickups, keyboard/controller/pointer support, co-op P1→P2 handoff, HUD points counter, Pause & Results build summaries (with unspent points), and Help Endless slide note.
-- [x] **S9.6–S9.7 Replays & tests (`replay-schema.mjs`, `tests/upgrade-bay.test.mjs`):** `web_upgrade_buy`, `web_upgrade_reroll`, and `web_upgrade_close` recorded in replays with deterministic hash verification, plus co-op, cap, stat-scaling, and Results snapshot tests.
-- [ ] **Deferred to R1 playtest:** final prestige-balance tuning and optional bay auto-open preference if playtesting asks for it.
-
----
-
-## C4. Achievements (planned 2026-11-22, was H6)
-
-**Toast:** when an achievement is earned, a trophy icon with its name appears **top
-centre** of the playfield and is gone **0.5 s** after its first pixel (in about 80 ms, hold,
-out about 120 ms), so it never covers the field for longer than that. Several at once share one toast
-("3 achievements"). With reduced motion it appears and disappears without sliding. A short chime
-plays at the effects volume. Earning one never pauses the run. Results then lists what was earned
-this run, and Records → **Achievements** shows them all.
-
-**Data and rules:**
-- [ ] One table, `src/achievements/list.mjs`: id, name, how to earn it, icon, category,
-  hidden or not, and for counters the target (for example 100 bosses).
-- [ ] A pure `AchievementWatcher` that reads the scene and the run stats each tick and at the
-  end of a run, and returns what was earned. It never touches the engine, so a replay earns
-  exactly the same achievements (and W3 can check them on the server later). Facts the scene
-  lacks (for example "flawless" on a defeat) become scene fields or events, named in
-  `scene-layout.mjs`.
-- [ ] Practice and the demo never earn achievements, as with hull unlocks.
-- [ ] Storage: `asteroids.web.achievements-v1` (id → date first earned, plus counters), a
-  new part of the R4 save; merging keeps the union and the earliest date.
-
-**The list** (accepted 2026-11-22: basics marked ★ plus all suggestions). Numbers
-are provisional until the final R1 playtest; names are placeholders. Tiered ones (bronze,
-silver, gold) are one achievement with steps, each step with its own toast.
-
-| Category | Achievement | How to earn it | Tiers |
-| --- | --- | --- | --- |
-| Bosses ★ | First of its kind | defeat each of the 6 bosses (one per boss) | 6 |
-| Bosses ★ | Small fry | defeat each of the 6 mini-bosses (one per mini) | 6 |
-| Bosses ★ | Clean sweep | defeat 3 bosses or minis in a row without taking a hit · all 12 in a row | 3 → 12 |
-| Bosses ★ | Against the clock | defeat a boss in under its bot time (`COMBAT.md`; e.g. Sentinel 27 s, Zodiarch 48 s) | per boss |
-| Bosses | Untouched | defeat any boss without taking a hit (the flawless bonus) | |
-| Bosses | Tiered up | defeat a tier II, III and IV boss | 3 |
-| Bosses | Boss hunter | 25 / 100 / 500 boss and mini defeats in total | 3 |
-| Rocks ★ | Rockslide | destroy 8 / 12 / 16 rocks within 3 s | 3 |
-| Rocks | Quarryman | 1,000 / 10,000 / 100,000 rocks in total | 3 |
-| Rocks | One beam, many rocks | destroy 4 / 6 rocks with one laser | 2 |
-| Score ★ | High roller | score 100 k / 1 M / 10 M in one run | 3 |
-| Score | Max chain | reach the multiplier cap · hold it for 10 s | 2 |
-| Score | Big base | reach a ×5 / ×10 base multiplier (prestige 4 / 9) | 2 |
-| Campaign | Chapter and verse | clear each Act 1 level | 6 |
-| Campaign | Act 1 | finish Act 1 (opens Endless) | |
-| Campaign | Star pilot | 6 / 12 / all 18 Act 1 stars | 3 |
-| Progress | Full circuit | clear wave 30 in Endless | |
-| Progress | Prestige | reach prestige 1 / 3 / 5 / 10 | 4 |
-| Progress | Iron hull | clear a level without losing a life (separate from the net-lives star) | |
-| Skill | Sharpshooter | a run with 90 % accuracy and at least 200 shots | |
-| Skill | No wasted shots | 50 kills in a row without a miss | |
-| Skill | Saved by the shield | a stored shield blocks a hit that would have killed you | |
-| Skill | Close shave | finish a wave on your last life with the multiplier at its cap | |
-| Skill | Laser only | clear a wave without firing your main gun | |
-| Skill | Steady hands | defeat a mini-boss using only precision mode | |
-| Signature | one per boss, around its mechanic (examples): Sentinel, hit the eye on the first plate opening; Ringwarden, break every blade before the halo lock; Ninefold, never shoot a decoy; Bastion, never touched by the ramming run; Tidecaller, pop every bubble within 5 s; Zodiarch, defeat today's Ascendant sign first; Arbiter, break a seal key before its juror fires | | 7 |
-| Pickups | Fully loaded | multishot and 2× fire active at once | |
-| Pickups | Collector | collect every pickup kind in one run | |
-| Hangar | Fleet | unlock every hull · defeat a boss with each hull | 2 |
-| Co-op | Wingmates | finish a co-op run · both players alive when a boss falls | 2 |
-| Rock types | one per prestige rock type (C2.2): destroy 50 comets, 50 missiles, 25 cluster rocks, 25 iron rocks, 25 mines before they burst, 25 magnet rocks, 10 whole swarms, 50 phase rocks | | 8 |
-| Prestige start | start a run at a cleared prestige level (C2.3) | | |
-| Hidden | a few surprises, e.g. let the demo play for 5 minutes, open How to Play mid-boss, die to the very first rock | | |
-
-Some rules need facts the scene lacks today and become scene events: a hit taken this
-fight (have `HITS_TAKEN`), kills by the laser in one beam, "killing blow prevented" by the
-shield, the boss mechanic events for the signature ones, and the fight timer (from the
-boss state). The watcher's tests list each one.
-
-**UI:**
-- [ ] The toast element and its CSS (top centre, above the HUD, `aria-live` polite so screen
-  readers hear it without it taking focus). Share one queue with the hull-unlock toast, which
-  moves to Results so nothing big covers play.
-- [ ] Records → Achievements: a grid of icons. Earned ones show the date. Locked ones are
-  dimmed, with how to earn them, or "???" if hidden. Counters show progress ("37 / 100").
-  Reachable by keyboard and controller.
-- [ ] Icons: a 16 px pixel trophy plus an emblem per category, made by a `tools/` script like
-  the other art (no third-party art).
-
-**Tests:** each rule on scripted scenes; a replay earns the same set; the toast is gone by
-0.5 s; practice and the demo earn nothing; save import and merge; old saves without the part
-load empty.
-
-**Settled 2026-11-22:** the multiplier cap rises to ×(5 + n); laps do not repeat (C2.2).
-All suggested achievements are in (2026-11-22). **Open:** the exact numbers, after the
-playtest.
 
 ---
 
@@ -244,29 +141,28 @@ if later networking or website changes affect gameplay.
   takes most players several attempts; fight lengths inside the `COMBAT.md` table, with people
   taking about 1.5× the bot.
 - [ ] **Questions to answer in play:**
-  - **Tidecaller:** does the new bubble shield make it clear the bubbles go first? Should the
+  - **Tidecaller:** does the bubble shield make it clear the bubbles go first? Should the
     bell take damage only while it contracts (now: any time)?
-  - **Bastion:** the ramming run was reworked on 2026-11-22 (lanes near your row, some
-    sloping, a second pass from phase 2; it banks both ways). Does it feel threatening and
-    fair? Its outriggers (±98 px) reach past the lane (±70 px) without hurting: widen the lane
-    or let the engines hurt.
+  - **Bastion:** does the reworked ramming run feel threatening and fair? Its outriggers
+    (±98 px) reach past the lane (±70 px) without hurting: widen the lane or let the engines hurt.
   - **Ninefold & Kindle (Ember Wastes):** do Ninefold's Phase 2 Cinder Pounce and Phase 3 Solar
     Flare Ring read clearly? Does Kindle's basalt plate opening feel long enough?
   - **Solstice (The Rift):** are the two Key-Star siphon nodes readable as the way to crack the
     petals open?
   - **Ringwarden:** most bot hits come from the repel ring and the prism beam. Are they readable?
-  - **Zodiarch & Arbiter:** does Zodiarch's body curling into a loose ring read as natural?
-    Does Arbiter's fight length feel right once C3.2 balance is tuned?
+  - **Act 2 bosses & Arbiter:** do the 2026-12-10 projectile reductions make Act 2 ramp cleanly
+    from Level 7 (Syzygy) through Level 12 (Arbiter)?
+  - **S9 Upgrade Bay & Prestige balance:** tune track costs/caps against P0–P3 boss times;
+    decide whether an optional auto-open/bank-all bay setting or in-visit refund is needed.
 - [ ] **Tune from the logs:** `BOSS_K`, rest lengths, window lengths, per-attack frequency,
   pickup drops at phases 2 and 3. One change per commit, with the evidence in the message.
 - [ ] **Re-verify after tuning:** every boss beatable without pickups or laser at 1×
   multiplier, each with a faster mechanic route. Re-run `node tests/boss-baseline.mjs 5 0,1,2`
   and update `COMBAT.md`.
-- [ ] **Full feature acceptance:** play all campaign levels with keyboard and controller;
-  verify a co-op level on two physical input devices. Check the final results layout and new
-  Attract Open UI across all screens, clear/failure/final-level states, new unlocks, save
-  migration, all weapon families, prestige, Act 2, achievements and Endless power-ups/bay.
-  Tune the level time targets and loadout tradeoffs from real play, including the 3+ lives star.
+- [ ] **Full feature acceptance:** play all 12 campaign levels with keyboard and controller;
+  verify a co-op level on two physical input devices. Check the Variant A+C UI across all screens,
+  clear/failure/final-level states, save migration, all weapon families, prestige, Act 2,
+  C4 achievements, and S9 Endless Upgrade Bay.
 - [ ] **Design questions:**
   - Event pull: keep or cut (calm forces already removes it).
 - [ ] **Only if the playtest asks for them:**
@@ -517,15 +413,12 @@ dependencies are added.
 
 | # | Question | Blocks | Proposed |
 | --- | --- | --- | --- |
+| 11 | Portable power and enclosure | S8.7 | Optional; do after the firmware is accepted |
+| 2 | Allow `ws` as the one runtime dependency, and put the server in `web/server/` | S4 | Yes |
+| 3 | Client-side prediction for the local ship | S4.6 | Decide after measuring LAN latency |
 | 26 | A domain name | W1 (and Clerk production) | Buy one before W1 |
 | 23 | Do we want accounts at all, and for what (cloud saves, global boards, friends)? | W3 | Optional accounts, guests keep the full game; build after W2 |
 | 24 | Auth and database provider | W3 | Clerk, with Postgres in the Railway project; only servers touch the database |
-| 2 | Allow `ws` as the one runtime dependency, and put the server in `web/server/` | S4 | Yes |
-| 3 | Client-side prediction for the local ship | S4.6 | Decide after measuring LAN latency |
-| 7 | Endless upgrades: do Prestige starts begin with any? | S9.1 | No; starting prestige stays a pure challenge |
-| 27 | Fold S7's fixed rewards into the S9 upgrade bay? | S9 | Yes: Overclock becomes a track, Wingman and Anchor become bay items |
-| 28 | Upgrade points per fight | S9.1 | Mini 1, boss 2, +1 if flawless |
-| 11 | Portable power and enclosure | S8.7 | Optional; do after the firmware is accepted |
 
 ---
 

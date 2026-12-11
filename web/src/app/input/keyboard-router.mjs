@@ -155,6 +155,11 @@ export class KeyboardRouter {
                 runtime.resetTargets();
                 return;
             }
+            if (runtime.state !== 'demo') {
+                event.preventDefault();
+                app.restartEndless();
+                return;
+            }
         }
         const accepted = [...ARROWS, 'Enter', 'Escape', ...boundKeys];
         if (!accepted.includes(event.code)) return;

@@ -1,3 +1,4 @@
+import { S } from '../runtime/scene-layout.mjs';
 import { createPreviewRuntime } from '../ship/preview.mjs';
 import { createBossUi } from '../boss/ui.mjs';
 import { setupCalibration } from '../input/calibration.mjs';
@@ -14,7 +15,8 @@ import { createRecordsActions } from '../screens/records/records-actions.mjs';
 import { createSettingsScreen } from '../screens/settings.mjs';
 import { Navigation, routeFromHash } from '../state/navigation.mjs';
 import { createServices } from './bootstrap.mjs';
-import { BossUnlockToast } from './ui/boss-unlock-toast.mjs';
+import { AchievementWatcher } from '../achievements/watcher.mjs';
+import { AchievementToast } from '../achievements/toast.mjs';
 import { CustomSelects } from './ui/custom-selects.mjs';
 import { element } from './ui/dom.mjs';
 import { GameLoop } from './game-loop.mjs';
@@ -76,7 +78,8 @@ export class App {
         this.loop = new GameLoop(this);
         this.presenter = new Presenter(this);
         this.settingsController = new SettingsController(this);
-        this.bossUnlocks = new BossUnlockToast(this);
+        this.achievementWatcher = new AchievementWatcher(this.achievements);
+        this.achievementToast = new AchievementToast(this, this.achievementWatcher);
         this.bossUi = createBossUi();
         this.customSelects = new CustomSelects();
 
@@ -216,6 +219,18 @@ export class App {
         if (!this.runtime.level) return;
         this.#resetForRun();
         this.navigation.restartLevel();
+        this.#showRun();
+    }
+    restartEndless() {
+        if (!this.runtime || this.runtime.level || this.runtime.scene()[S.PRACTICE]) return;
+        const startPrestige = this.runtime.scene()[S.START_PRESTIGE] | 0;
+        this.#resetForRun();
+        if (this.runtime.coop) {
+            const { profiles, friendlyFire } = this.runtime.coop;
+            this.navigation.startCoop({ profiles, friendlyFire, startPrestige });
+        } else {
+            this.navigation.start(false, { startPrestige });
+        }
         this.#showRun();
     }
     #resetForRun() {
