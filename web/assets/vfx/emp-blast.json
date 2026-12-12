@@ -1,0 +1,2192 @@
+{
+  "frames": [
+    {
+      "filename": "emp-blast-v1-e2ca50fd 0",
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 1",
+      "frame": {
+        "x": 152,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 34
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 2",
+      "frame": {
+        "x": 304,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 3",
+      "frame": {
+        "x": 456,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 4",
+      "frame": {
+        "x": 608,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 34
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 5",
+      "frame": {
+        "x": 760,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 6",
+      "frame": {
+        "x": 912,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 7",
+      "frame": {
+        "x": 1064,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 34
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 8",
+      "frame": {
+        "x": 1216,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 9",
+      "frame": {
+        "x": 0,
+        "y": 116,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 10",
+      "frame": {
+        "x": 152,
+        "y": 116,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 34
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 11",
+      "frame": {
+        "x": 304,
+        "y": 116,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 12",
+      "frame": {
+        "x": 456,
+        "y": 116,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 13",
+      "frame": {
+        "x": 608,
+        "y": 116,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 34
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 14",
+      "frame": {
+        "x": 760,
+        "y": 116,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 15",
+      "frame": {
+        "x": 912,
+        "y": 116,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 16",
+      "frame": {
+        "x": 1064,
+        "y": 116,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 34
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 17",
+      "frame": {
+        "x": 1216,
+        "y": 116,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 18",
+      "frame": {
+        "x": 0,
+        "y": 232,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 19",
+      "frame": {
+        "x": 152,
+        "y": 232,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 34
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 20",
+      "frame": {
+        "x": 304,
+        "y": 232,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 21",
+      "frame": {
+        "x": 456,
+        "y": 232,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 22",
+      "frame": {
+        "x": 608,
+        "y": 232,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 34
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 23",
+      "frame": {
+        "x": 760,
+        "y": 232,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 24",
+      "frame": {
+        "x": 912,
+        "y": 232,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 25",
+      "frame": {
+        "x": 1064,
+        "y": 232,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 34
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 26",
+      "frame": {
+        "x": 1216,
+        "y": 232,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 27",
+      "frame": {
+        "x": 0,
+        "y": 348,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 28",
+      "frame": {
+        "x": 152,
+        "y": 348,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 34
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 29",
+      "frame": {
+        "x": 304,
+        "y": 348,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 30",
+      "frame": {
+        "x": 456,
+        "y": 348,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 31",
+      "frame": {
+        "x": 608,
+        "y": 348,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 34
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 32",
+      "frame": {
+        "x": 760,
+        "y": 348,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 33",
+      "frame": {
+        "x": 912,
+        "y": 348,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 34",
+      "frame": {
+        "x": 1064,
+        "y": 348,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 34
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 35",
+      "frame": {
+        "x": 1216,
+        "y": 348,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 36",
+      "frame": {
+        "x": 0,
+        "y": 464,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 37",
+      "frame": {
+        "x": 152,
+        "y": 464,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 34
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 38",
+      "frame": {
+        "x": 304,
+        "y": 464,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 39",
+      "frame": {
+        "x": 456,
+        "y": 464,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 40",
+      "frame": {
+        "x": 608,
+        "y": 464,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 34
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 41",
+      "frame": {
+        "x": 760,
+        "y": 464,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 42",
+      "frame": {
+        "x": 912,
+        "y": 464,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 43",
+      "frame": {
+        "x": 1064,
+        "y": 464,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 34
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 44",
+      "frame": {
+        "x": 1216,
+        "y": 464,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 45",
+      "frame": {
+        "x": 0,
+        "y": 580,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 46",
+      "frame": {
+        "x": 152,
+        "y": 580,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 34
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 47",
+      "frame": {
+        "x": 304,
+        "y": 580,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 48",
+      "frame": {
+        "x": 456,
+        "y": 580,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 49",
+      "frame": {
+        "x": 608,
+        "y": 580,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 34
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 50",
+      "frame": {
+        "x": 760,
+        "y": 580,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 51",
+      "frame": {
+        "x": 912,
+        "y": 580,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 52",
+      "frame": {
+        "x": 1064,
+        "y": 580,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 34
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 53",
+      "frame": {
+        "x": 1216,
+        "y": 580,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 54",
+      "frame": {
+        "x": 0,
+        "y": 696,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 55",
+      "frame": {
+        "x": 152,
+        "y": 696,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 34
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 56",
+      "frame": {
+        "x": 304,
+        "y": 696,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 57",
+      "frame": {
+        "x": 456,
+        "y": 696,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 58",
+      "frame": {
+        "x": 608,
+        "y": 696,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 34
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 59",
+      "frame": {
+        "x": 760,
+        "y": 696,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 60",
+      "frame": {
+        "x": 912,
+        "y": 696,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 61",
+      "frame": {
+        "x": 1064,
+        "y": 696,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 34
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 62",
+      "frame": {
+        "x": 1216,
+        "y": 696,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 63",
+      "frame": {
+        "x": 0,
+        "y": 812,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 64",
+      "frame": {
+        "x": 152,
+        "y": 812,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 34
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 65",
+      "frame": {
+        "x": 304,
+        "y": 812,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 66",
+      "frame": {
+        "x": 456,
+        "y": 812,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 67",
+      "frame": {
+        "x": 608,
+        "y": 812,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 34
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 68",
+      "frame": {
+        "x": 760,
+        "y": 812,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 69",
+      "frame": {
+        "x": 912,
+        "y": 812,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 70",
+      "frame": {
+        "x": 1064,
+        "y": 812,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 34
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 71",
+      "frame": {
+        "x": 1216,
+        "y": 812,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 72",
+      "frame": {
+        "x": 0,
+        "y": 928,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 73",
+      "frame": {
+        "x": 152,
+        "y": 928,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 34
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 74",
+      "frame": {
+        "x": 304,
+        "y": 928,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 75",
+      "frame": {
+        "x": 456,
+        "y": 928,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 76",
+      "frame": {
+        "x": 608,
+        "y": 928,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 34
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 77",
+      "frame": {
+        "x": 760,
+        "y": 928,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 78",
+      "frame": {
+        "x": 912,
+        "y": 928,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 79",
+      "frame": {
+        "x": 1064,
+        "y": 928,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 34
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 80",
+      "frame": {
+        "x": 1216,
+        "y": 928,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 81",
+      "frame": {
+        "x": 0,
+        "y": 1044,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 82",
+      "frame": {
+        "x": 152,
+        "y": 1044,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 34
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 83",
+      "frame": {
+        "x": 304,
+        "y": 1044,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 84",
+      "frame": {
+        "x": 456,
+        "y": 1044,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 85",
+      "frame": {
+        "x": 608,
+        "y": 1044,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 34
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 86",
+      "frame": {
+        "x": 760,
+        "y": 1044,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 87",
+      "frame": {
+        "x": 912,
+        "y": 1044,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 88",
+      "frame": {
+        "x": 1064,
+        "y": 1044,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 34
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 89",
+      "frame": {
+        "x": 1216,
+        "y": 1044,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 90",
+      "frame": {
+        "x": 0,
+        "y": 1160,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 91",
+      "frame": {
+        "x": 152,
+        "y": 1160,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 34
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 92",
+      "frame": {
+        "x": 304,
+        "y": 1160,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 93",
+      "frame": {
+        "x": 456,
+        "y": 1160,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 94",
+      "frame": {
+        "x": 608,
+        "y": 1160,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 34
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 95",
+      "frame": {
+        "x": 760,
+        "y": 1160,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    },
+    {
+      "filename": "emp-blast-v1-e2ca50fd 96",
+      "frame": {
+        "x": 912,
+        "y": 1160,
+        "w": 152,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 152,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 116
+      },
+      "duration": 33
+    }
+  ],
+  "meta": {
+    "app": "https://vfxsmith.com",
+    "version": "1",
+    "image": "emp-blast-v1-e2ca50fd.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 1368,
+      "h": 1276
+    },
+    "scale": "1",
+    "frameTags": [
+      {
+        "name": "emp-blast",
+        "from": 0,
+        "to": 96,
+        "direction": "forward"
+      }
+    ],
+    "pixelfx": {
+      "id": "scifi/emp-blast",
+      "name": "EMP blast",
+      "fps": 30,
+      "loop": false,
+      "frames": 97,
+      "frameSize": [
+        152,
+        116
+      ],
+      "pivot": [
+        76,
+        84
+      ],
+      "columns": 9,
+      "options": {
+        "palette": [
+          "#0d0820",
+          "#1c1658",
+          "#2d2aa0",
+          "#3f55e8",
+          "#5a8eff",
+          "#9cc4ff",
+          "#dceaff",
+          "#ffffff"
+        ],
+        "seed": 33
+      },
+      "playbackSpeed": 1,
+      "source": "https://github.com/patch-gg/pixelfx/blob/main/src/fx/scifi/emp-blast.js",
+      "beatSeconds": [
+        0.467,
+        1.633
+      ]
+    }
+  }
+}
