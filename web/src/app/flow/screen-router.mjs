@@ -106,14 +106,42 @@ export class ScreenRouter {
         app.calibration.reset();
         app.settingsScreen.render();
     }
+    #playTransition(kind) {
+        if (typeof document === 'undefined' || !document.body) return;
+        let fx = document.getElementById('screenFx');
+        if (!fx) {
+            fx = document.createElement('div');
+            fx.id = 'screenFx';
+            fx.setAttribute('aria-hidden', 'true');
+            document.body.append(fx);
+        }
+        fx.dataset.fx = '';
+        void fx.offsetWidth;
+        fx.dataset.fx = kind;
+        clearTimeout(this.fxTimer);
+        this.fxTimer = setTimeout(() => {
+            fx.dataset.fx = '';
+        }, 300);
+    }
     #showView(screen) {
         const { navigation } = this.app;
+        const prev = document.body.dataset.screen;
         const view = screen === 'pause' ? 'play' : screen;
         for (const el of document.querySelectorAll('[data-view]')) {
             el.hidden = el.dataset.view !== view;
             el.inert = el.hidden;
         }
         document.body.dataset.screen = screen;
+        if (
+            prev &&
+            prev !== screen &&
+            !(prev === 'play' && screen === 'pause') &&
+            !(prev === 'pause' && screen === 'play')
+        ) {
+            if (screen === 'play') this.#playTransition('dissolve');
+            else if ((prev === 'play' || prev === 'pause') && screen === 'home')
+                this.#playTransition('crt-off');
+        }
         element('screenTitle').textContent = TITLES[screen];
         element('screenBack').hidden = ['home', 'play', 'pause'].includes(screen);
         document.title = screen === 'home' ? 'Asteroids' : `${TITLES[screen]} · Asteroids`;

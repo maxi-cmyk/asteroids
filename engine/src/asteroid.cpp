@@ -306,6 +306,26 @@ static void draw_asteroid(const Asteroid& asteroid, Adafruit_SSD1306& display) {
                          vertex_y[next_vertex],
                          SSD1306_WHITE);
     }
+
+    // Craters turn with the rock, so the spin reads on a one-bit screen: a 2x2
+    // pit on medium and large rocks, plus a pinprick on large ones.
+    if (asteroid.radius < ASTEROID_MEDIUM_R) {
+        return;
+    }
+    float pit = asteroid.angle + 1.0f;
+    float pit_reach = asteroid.radius * 0.4f;
+    display.fillRect(int(asteroid.position_x + cosf(pit) * pit_reach),
+                     int(asteroid.position_y + sinf(pit) * pit_reach),
+                     2,
+                     2,
+                     SSD1306_WHITE);
+    if (asteroid.radius >= ASTEROID_LARGE_R) {
+        float prick = asteroid.angle + 3.8f;
+        float prick_reach = asteroid.radius * 0.5f;
+        display.drawPixel(int(asteroid.position_x + cosf(prick) * prick_reach),
+                          int(asteroid.position_y + sinf(prick) * prick_reach),
+                          SSD1306_WHITE);
+    }
 }
 
 void asteroids_draw(Adafruit_SSD1306& display) {

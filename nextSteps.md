@@ -1,6 +1,6 @@
 # Next steps
 
-Updated 2026-12-10. This file contains remaining work in priority order. Completed work is
+Updated 2026-12-11. This file contains remaining work in priority order. Completed work is
 archived in `docs/nextSteps-2026-12-10.archive.md`, `docs/nextSteps-2026-12-09.archive.md`, and
 git history (`git show 213149f:docs/nextSteps-2026-11-23.archive.md`).
 
@@ -89,6 +89,13 @@ a time, no music files), about 520 kB RAM and a few MB of flash shared with the 
   web's 1.5 s charge needs a second input). Optional: hold-to-charge laser if you want it.
 
 **S8.5 Display and sound.**
+- [x] 1-bit sprite pass (2026-12-11, `engine/include/sprite.h`): solid ship sprite with engine
+  flicker that stays inside the shield halo, chevron/diamond pickup icons, ship-shaped life icons,
+  rotating craters on medium and large rocks, a `W<n>` wave counter on the HUD (the S8.0 wave
+  counter) and a ship flying under the title. Checked in the browser OLED build and `pio run`;
+  not yet seen on the real panel.
+- [ ] Flash is at 60.3% (`pio run`, 2026-12-11), just over the S8.1 example budget: record it
+  in S8.1 and decide the budget before the boss bitmap lands.
 - [ ] HUD fits 128×64: lives, score, chain multiplier and timer underline, wave, boss
   health bar. Check legibility at arm's length; keep the 3-letter initials flow.
 - [ ] Buzzer: effects only, plus a short boss sting and the tell tone before a lance. Keep
@@ -123,6 +130,14 @@ before the LAN protocol is frozen.
   shared `engine/src/asteroid.cpp` and `engine/src/game.cpp` affect both browser and ESP32.
 - [ ] Save the feature work in reviewable commits on `dev`, keeping structural moves and
   behaviour changes separate where still possible.
+- [ ] New files under `web/assets/` must be added with `git add -f` (the folder is ignored
+  except for a few subfolders) or `build.mjs` fails on a fresh clone with "Required assets
+  missing". The VfxSmith sheets, rocks, Act 2 boss sheets and two UI icons were staged this way
+  on 2026-12-11 but are not committed yet.
+- [ ] Endless upgrade bay (S9): the bay now waits for the boss death to finish, but the engine
+  still starts the next wave 1.2 s after the kill, so a few rocks can enter during a long death
+  before the bay opens. Hold the wave in the engine only together with headless/demo handling
+  for the open bay (an earlier attempt stalled the Home demo and the flawless-pay test).
 - [ ] Verify `.github/workflows/check.yml` on GitHub: Linux LLVM/`wasm-ld`, web checks,
   engine host tests and conditional PlatformIO build. Workflow authoring is complete;
   a verified hosted run is not recorded. Fix failures found there.
@@ -152,6 +167,10 @@ if later networking or website changes affect gameplay.
   - **Ringwarden:** most bot hits come from the repel ring and the prism beam. Are they readable?
   - **Act 2 bosses & Arbiter:** do the 2026-12-10 projectile reductions make Act 2 ramp cleanly
     from Level 7 (Syzygy) through Level 12 (Arbiter)?
+  - **VfxSmith effects and Reduce flashing (2026-12-11):** do the new hit, shield, warp and
+    explosion effects read at speed? With Reduce flashing on, are there no full-screen flashes
+    left? Is the Nova charge hum silent while the practice drawer, quit dialog or upgrade bay
+    is open (verified on the audio graph, not by ear)?
   - **S9 Upgrade Bay & Prestige balance:** tune track costs/caps against P0–P3 boss times;
     decide whether an optional auto-open/bank-all bay setting or in-visit refund is needed.
 - [ ] **Tune from the logs:** `BOSS_K`, rest lengths, window lengths, per-attack frequency,

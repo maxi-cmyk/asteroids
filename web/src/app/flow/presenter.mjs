@@ -31,6 +31,10 @@ export class Presenter {
         this.app = app;
         this.hud = Object.fromEntries(HUD_IDS.map((id) => [id, element(id)]));
         this.lastState = '';
+        this.lastLives = -1;
+        this.lastMult = 1;
+        this.lifeLostTimer = 0;
+        this.comboPopTimer = 0;
         this.music = new MusicDirector();
         // Opening How to play ends its first-run highlight for this visit.
         this.helpSeen = false;
@@ -102,6 +106,27 @@ export class Presenter {
             'data-low-life',
             String(scene[S.LIVES] === 1 && !scene[S.PRACTICE] && scene[S.STATE] === 2),
         );
+        const activeRun = scene[S.STATE] === 2 || scene[S.STATE] === 4;
+        const curLives = scene[S.LIVES] | 0;
+        const curMult = scene[S.MULTIPLIER] | 0;
+        if (activeRun && this.lastLives > 0 && curLives < this.lastLives && this.hud.lives) {
+            this.hud.lives.dataset.lost = 'true';
+            clearTimeout(this.lifeLostTimer);
+            this.lifeLostTimer = setTimeout(() => {
+                if (this.hud.lives) this.hud.lives.dataset.lost = 'false';
+            }, 420);
+        }
+        if (activeRun && curMult > this.lastMult && curMult >= 2 && this.hud.multiplier) {
+            this.hud.multiplier.dataset.pop = 'false';
+            void this.hud.multiplier.offsetWidth;
+            this.hud.multiplier.dataset.pop = 'true';
+            clearTimeout(this.comboPopTimer);
+            this.comboPopTimer = setTimeout(() => {
+                if (this.hud.multiplier) this.hud.multiplier.dataset.pop = 'false';
+            }, 340);
+        }
+        this.lastLives = activeRun ? curLives : -1;
+        this.lastMult = activeRun ? curMult : 1;
         renderPractice({
             scene,
             navigation,
@@ -168,7 +193,15 @@ export class Presenter {
         // A controller press may unlock audio where the browser counts it as a gesture.
         if (!audio.running && app.input.anyPadButton()) app.unlockAudio();
         app.settingsController.syncMusicLabel();
-        audio.suspend(app.loop.suspended || navigation.screen !== 'play');
+        // Overlays that freeze the sim (game-loop advance) must also mute it, or a charge hum
+        // caught mid-windup keeps ringing for as long as the overlay is open.
+        audio.suspend(
+            app.loop.suspended ||
+                navigation.screen !== 'play' ||
+                !!app.practiceRange?.open ||
+                element('navigationDecision').open ||
+                !!app.upgradeBay?.open,
+        );
         audio.observe(scene);
         audio.setMusic(
             this.music.request({

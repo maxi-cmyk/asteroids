@@ -64,6 +64,7 @@ class SettingsScreen {
         element('bossCalm').checked = settings.bossCalm;
         element('fightLog').checked = settings.fightLog;
         element('aimMarker').checked = settings.aimMarker;
+        element('reduceFlashing').checked = settings.reduceFlashing;
         const fireMode = element('fireMode');
         fireMode.textContent = settings.holdToFire ? 'Hold to fire' : 'Press to fire';
         fireMode.setAttribute('aria-pressed', String(settings.holdToFire));
@@ -201,7 +202,13 @@ class SettingsScreen {
             this.unlockAudio();
             this.changed();
         });
-        for (const name of ['bossLongWarnings', 'bossCalm', 'fightLog', 'aimMarker'])
+        for (const name of [
+            'bossLongWarnings',
+            'bossCalm',
+            'fightLog',
+            'aimMarker',
+            'reduceFlashing',
+        ])
             element(name).addEventListener('change', (event) => {
                 settings[name] = event.target.checked;
                 this.changed();

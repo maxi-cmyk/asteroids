@@ -2,7 +2,7 @@ import { SECONDARIES } from '../../ship/catalogue.mjs';
 import { S, BLOCKS } from '../../runtime/scene-layout.mjs';
 import { hullSprite } from '../../state/hangar.mjs';
 import { WIDTH, HEIGHT, COLOUR } from '../constants.mjs';
-import { glow } from '../fx.mjs';
+import { glow, drawFrames } from '../fx.mjs';
 import { drawNovaChargeBack, drawNovaChargeCore, drawNovaPulseCore } from './nova-pulse.mjs';
 
 // Solo draws in the default colours; each co-op pilot has a colour and an owner index.
@@ -35,12 +35,20 @@ export class PlayersLayer {
     #isNova(scene) {
         return !!scene[S.LOADOUT_ENABLED] && scene[S.SECONDARY_TYPE] === 2;
     }
-    laser({ px, ctx }, scene, style) {
+    laser({ px, ctx, reduced = false }, scene, style) {
         const colour = style.colour || COLOUR.cyan;
+        const time = scene[S.VISUAL_MS] || 0;
         if (scene[S.CHARGING] && scene[S.SHIP_ALIVE]) {
             const progress = Math.min(1, scene[S.CHARGE_MS] / (scene[S.SECONDARY_WINDUP] || 700));
             if (this.#isNova(scene)) {
-                drawNovaChargeBack(ctx, scene[S.SHIP_X], scene[S.SHIP_Y], progress);
+                drawNovaChargeBack(
+                    ctx,
+                    scene[S.SHIP_X],
+                    scene[S.SHIP_Y],
+                    progress,
+                    px?.art?.novaBlast,
+                    reduced,
+                );
             } else {
                 const x = scene[S.SHIP_X] + scene[S.AIM_X] * 13,
                     y = scene[S.SHIP_Y] + scene[S.AIM_Y] * 13;
@@ -54,7 +62,35 @@ export class PlayersLayer {
                     1,
                     8,
                 );
-                px.box(Math.round(x) - 2, Math.round(y) - 2, 5, 5, colour);
+                // Pillar 1: Converging charge motes + glowing core orb at muzzle
+                if (!reduced) {
+                    const rIn = 14 * (1 - progress) + 3;
+                    ctx.fillStyle = colour;
+                    for (let k = 0; k < 6; k++) {
+                        const a = (k * Math.PI) / 3 + progress * 3.5;
+                        ctx.fillRect(
+                            Math.round(x + Math.cos(a) * rIn),
+                            Math.round(y + Math.sin(a) * rIn),
+                            1,
+                            1,
+                        );
+                    }
+                }
+                glow(
+                    ctx,
+                    x,
+                    y,
+                    Math.round(6 + 8 * progress),
+                    style.owner === 1 ? '255,211,107' : '84,226,255',
+                    0.35 + 0.45 * progress,
+                );
+                px.box(
+                    Math.round(x) - 2,
+                    Math.round(y) - 2,
+                    5,
+                    5,
+                    progress > 0.7 ? COLOUR.ink : colour,
+                );
             }
             ctx.fillStyle = colour;
             ctx.fillRect(
@@ -65,17 +101,60 @@ export class PlayersLayer {
             );
         }
         if (scene[S.BEAM_MS]) {
-            const at = [scene[S.BEAM_X], scene[S.BEAM_Y], scene[S.BEAM_DX], scene[S.BEAM_DY]];
+            const bx = scene[S.BEAM_X],
+                by = scene[S.BEAM_Y],
+                bdx = scene[S.BEAM_DX],
+                bdy = scene[S.BEAM_DY];
+            const at = [bx, by, bdx, bdy];
+            // Pillar 1: Multi-layer animated plasma beam + muzzle flare + scrolling chevrons
+            px.ray(...at, 560, '#16447a', 11);
             px.ray(...at, 560, '#205d78', 7);
             px.ray(...at, 560, colour, 4);
             px.ray(...at, 560, COLOUR.ink, 2, style.owner === 1 ? 7 : 1);
+            if (!reduced) {
+                const beamStrip = px?.art?.vfxStrips?.['arcane-beam'];
+                if (beamStrip?.image) {
+                    const f = Math.floor(time / 55) % beamStrip.frames;
+                    ctx.save();
+                    ctx.translate(Math.round(bx), Math.round(by));
+                    ctx.rotate(Math.atan2(bdy, bdx));
+                    ctx.globalAlpha = 0.55;
+                    ctx.drawImage(
+                        beamStrip.image,
+                        f * beamStrip.w,
+                        0,
+                        beamStrip.w,
+                        beamStrip.h,
+                        0,
+                        -14,
+                        140,
+                        28,
+                    );
+                    ctx.restore();
+                }
+                const nx = -bdy,
+                    ny = bdx;
+                const shift = ((time * 0.22) | 0) % 28;
+                ctx.fillStyle = COLOUR.ink;
+                for (let d = shift; d < 420; d += 28) {
+                    const cx = bx + bdx * d,
+                        cy = by + bdy * d;
+                    ctx.fillRect(Math.round(cx + nx * 3), Math.round(cy + ny * 3), 2, 2);
+                    ctx.fillRect(Math.round(cx - nx * 3), Math.round(cy - ny * 3), 2, 2);
+                }
+            }
+            glow(ctx, bx, by, 14, style.owner === 1 ? '255,211,107' : '120,235,255', 0.75);
+            ctx.fillStyle = COLOUR.ink;
+            ctx.fillRect(Math.round(bx) - 5, Math.round(by), 11, 1);
+            ctx.fillRect(Math.round(bx), Math.round(by) - 5, 1, 11);
         }
     }
-    novaOverlay({ ctx }, scene) {
+    novaOverlay({ ctx, px }, scene) {
         if (!scene[S.LOADOUT_ENABLED]) return;
+        const sheet = px?.art?.novaBlast;
         if (scene[S.CHARGING] && scene[S.SHIP_ALIVE] && this.#isNova(scene)) {
             const progress = Math.min(1, scene[S.CHARGE_MS] / (scene[S.SECONDARY_WINDUP] || 600));
-            drawNovaChargeCore(ctx, scene[S.SHIP_X], scene[S.SHIP_Y], progress);
+            drawNovaChargeCore(ctx, scene[S.SHIP_X], scene[S.SHIP_Y], progress, sheet);
         }
         const { at, stride, count } = BLOCKS.LOADOUT_SHOTS;
         for (let i = 0; i < count; i++) {
@@ -87,6 +166,7 @@ export class PlayersLayer {
                     Math.round(scene[n + 2]),
                     scene[n + 5],
                     scene[n + 6],
+                    sheet,
                 );
         }
     }
@@ -119,7 +199,11 @@ export class PlayersLayer {
             );
         }
     }
-    ship({ px, ctx, hulls, paints = [], observer, players, aimMarker = true }, scene, style) {
+    ship(
+        { px, ctx, hulls, paints = [], observer, players, aimMarker = true, reduced = false },
+        scene,
+        style,
+    ) {
         const x = Math.round(scene[S.SHIP_X]),
             y = Math.round(scene[S.SHIP_Y]);
         const colour = style.colour || COLOUR.cyan;
@@ -128,16 +212,22 @@ export class PlayersLayer {
             dy = scene[S.AIM_Y] || 0;
         const direction = ((Math.round((Math.atan2(dy, dx) * 8) / Math.PI) % 16) + 16) % 16;
         if (scene[S.SHIELD]) {
-            ctx.fillStyle = colour;
-            for (let step = 0; step < 48; step++) {
-                if (step % (style.owner === 1 ? 6 : 12) === 0) continue;
-                const angle = (step * Math.PI) / 24;
-                ctx.fillRect(
-                    x + Math.round(Math.cos(angle) * 15),
-                    y + Math.round(Math.sin(angle) * 15),
-                    1,
-                    1,
-                );
+            const shieldPrefix = style.owner === 1 ? 'vfx-shield-amber' : 'vfx-shield-cyan';
+            if (px.art?.sprites?.[`${shieldPrefix}-0`]) {
+                glow(ctx, x, y, 17, style.owner === 1 ? '255,211,107' : '107,229,255', 0.24);
+                drawFrames(px, shieldPrefix, reduced ? 0 : time / 75, 8, x - 18, y - 18, 1, true);
+            } else {
+                ctx.fillStyle = colour;
+                for (let step = 0; step < 48; step++) {
+                    if (step % (style.owner === 1 ? 6 : 12) === 0) continue;
+                    const angle = (step * Math.PI) / 24;
+                    ctx.fillRect(
+                        x + Math.round(Math.cos(angle) * 15),
+                        y + Math.round(Math.sin(angle) * 15),
+                        1,
+                        1,
+                    );
+                }
             }
         }
         const visible =

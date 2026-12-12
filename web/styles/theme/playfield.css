@@ -259,8 +259,7 @@ body[data-coop='true'] .pause-menu {
     letter-spacing: 1px;
     margin-left: 4px;
 }
-.pause-upgrades,
-.result-upgrades {
+.pause-upgrades {
     margin: 4px 0 8px;
     font-size: var(--size-small);
     color: var(--cyan, #70d9ed);
@@ -268,7 +267,6 @@ body[data-coop='true'] .pause-menu {
 .upg-wingmen[hidden],
 .upg-anchor[hidden],
 .upg-pips[hidden],
-.pause-upgrades[hidden],
-.result-upgrades[hidden] {
+.pause-upgrades[hidden] {
     display: none;
 }

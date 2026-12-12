@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import './render-harness.mjs';
 import { S, BLOCKS, SCENE_FLOATS } from '../src/runtime/scene-layout.mjs';
 import { PlayersLayer } from '../src/render/layers/players.mjs';
@@ -119,4 +120,78 @@ test('Nova Pulse detonation renders concentric icon bands and core across all ph
             assert(rec.fills.has(NOVA_COLOURS.orange), `age ${age}: orange nova core`);
         }
     }
+});
+
+test('Nova Pulse uses VfxSmith emp-blast sprite sheet when loaded on art.novaBlast', () => {
+    const spec = JSON.parse(readFileSync(new URL('../assets/vfx/emp-blast.json', import.meta.url)));
+    const meta = spec.meta.pixelfx;
+    const sheet = {
+        image: { __image: 'emp-blast' },
+        frames: spec.frames.map((f) => f.frame),
+        pivot: meta.pivot,
+        beatFrame: Math.round(meta.beatSeconds[0] * meta.fps),
+    };
+    const draws = [];
+    const scales = [];
+    const ctx = {
+        globalAlpha: 1,
+        fillStyle: '',
+        save() {},
+        restore() {},
+        fillRect() {},
+        translate() {},
+        scale(sx, sy) {
+            scales.push([sx, sy]);
+        },
+        drawImage(...args) {
+            draws.push(args);
+        },
+    };
+    const px = { art: { novaBlast: sheet }, ray() {}, box() {}, sprite() {}, text() {} };
+    const players = new PlayersLayer();
+    const shots = new LoadoutShotsLayer();
+
+    // Charge phase draws mirrored upper + lower halves centered on pivot [76, 84]
+    const chargeScene = new Float32Array(SCENE_FLOATS);
+    chargeScene[S.SHIP_ALIVE] = 1;
+    chargeScene[S.SHIP_X] = 200;
+    chargeScene[S.SHIP_Y] = 140;
+    chargeScene[S.CHARGING] = 1;
+    chargeScene[S.CHARGE_MS] = 300;
+    chargeScene[S.SECONDARY_WINDUP] = 600;
+    chargeScene[S.LOADOUT_ENABLED] = 1;
+    chargeScene[S.SECONDARY_TYPE] = 2;
+    players.laser({ px, ctx }, chargeScene, { colour: null, owner: null });
+    assert.equal(draws.length, 2);
+    assert.deepEqual(scales[0], [1, -1]);
+    const [img0, sx0, sy0, sw0, sh0, dx0, dy0] = draws[0];
+    assert.equal(img0, sheet.image);
+    assert.equal(sw0, 152);
+    assert.equal(sh0, 84);
+    assert.equal(dx0, 200 - 76);
+    assert.equal(dy0, 140 - 84);
+    assert.equal(sx0, sheet.frames[7].x);
+    assert.equal(sy0, sheet.frames[7].y);
+
+    // Detonation phase draws mirrored halves from [beatFrame, 96]
+    draws.length = 0;
+    scales.length = 0;
+    const blastScene = new Float32Array(SCENE_FLOATS);
+    blastScene[S.LOADOUT_ENABLED] = 1;
+    blastScene[S.SECONDARY_TYPE] = 2;
+    const n = BLOCKS.LOADOUT_SHOTS.at;
+    blastScene[n] = 1;
+    blastScene[n + 1] = 220;
+    blastScene[n + 2] = 150;
+    blastScene[n + 3] = 3;
+    blastScene[n + 4] = 1;
+    blastScene[n + 5] = 0;
+    blastScene[n + 6] = 600;
+    shots.draw({ ctx, px, scene: blastScene });
+    assert.equal(draws.length, 2);
+    assert.deepEqual(scales[0], [1, -1]);
+    assert.equal(draws[0][1], sheet.frames[sheet.beatFrame].x);
+    assert.equal(draws[0][2], sheet.frames[sheet.beatFrame].y);
+    assert.equal(draws[0][5], 220 - 76);
+    assert.equal(draws[0][6], 150 - 84);
 });

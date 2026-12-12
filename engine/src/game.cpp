@@ -5,6 +5,7 @@
 #include "asteroid.h"
 #include "bullet.h"
 #include "display.h"
+#include "sprite.h"
 #include "sound.h"
 #include "highscore.h"
 #include "particle.h"
@@ -102,7 +103,8 @@ static void draw_world() {
     display_hud(ship.lives,
                 score,
                 scoring_multiplier(),
-                scoring_chain_left(game_ms));
+                scoring_chain_left(game_ms),
+                asteroid_wave());
 }
 
 static void draw_label(int position_x,
@@ -115,9 +117,28 @@ static void draw_label(int position_x,
     display.print(text);
 }
 
+// A rule under the title with the ship flying along it, looping every 3.8 s.
+static void draw_title_flight(Adafruit_SSD1306& display) {
+    const int rule_y = 22;
+    display.drawFastHLine(
+            TITLE_X, rule_y, SCREEN_W - 2 * TITLE_X, SSD1306_WHITE);
+    int ship_x = int(millis() / 25 % (SCREEN_W + 24)) - 12;
+    display.fillRect(ship_x - 6, rule_y - 3, 15, 7, SSD1306_BLACK);
+    sprite_draw(display,
+                ship_x + SHIP_SPRITE_LEFT,
+                rule_y + SHIP_SPRITE_TOP,
+                SHIP_SPRITE,
+                SSD1306_WHITE);
+    int flame = 1 + int(millis() / 60 % 2);
+    for (int i = 1; i <= flame; i++) {
+        display.drawPixel(ship_x - SHIP_TAIL_OFFSET - i, rule_y, SSD1306_WHITE);
+    }
+}
+
 static void update_menu(const InputState& input) {
     Adafruit_SSD1306& display = display_get();
     draw_label(TITLE_X, MENU_TITLE_Y, "ASTEROIDS", TITLE_TEXT_SIZE);
+    draw_title_flight(display);
     display.setTextSize(NORMAL_TEXT_SIZE);
     display.setCursor(MENU_BEST_X, MENU_BEST_Y);
     const char *leader

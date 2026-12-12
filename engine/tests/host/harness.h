@@ -19,7 +19,7 @@ static Adafruit_SSD1306 screen = {};
 Adafruit_SSD1306& display_get() {
     return screen;
 }
-void display_hud(uint8_t, uint32_t, uint8_t, unsigned long) {
+void display_hud(uint8_t, uint32_t, uint8_t, unsigned long, uint16_t) {
 }
 void display_flip() {
 }

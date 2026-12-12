@@ -225,6 +225,8 @@ export class UpgradeBay {
             if (totalPts > 0) this.hudPts.textContent = `${totalPts} pts`;
         }
         const pendingOwner = owners.find((o) => states[o]?.pending && states[o]?.points > 0);
+        // Let the boss death play out first: opening the bay freezes the sim, and the death with it.
+        if (!this.open && app.renderer?.observer?.finale) return false;
         if (this.open || pendingOwner !== undefined) {
             if (!this.open) {
                 this.activeOwner = pendingOwner ?? 0;
@@ -360,6 +362,15 @@ export class UpgradeBay {
         if (runtime.api.web_upgrade_buy(this.activeOwner, slot)) {
             const state = readUpgradeState(runtime, this.activeOwner);
             this.render(state);
+            if (this.root) {
+                this.root.dataset.levelup = 'false';
+                void this.root.offsetWidth;
+                this.root.dataset.levelup = 'true';
+                clearTimeout(this.levelupTimer);
+                this.levelupTimer = setTimeout(() => {
+                    if (this.root) this.root.dataset.levelup = 'false';
+                }, 440);
+            }
             if (!state || state.points <= 0) {
                 this.launchBtn?.focus?.();
             }

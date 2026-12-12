@@ -242,3 +242,44 @@ test('S9: co-op awards points independently to living pilots, formats build, and
     assert.ok(solo.result?.upgrades?.bay, 'solo result should include S9 bay snapshot');
     assert.equal(solo.result.upgrades.bay.points, 2);
 });
+
+test('the bay waits for the boss death to play out before it opens (and freezes the sim)', async () => {
+    // Every element is a do-nothing stand-in; only the open/closed decision is under test.
+    const fake = () =>
+        new Proxy(function () {}, {
+            get: (t, k) =>
+                k === Symbol.iterator
+                    ? function* () {}
+                    : k === Symbol.toPrimitive
+                      ? () => ''
+                      : k in t
+                        ? t[k]
+                        : (t[k] = fake()),
+            set: (t, k, v) => ((t[k] = v), true),
+            apply: () => fake(),
+        });
+    const nodes = new Map();
+    globalThis.document ??= {
+        getElementById: (id) => nodes.get(id) ?? nodes.set(id, fake()).get(id),
+        createElement: () => fake(),
+    };
+    const { UpgradeBay } = await import('../src/screens/play/upgrade-bay.mjs');
+    // The state record starts 4 bytes in, since a zero pointer means "no state".
+    const raw = new Float32Array(new ArrayBuffer(4 + 24 * 4), 4, 24);
+    raw[0] = 2; // points
+    raw[1] = 1; // pending
+    const app = {
+        navigation: { screen: 'play' },
+        runtime: {
+            state: 'playing',
+            api: { web_upgrade_state: () => 4, memory: { buffer: raw.buffer } },
+        },
+        renderer: { observer: { finale: { kind: 0, time: 0 } } },
+    };
+    const bay = new UpgradeBay(app);
+    assert.equal(bay.sync(), false, 'boss death playing: the sim keeps running');
+    assert.equal(bay.open, false);
+    app.renderer.observer.finale = null;
+    assert.equal(bay.sync(), true, 'death over: the bay opens and holds the sim');
+    assert.equal(bay.open, true);
+});

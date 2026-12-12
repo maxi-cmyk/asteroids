@@ -37,9 +37,34 @@
     clip-path: var(--px-cut);
     animation: boss-warning-blink 0.36s steps(2, end) infinite;
 }
+.boss-bar.hit .boss-track i {
+    filter: brightness(2.2);
+}
+@keyframes boss-chip-fall {
+    0% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+}
+.boss-track .boss-chip {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    background: var(--accent-amber);
+    pointer-events: none;
+    animation: boss-chip-fall 0.36s ease-in forwards;
+}
 @media (prefers-reduced-motion: reduce) {
-    .boss-intro::before {
+    .boss-intro::before,
+    .boss-track .boss-chip {
         animation: none;
+    }
+    .boss-track .boss-chip {
+        display: none;
     }
 }
 .boss-intro b {
@@ -189,17 +214,6 @@
 .practice-drawer .boss-picker button,
 .practice-drawer .boss-picker label:first-child {
     grid-column: 1 / -1;
-}
-#resultBosses {
-    margin: 4px 0 0;
-    font-family: var(--font-display);
-    font-size: clamp(15px, 1.9cqw, 22px);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: #ffc88a;
-}
-#resultBosses[hidden] {
-    display: none;
 }
 
 /* ---- Unlock / achievement toast and locked hulls ------------------------------ */

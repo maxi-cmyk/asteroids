@@ -1,7 +1,9 @@
 # Art inventory and conventions
 
-Every shipped asset is original, and every image is regenerable from a script in
-`../tools/`. Stock previews in `../../inspo/` were references only and never ship.
+Every shipped asset is original and regenerable from a script in `../tools/`, except the
+MIT-licensed VfxSmith sheets in `vfx/` (listed below, licence and notices beside them). Any new
+import must be MIT or similar, get a row in the table below with its source, and keep its
+`LICENSE.txt`/`NOTICE.txt` entry. Stock previews in `../../inspo/` were references only and never ship.
 
 ## What ships
 
@@ -9,6 +11,9 @@ Every shipped asset is original, and every image is regenerable from a script in
 | --- | --- | --- |
 | `sprites.png` / `sprites.json` | Stock atlas: Vanguard ship (24×16 and 16 aiming cells), 72 rock cells, two pickups, 8 explosion frames (99 cells) | `tools/make-assets.py` (no dependencies) |
 | `rocks.png` / `rocks.json` | C2 special rock atlas: all approved states for Comet, Missile (16 headings), Cluster rock + shards, Iron rock (3/2/1 HP + clang), Mine (4 pulse stages + burst pellet), Magnet rock (active + calm forces), Swarm drones, and Phase rock (solid, phase-out, ghost, phase-in) (134 cells) | `tools/make-rocks.py` (from `tools/make-rock-drafts.py`, no dependencies) |
+| `vfx.png` / `vfx.json` | 16-bit pixel-art VFX atlas: rock/plasma/ship explosions, hit sparks, iron ricochet, animated force-field & shield block, warp-in beam, pickup collect burst, EMP shockwave, Arc Volley & Mine Rack sprites (109 cells) | `tools/make-vfx.py` (no dependencies) |
+| `vfx/emp-blast.png` / `.json` | Nova Pulse charge & detonation sprite sheet (97 frames, 152×116, pivot `[76, 84]`) from VfxSmith / `pixelfx` (MIT; licence & notices in `assets/vfx/LICENSE.txt` and `NOTICE.txt`) | VfxSmith MIT export |
+| `vfx/vfxsmith.json` + `*.png` | 7 strided MIT sprite strips from VfxSmith / `pixelfx`: `homing-missile`, `rocket`, `star-fall`, `fireball`, `black-hole`, `void-orb`, `arcane-beam` (MIT; licence & notices in `assets/vfx/`) | VfxSmith MIT export |
 | `font.png` | Adafruit 5×8 bitmap font used by canvas text | `tools/make-assets.py` |
 | `ships.png` / `ships.json` | Six Hangar hulls: 16 aiming cells and a 24×16 icon each | `tools/make-ships.py` (Pillow, NumPy) |
 | `worlds.png` / `worlds.json` | Region scenery: 16 rotation frames per world plus a static Sagittarius A*; also the tier 3+ boss backdrops (static quasi-star, 16-frame pulsar and magnetar) | `tools/make-worlds.py` (Pillow, NumPy) |
@@ -48,8 +53,15 @@ frame 0. Region ids, wave ranges, transitions and fallback colours are in
   break the clean clusters and the fixed light direction, which is presumably why the cells are
   drawn ahead (ART does not say so). Worlds crossfade between 16 frames, a per-pixel convex blend of
   two images.
-- Colour is posterised with 4×4 ordered dither; no smoothed gradients except
-  additive glows.
+- Sprites, rocks, bosses and backgrounds are posterised with 4×4 ordered dither; no smoothed
+  gradients except additive glows.
+- VFX follow the VfxSmith look instead: bright hot cores, soft additive bloom, 1 px sparks and
+  smoke, fading alpha. Imported sheets must be one sheet pixel per game pixel at 480×270 (no
+  rescaled sheets mixed in), recoloured to the palette in `../styles/tokens.css`.
+- Sheet animations play by blending neighbouring frames (`drawFrames` in `src/render/fx.mjs`), so
+  an 8-frame sheet still reads at 60 fps; author fewer, clearer keyframes rather than more.
+- Full-screen white flashes and strobing must respect the Reduce flashing setting
+  (`noFlash` on the render frame) and stay at or under three per second (WCAG 2.3.1).
 - Layer order, back to front: sky and nebula, far stars, near stars, scenery,
   a violet gameplay dim of 20%, then sprites, bullets, pickups and warnings.
 - Region drift runs right to left, like the asteroids. Nothing streaks upward.

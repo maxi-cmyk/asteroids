@@ -42,7 +42,7 @@ export class MenuFocus {
     }
     // Moves focus toward the nearest control in a direction, so a grid (the Hangar
     // bay, a pair of mode cards) works with the d-pad as it looks, not as the DOM
-    // is ordered. Falls back to wrapping through the list when nothing lies that way.
+    // is ordered. Up/down falls back to wrapping through the list when nothing lies that way.
     moveToward(dx, dy) {
         const nodes = this.controls();
         const current = nodes.indexOf(document.activeElement);
@@ -88,7 +88,9 @@ export class MenuFocus {
               nearest(options.filter((o) => o.shown)) ||
               nearest(options);
         if (target) target.focus();
-        else this.move(dx + dy > 0 ? 1 : -1);
+        // Up/down wraps through the list; left/right at a row's edge stays put rather than
+        // jumping to an unrelated control (Right on the last mode card used to flip pilots).
+        else if (!dx) this.move(dy > 0 ? 1 : -1);
     }
     // L1 / R1 step through the active tab strip (Settings categories, Hangar pilots).
     stepTab(direction) {

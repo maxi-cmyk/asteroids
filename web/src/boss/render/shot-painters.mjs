@@ -17,7 +17,23 @@ export const SHOT_PAINTERS = {
     [SHOT.pellet]: (ctx, art, s) => art.draw(ctx, 'shots', 'pellet', s.x, s.y),
     [SHOT.ember]: (ctx, art, s, time, flicker) =>
         art.draw(ctx, 'shots', `ember-${flicker}`, s.x, s.y),
-    [SHOT.curve](ctx, art, s) {
+    [SHOT.curve](ctx, art, s, time) {
+        const orb = art.vfxStrips?.['void-orb'];
+        if (orb?.image) {
+            const f = Math.floor(time / 90) % orb.frames;
+            ctx.drawImage(
+                orb.image,
+                f * orb.w,
+                0,
+                orb.w,
+                orb.h,
+                Math.round(s.x - 11),
+                Math.round(s.y - 11),
+                22,
+                22,
+            );
+            return;
+        }
         art.draw(ctx, 'shots', 'curve', s.x, s.y);
         glow(ctx, s.x, s.y, 7, '255,120,230', 0.35);
     },
@@ -32,9 +48,18 @@ export const SHOT_PAINTERS = {
         ),
     [SHOT.spore]: (ctx, art, s, time, flicker) =>
         art.draw(ctx, 'shots', `spore-${flicker}`, s.x, s.y, { alpha: 0.92 }),
-    // The Zodiarch's coil-spit (P3.5): a glob of fire, a hot core trailing flickering flame;
-    // the last 200 ms of its 900 it swells and flashes, then bursts into two embers.
+    // The Zodiarch's coil-spit (P3.5): animated VfxSmith fireball strip (or procedural fallback).
     [SHOT.fireball](ctx, art, s, time, flicker) {
+        const fb = art.vfxStrips?.fireball;
+        if (fb?.image) {
+            const f = Math.floor(time / 75) % fb.frames;
+            ctx.save();
+            ctx.translate(Math.round(s.x), Math.round(s.y));
+            ctx.rotate(s.angle);
+            ctx.drawImage(fb.image, f * fb.w, 0, fb.w, fb.h, -22, -7, 28, 14);
+            ctx.restore();
+            return;
+        }
         const back = s.angle + Math.PI;
         for (let k = 1; k <= 4; k++) {
             ctx.globalAlpha = 0.6 - k * 0.12;
@@ -63,6 +88,21 @@ export const SHOT_PAINTERS = {
         if (s.aux <= 6) return droplet(ctx, s, time);
         if (s.age < 500) return star(ctx, s.x, s.y, '#ffe6a0', 2);
         const u = Math.min(1, (s.age - 500) / 1200);
+        const sf = art.vfxStrips?.['star-fall'];
+        if (sf?.image) {
+            const f = Math.min(sf.frames - 1, Math.floor(u * sf.frames));
+            ctx.drawImage(
+                sf.image,
+                f * sf.w,
+                0,
+                sf.w,
+                sf.h,
+                Math.round(s.x - 30),
+                Math.round(s.y - 36),
+                58,
+                44,
+            );
+        }
         const pulse = Math.floor(time / (u > 0.7 ? 60 : 140)) % 2;
         glow(ctx, s.x, s.y, 14, '255,230,160', 0.4 + 0.3 * pulse);
         star(ctx, s.x, s.y, pulse ? '#ffffff' : '#ffe6a0', 3);

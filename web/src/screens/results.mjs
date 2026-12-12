@@ -1,6 +1,5 @@
 import { loadoutText } from '../ship/catalogue.mjs';
 import { element, setData, setHidden } from '../app/ui/dom.mjs';
-import { accuracyText } from '../state/records.mjs';
 import { regionForWave } from '../render/regions.mjs';
 import { formatWave } from '../render/rocks-data.mjs';
 import { bossNames } from '../boss/scene.mjs';
@@ -8,6 +7,22 @@ import { LEVELS, STAR_BITS, clock, starCount } from '../state/campaign-data.mjs'
 import { actLevel } from '../state/act-level.mjs';
 import { formatUpgradeBuild } from './play/upgrade-bay.mjs';
 import { achievementLabel } from '../achievements/list.mjs';
+
+// One summary row: a label and its items as chips. Rebuilt only when the items change, since the
+// presenter calls this every frame.
+function setChips(row, items) {
+    setHidden(row, !items.length);
+    const key = items.join('\u0001');
+    if (row.dataset.items === key) return;
+    row.dataset.items = key;
+    row.querySelector('ul').replaceChildren(
+        ...items.map((text) => {
+            const li = document.createElement('li');
+            li.textContent = text;
+            return li;
+        }),
+    );
+}
 
 export function renderResultsScreen({
     results,
@@ -38,12 +53,12 @@ export function renderResultsScreen({
         const seconds = Math.floor(result.elapsedMs / 1000);
         const elapsed = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
         const defeated = bossNames(result.bossMask || 0);
-        const bosses = element('resultBosses');
-        const line = defeated.length
-            ? `Defeated · ${defeated.join(', ')}${result.rules?.practice ? ` · hit ${result.bossHits || 0}×` : ''}`
-            : '';
-        update(bosses, line);
-        setHidden(bosses, !line);
+        setChips(
+            element('resultBosses'),
+            defeated.length && result.rules?.practice
+                ? [...defeated, `Hit ${result.bossHits || 0}×`]
+                : defeated,
+        );
         const upgEl = element('resultUpgrades');
         if (upgEl) {
             const u = result.upgrades;
@@ -61,17 +76,29 @@ export function renderResultsScreen({
                 if (u?.anchorEarned) parts.push(`Anchor ${u.anchorEarned}`);
             }
             const summary = bayText || parts.join(' · ');
-            const upgLine = !coop && !level && summary ? `Upgrades · ${summary}` : '';
-            update(upgEl, upgLine);
-            setHidden(upgEl, !upgLine);
+            setChips(upgEl, !coop && !level && summary ? summary.split(' · ') : []);
         }
         const achEl = document.getElementById('resultAchievements');
-        if (achEl) {
-            const achLine = achievementsEarned?.length
-                ? `Achievements · ${achievementsEarned.map(achievementLabel).join(' · ')}`
-                : '';
-            update(achEl, achLine);
-            setHidden(achEl, !achLine);
+        if (achEl) setChips(achEl, (achievementsEarned || []).map(achievementLabel));
+        const celebrate = !!(result.qualified || result.levelRun?.cleared);
+        results.dataset.celebrate = String(celebrate);
+        if (celebrate && results.dataset.confettiRun !== String(result.elapsedMs)) {
+            results.dataset.confettiRun = String(result.elapsedMs);
+            let box = results.querySelector('.results-confetti');
+            if (!box) {
+                box = document.createElement('div');
+                box.className = 'results-confetti';
+                box.setAttribute('aria-hidden', 'true');
+                results.prepend(box);
+            }
+            box.replaceChildren();
+            for (let i = 0; i < 18; i++) {
+                const flake = document.createElement('i');
+                flake.style.setProperty('--x', `${((i * 37 + 11) % 94) + 3}%`);
+                flake.style.setProperty('--d', `${(i % 6) * 90}ms`);
+                flake.style.setProperty('--c', ['#38e0ff', '#ffd36b', '#ff4fa8', '#eef8ff'][i % 4]);
+                box.append(flake);
+            }
         }
         setHidden(element('exportFightLog'), !fightLogCount);
         update(element('resultScore'), String(result.score));
@@ -100,7 +127,11 @@ export function renderResultsScreen({
             `${result.rules.practice ? 'Practice complete' : 'Run complete'} · Player ${result.profile + 1}`,
         );
         update(element('resultCps'), String(result.peakCps));
-        update(element('resultAccuracy'), accuracyText(result.hits, result.shots));
+        update(
+            element('resultAccuracy'),
+            result.shots ? `${((100 * result.hits) / result.shots).toFixed(1)}%` : '—',
+        );
+        update(element('resultHits'), result.shots ? `${result.hits}/${result.shots}` : '');
         update(element('resultChain'), String(result.longestChain));
         update(element('resultTime'), elapsed);
         update(element('resultKills'), String(result.destroyed));

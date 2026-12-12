@@ -84,7 +84,8 @@ body[data-practice='true']:is([data-screen='play'], [data-screen='pause']):not([
     padding: 2px 4px;
     color: var(--ink-muted);
     font-family: var(--font-display);
-    font-size: 18px;
+    /* Jersey 10 runs small; 18px read tiny beside the --text-label HUD chips. */
+    font-size: var(--text-body);
     text-transform: uppercase;
 }
 

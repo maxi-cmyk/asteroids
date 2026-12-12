@@ -330,3 +330,52 @@ button:has(canvas, img):is(:hover:not(:disabled):not([aria-disabled='true']), :f
     clip: rect(0 0 0 0);
     white-space: nowrap;
 }
+
+/* ---- Screen Transitions (#2 CRT Off, #3 Pixel Dissolve) ---- */
+#screenFx {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0;
+}
+@keyframes fx-crt-off {
+    0% {
+        opacity: 0.95;
+        background: #090818;
+        transform: scaleY(1);
+    }
+    55% {
+        opacity: 1;
+        background: #eef8ff;
+        transform: scaleY(0.015) scaleX(1);
+    }
+    100% {
+        opacity: 0;
+        background: #38e0ff;
+        transform: scaleY(0.01) scaleX(0.04);
+    }
+}
+@keyframes fx-pixel-dissolve {
+    0% {
+        opacity: 0.92;
+        background: repeating-conic-gradient(#090818 0 25%, rgba(56, 224, 255, 0.35) 0 50%) 0 0 /
+            8px 8px;
+    }
+    100% {
+        opacity: 0;
+        background: repeating-conic-gradient(#090818 0 25%, transparent 0 50%) 0 0 / 8px 8px;
+    }
+}
+#screenFx[data-fx='crt-off'] {
+    animation: fx-crt-off 0.28s ease-in forwards;
+}
+#screenFx[data-fx='dissolve'] {
+    animation: fx-pixel-dissolve 0.26s steps(4, end) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+    #screenFx[data-fx] {
+        animation: none;
+        display: none;
+    }
+}

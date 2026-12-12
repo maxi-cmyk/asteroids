@@ -1,4 +1,5 @@
 import { WIDTH, HEIGHT } from './constants.mjs';
+import { hash } from './fx.mjs';
 // Original, procedurally authored pixel backgrounds for each region. Nothing
 // here is copied from the inspiration references: those are watermarked
 // previews, so only their moods (a violet gas giant, a red world over pink
@@ -27,6 +28,38 @@ export const fightSceneryFor = ({ kind, tier }) =>
 
 // Dims decoration so bullets, rocks, pickups, and warnings stay on top.
 const PLAY_DIM = 'rgba(8, 4, 22, .2)';
+
+const SHOOTING_STAR_REGIONS = new Set(['rift']);
+
+// Shooting stars drawn from the clock, so they move every frame (the old 24-frame strip over 10 s
+// ran at ~2.4 fps). Right to left and downward only: nothing streaks upward (assets/ART.md).
+const METEOR_SLOTS = 3,
+    METEOR_LIFE_MS = 900;
+export function drawMeteors(ctx, time, alpha) {
+    for (let i = 0; i < METEOR_SLOTS; i++) {
+        const period = 3400 + i * 1900, // staggered so they rarely overlap
+            local = time + i * 1300,
+            cycle = Math.floor(local / period),
+            age = local - cycle * period;
+        if (age > METEOR_LIFE_MS) continue;
+        const seed = cycle * 7 + i * 31,
+            t = age / METEOR_LIFE_MS;
+        const angle = Math.PI * (0.8 + 0.08 * hash(seed + 2)), // left and down
+            dx = Math.cos(angle),
+            dy = Math.sin(angle);
+        const travel = (150 + 90 * hash(seed + 3)) * t,
+            hx = WIDTH * (0.45 + 0.6 * hash(seed)) + dx * travel,
+            hy = HEIGHT * 0.45 * hash(seed + 1) + dy * travel;
+        const fade = Math.sin(Math.PI * t),
+            tail = Math.round(18 + 22 * hash(seed + 4));
+        for (let k = 0; k < tail; k++) {
+            ctx.globalAlpha = alpha * fade * (1 - k / tail);
+            ctx.fillStyle = k < 2 ? '#ffffff' : '#9fe7ff';
+            ctx.fillRect(Math.round(hx - dx * k), Math.round(hy - dy * k), 1, 1);
+        }
+    }
+    ctx.globalAlpha = 1;
+}
 
 export class Backgrounds {
     constructor({ reduced = false } = {}) {
@@ -97,8 +130,14 @@ export class Backgrounds {
         }
         ctx.save();
         ctx.translate(extra.offsetX || 0, extra.offsetY || 0);
+        this.#drawSkyVfx(ctx, ALL_REGIONS[index].id, time, extra);
         art.paint(ctx, time, motion, extra);
         ctx.restore();
+    }
+    #drawSkyVfx(ctx, regionId, time, extra) {
+        if (this.reduced) return;
+        if (SHOOTING_STAR_REGIONS.has(regionId) || !extra.run)
+            drawMeteors(ctx, time, Math.min(1, (extra.run ? 0.64 : 0.88) * this.brightness));
     }
     // The sky and both star layers as one canvas. The stars drift a whole pixel only every few
     // hundred milliseconds, so the same bake serves many frames; a change of region or of either

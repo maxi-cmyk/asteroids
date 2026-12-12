@@ -294,10 +294,11 @@ export class App {
         }
     }
     async #loadEngine() {
+        // Art loads alongside the engine download so menu previews fill in as early as possible.
+        const artLoad = loadArt().then((art) => (this.gameArt = art));
         const response = await fetch('./game.wasm');
         if (!response.ok) throw new Error(`Game download failed (${response.status})`);
-        const art = (this.gameArt = await loadArt()),
-            bytes = await response.arrayBuffer();
+        const [art, bytes] = await Promise.all([artLoad, response.arrayBuffer()]);
         this.renderer = new PixelRenderer(this.canvas, art);
         this.demo = await createDemo(bytes, new PixelRenderer(element('homeDemo'), art));
         element('watchDemo').disabled = false;

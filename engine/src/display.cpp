@@ -1,5 +1,6 @@
 #include "display.h"
 #include "config.h"
+#include "sprite.h"
 #include <Wire.h>
 
 static const int OLED_SDA_PIN = 21;
@@ -13,12 +14,10 @@ static const int OLED_RESET_PIN = -1;
 #endif
 static const int FRAME_BYTES = SCREEN_W * SCREEN_H / 8;
 static const int LIFE_ICON_X = 2;
-static const int LIFE_ICON_SPACING = 8;
-static const int LIFE_ICON_TIP_OFFSET = 5;
-static const int LIFE_ICON_MIDDLE_Y = 4;
-static const int LIFE_ICON_TOP_Y = 1;
-static const int LIFE_ICON_BOTTOM_Y = 7;
-static const int HUD_SCORE_X = 32;
+static const int LIFE_ICON_SPACING = 7;
+static const int LIFE_ICON_Y = 2;
+static const int HUD_SCORE_X = 28;
+static const int HUD_WAVE_X = 82;
 static const int HUD_SCORE_Y = 1;
 static const int HUD_MULTIPLIER_X = 108;
 static const int HUD_CHAIN_WIDTH = 12;
@@ -65,23 +64,23 @@ Adafruit_SSD1306& display_get() {
 void display_hud(uint8_t lives,
                  uint32_t score,
                  uint8_t multiplier,
-                 unsigned long chain_left_ms) {
+                 unsigned long chain_left_ms,
+                 uint16_t wave) {
     oled.setTextSize(1);
     oled.setTextColor(SSD1306_WHITE);
 
     for (int i = 0; i < lives; ++i) {
-        int position_x = LIFE_ICON_X + i * LIFE_ICON_SPACING;
-        oled.drawTriangle(position_x + LIFE_ICON_TIP_OFFSET,
-                          LIFE_ICON_MIDDLE_Y,
-                          position_x,
-                          LIFE_ICON_TOP_Y,
-                          position_x,
-                          LIFE_ICON_BOTTOM_Y,
-                          SSD1306_WHITE);
+        sprite_draw(oled,
+                    LIFE_ICON_X + i * LIFE_ICON_SPACING,
+                    LIFE_ICON_Y,
+                    LIFE_SPRITE,
+                    SSD1306_WHITE);
     }
 
     oled.setCursor(HUD_SCORE_X, HUD_SCORE_Y);
     oled.printf("%lu", (unsigned long)score);
+    oled.setCursor(HUD_WAVE_X, HUD_SCORE_Y);
+    oled.printf("W%u", unsigned(wave));
     oled.setCursor(HUD_MULTIPLIER_X, HUD_SCORE_Y);
     oled.printf("x%u", unsigned(multiplier));
     oled.drawFastHLine(HUD_MULTIPLIER_X,

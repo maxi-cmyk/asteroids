@@ -26,19 +26,48 @@ export const HAZARD_PAINTERS = {
         if (h.e === ZOD_STYLE.tether && !m.warning) return tether(ctx, h);
         // The Bastion's ramming run: once it goes, the ship itself is the danger.
         if (h.e === RAM_LANE && !m.warning) return;
-        const { warning, blink } = m;
+        const { warning, blink, urgency = 0.5, time = 0, reduced = false } = m;
         const half = h.c,
             x = h.x,
             y = h.y;
+        const ox = -Math.sin(h.a) * half,
+            oy = Math.cos(h.a) * half;
         if (warning) {
+            const spread = half * (1.6 - 0.6 * urgency);
+            const sx = -Math.sin(h.a) * spread,
+                sy = Math.cos(h.a) * spread;
             dotted(ctx, x, y, h.a, h.b, blink ? COLOUR.white : COLOUR.amber, 9, 2);
-            const ox = -Math.sin(h.a) * half,
-                oy = Math.cos(h.a) * half;
-            dotted(ctx, x + ox, y + oy, h.a, h.b, COLOUR.warn, 12);
-            dotted(ctx, x - ox, y - oy, h.a, h.b, COLOUR.warn, 12);
+            dotted(ctx, x + sx, y + sy, h.a, h.b, blink ? COLOUR.white : COLOUR.warn, 10);
+            dotted(ctx, x - sx, y - sy, h.a, h.b, blink ? COLOUR.white : COLOUR.warn, 10);
+            glow(ctx, x, y, Math.round(6 + 8 * urgency), '255,86,174', 0.35 + 0.35 * urgency);
         } else {
+            // Pillar 1: Multi-layer boss plasma beam with scrolling energy ribs & emitter flare.
+            band(ctx, x, y, h.a, h.b, half * 2 + 4, 'rgba(160,32,110,0.45)');
             band(ctx, x, y, h.a, h.b, half * 2, COLOUR.hot);
-            band(ctx, x, y, h.a, h.b, Math.max(2, half * 0.45), COLOUR.white);
+            if (!reduced) {
+                const cos = Math.cos(h.a),
+                    sin = Math.sin(h.a);
+                const shift = ((time * 0.14) | 0) % 16;
+                ctx.fillStyle = '#ffd6f2';
+                for (let d = shift; d < h.b; d += 16) {
+                    const rx = x + cos * d,
+                        ry = y + sin * d;
+                    ctx.fillRect(
+                        Math.round(rx + ox * 0.65) - 1,
+                        Math.round(ry + oy * 0.65) - 1,
+                        2,
+                        2,
+                    );
+                    ctx.fillRect(
+                        Math.round(rx - ox * 0.65) - 1,
+                        Math.round(ry - oy * 0.65) - 1,
+                        2,
+                        2,
+                    );
+                }
+            }
+            band(ctx, x, y, h.a, h.b, Math.max(2, half * 0.5), COLOUR.white);
+            glow(ctx, x, y, Math.round(half + 6), '255,190,235', 0.6);
         }
     },
     // Scorched ground. Marked first by a dotted orange ring (a shot-down lob's landing), then a
@@ -258,8 +287,26 @@ export const HAZARD_PAINTERS = {
         dotted(ctx, h.x, h.y, h.a, h.b, blink ? COLOUR.white : COLOUR.aim, 4);
     },
     // A gravity well drawing the ship in.
-    [HAZARD.pull](ctx, h, { warning, time }) {
-        if (h.e === 1) return warning ? undefined : blackHole(ctx, h, time);
+    [HAZARD.pull](ctx, h, { warning, time, vfxStrips, reduced }) {
+        if (h.e === 1) {
+            if (warning) return;
+            const bh = vfxStrips?.['black-hole'];
+            if (bh?.image) {
+                const f = reduced ? 0 : Math.floor(time / 95) % bh.frames;
+                ctx.drawImage(
+                    bh.image,
+                    f * bh.w,
+                    0,
+                    bh.w,
+                    bh.h,
+                    Math.round(h.x - 32),
+                    Math.round(h.y - 24),
+                    64,
+                    48,
+                );
+            }
+            return blackHole(ctx, h, time);
+        }
         const pulse = (time / 14) % 90;
         for (let k = 0; k < 3; k++)
             dottedRing(ctx, h.x, h.y, 150 - ((pulse + k * 30) % 90) * 1.6, '#a88cff', 36, k);

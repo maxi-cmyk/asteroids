@@ -16,9 +16,24 @@ export function createBossUi(root = document) {
         pearl = track.querySelector('.boss-pearl');
     let kind = -1,
         stage = 0,
-        flashTimer = 0;
+        lastRatio = 1,
+        flashTimer = 0,
+        hitTimer = 0;
     const setHidden = (node, hidden) => {
         if (node.hidden !== hidden) node.hidden = hidden;
+    };
+    const triggerHit = (fromRatio, toRatio) => {
+        bar.classList.remove('hit');
+        void bar.offsetWidth;
+        bar.classList.add('hit');
+        clearTimeout(hitTimer);
+        hitTimer = setTimeout(() => bar.classList.remove('hit'), 160);
+        const chip = document.createElement('span');
+        chip.className = 'boss-chip';
+        chip.style.left = `${(toRatio * 100).toFixed(2)}%`;
+        chip.style.width = `${Math.max(1.5, (fromRatio - toRatio) * 100).toFixed(2)}%`;
+        track.append(chip);
+        setTimeout(() => chip.remove(), 380);
     };
     return {
         // `visible` is false on Pause, Results and the menus.
@@ -30,6 +45,7 @@ export function createBossUi(root = document) {
                 if (!state.active) {
                     kind = -1;
                     stage = 0;
+                    lastRatio = 1;
                 }
                 return;
             }
@@ -37,6 +53,7 @@ export function createBossUi(root = document) {
             if (kind !== state.kind) {
                 kind = state.kind;
                 stage = state.stage;
+                lastRatio = 1;
                 title.textContent = info.name;
                 sub.textContent = state.mini
                     ? `Mini-boss · ${regionForWave(Math.max(1, state.wave || 1)).name}`
@@ -58,6 +75,8 @@ export function createBossUi(root = document) {
             const ratio = state.maximum
                 ? Math.max(0, Math.min(1, state.health / state.maximum))
                 : 0;
+            if (!entering && ratio < lastRatio - 0.002) triggerHit(lastRatio, ratio);
+            lastRatio = ratio;
             fill.style.width = `${(ratio * 100).toFixed(1)}%`;
             bar.dataset.mini = String(state.mini);
             bar.setAttribute('aria-valuenow', String(Math.round(ratio * 100)));

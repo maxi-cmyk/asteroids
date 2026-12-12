@@ -61,8 +61,79 @@ body:is([data-screen='play'], [data-screen='pause']):not([data-coop='true']) #li
     animation: low-life-pulse 1.1s steps(2, end) infinite;
 }
 
+@keyframes life-lost-flash {
+    0% {
+        filter: brightness(3) drop-shadow(0 0 8px rgba(255, 92, 108, 0.95));
+        transform: translateX(0);
+    }
+    30% {
+        filter: drop-shadow(8px 0 4px rgba(255, 92, 108, 0.85));
+        transform: translateX(-3px);
+    }
+    65% {
+        filter: drop-shadow(12px -4px 0 rgba(255, 211, 107, 0.55));
+        transform: translateX(2px);
+    }
+    100% {
+        filter: none;
+        transform: translateX(0);
+    }
+}
+
+#lives[data-lost='true'] {
+    animation: life-lost-flash 0.42s steps(4, end);
+}
+
+@keyframes combo-pop {
+    0% {
+        transform: scale(1);
+        color: var(--ink-primary);
+        text-shadow: 0 0 10px rgba(255, 211, 107, 0.95);
+    }
+    40% {
+        transform: scale(1.38);
+        color: var(--accent-amber);
+        text-shadow: 0 0 12px rgba(56, 224, 255, 0.75);
+    }
+    100% {
+        transform: scale(1);
+        text-shadow: none;
+    }
+}
+
+#multiplier[data-pop='true'] {
+    display: inline-block;
+    animation: combo-pop 0.34s steps(4, end);
+}
+
+@keyframes achievement-burst {
+    0% {
+        opacity: 0.95;
+        transform: scale(0.7);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(1.45);
+    }
+}
+
+#unlockToast[data-burst='true']::before {
+    content: '';
+    position: absolute;
+    inset: -12px -18px;
+    border: 2px solid var(--accent-amber);
+    box-shadow:
+        0 0 14px rgba(255, 211, 107, 0.55),
+        inset 0 0 10px rgba(56, 224, 255, 0.45);
+    pointer-events: none;
+    animation: achievement-burst 0.55s ease-out forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
-    #lives[data-low-life='true'] {
+    #lives[data-low-life='true'],
+    #lives[data-lost='true'],
+    #multiplier[data-pop='true'],
+    #unlockToast[data-burst='true']::before {
         animation: none;
     }
 }

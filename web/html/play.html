@@ -71,7 +71,7 @@
                             <div class="boss-picker" role="group" aria-label="Boss practice">
                                 <label>Boss
                                     <select id="bossPick">
-                                        <optgroup label="Bosses">
+                                        <optgroup label="Act 1 bosses">
                                             <option value="0">Sentinel · wave 5</option>
                                             <option value="1">Ringwarden · wave 10</option>
                                             <option value="2">Ninefold · wave 15</option>
@@ -79,13 +79,29 @@
                                             <option value="4">Tidecaller · wave 25</option>
                                             <option value="5">Zodiarch · wave 30</option>
                                         </optgroup>
-                                        <optgroup label="Mini-bosses">
+                                        <optgroup label="Act 1 mini-bosses">
                                             <option value="6">Picket · wave 3</option>
                                             <option value="7">Shardling · wave 8</option>
                                             <option value="8">Kindle · wave 13</option>
                                             <option value="9">Gunnery · wave 18</option>
                                             <option value="10">Moonjelly · wave 23</option>
                                             <option value="11">Solstice · wave 28</option>
+                                        </optgroup>
+                                        <optgroup label="Act 2 bosses">
+                                            <option value="12">Syzygy · wave 35</option>
+                                            <option value="13">Puppeteer · wave 40</option>
+                                            <option value="14">Reckoner · wave 45</option>
+                                            <option value="15">Ironclad · wave 50</option>
+                                            <option value="16">Umbra · wave 55</option>
+                                            <option value="17">Arbiter · wave 60</option>
+                                        </optgroup>
+                                        <optgroup label="Act 2 mini-bosses">
+                                            <option value="18">Binary · wave 33</option>
+                                            <option value="19">Music Box · wave 38</option>
+                                            <option value="20">Scarab · wave 43</option>
+                                            <option value="21">Bitwing · wave 48</option>
+                                            <option value="22">Shade · wave 53</option>
+                                            <option value="23">Bailiff · wave 58</option>
                                         </optgroup>
                                     </select>
                                 </label>
@@ -183,9 +199,20 @@
                                 <span class="result-label">Score</span>
                                 <b id="resultScore"></b>
                                 <p id="resultRegion"></p>
-                                <p id="resultBosses" hidden></p>
-                                <p id="resultUpgrades" class="result-upgrades" hidden></p>
-                                <p id="resultAchievements" class="result-upgrades" hidden></p>
+                                <div class="result-details">
+                                    <div id="resultBosses" class="result-row" data-kind="bosses" hidden>
+                                        <span>Defeated</span>
+                                        <ul></ul>
+                                    </div>
+                                    <div id="resultUpgrades" class="result-row" hidden>
+                                        <span>Upgrades</span>
+                                        <ul></ul>
+                                    </div>
+                                    <div id="resultAchievements" class="result-row" hidden>
+                                        <span>Achievements</span>
+                                        <ul></ul>
+                                    </div>
+                                </div>
                             </div>
                             <div id="coopResults" hidden></div>
                             <div id="levelResult" class="level-result" hidden>
@@ -197,6 +224,7 @@
                             </div>
                             <dl>
                                 <div>
+                                    <small id="resultHits"></small>
                                     <dt>Accuracy</dt>
                                     <dd id="resultAccuracy"></dd>
                                 </div>

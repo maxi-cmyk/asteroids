@@ -85,9 +85,36 @@ function starCross(ctx, cx, cy, arm, colour, alpha = 1) {
     }
 }
 
-// Charge / windup back layer (drawn beneath the ship): inward-converging rings + 8 pixel motes.
-export function drawNovaChargeBack(ctx, x, y, progress) {
+function drawEmpFrame(ctx, sheet, frameIndex, x, y, alpha = 1) {
+    const f = sheet.frames[Math.max(0, Math.min(sheet.frames.length - 1, frameIndex))];
+    if (!f) return false;
+    const [px, py] = sheet.pivot || [f.w / 2, f.h / 2];
+    const h = Math.min(f.h, Math.round(py));
+    const dx = Math.round(x - px);
+    const cy = Math.round(y);
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    // Upper hemisphere (rows 0..pivotY)
+    ctx.drawImage(sheet.image, f.x, f.y, f.w, h, dx, cy - h, f.w, h);
+    // Mirrored lower hemisphere to form a full circle around (x, y)
+    ctx.translate(0, cy * 2);
+    ctx.scale(1, -1);
+    ctx.drawImage(sheet.image, f.x, f.y, f.w, h, dx, cy - h, f.w, h);
+    ctx.restore();
+    return true;
+}
+
+// Charge / windup back layer (drawn beneath the ship): EMP charge frames or procedural rings.
+export function drawNovaChargeBack(ctx, x, y, progress, sheet = null, reduced = false) {
     const p = Math.max(0, Math.min(1, progress));
+    if (sheet?.image && sheet.frames?.length) {
+        const beat = Math.max(1, sheet.beatFrame ?? 14);
+        const frame = reduced
+            ? Math.min(beat - 1, Math.round(beat * 0.7))
+            : Math.min(beat - 1, Math.floor(p * beat));
+        drawEmpFrame(ctx, sheet, frame, x, y, reduced ? 0.45 + 0.55 * p : 1);
+        return;
+    }
     ctx.save();
     glow(ctx, x, y, Math.round(24 + 12 * (1 - p)), '52,127,157', 0.2 + 0.18 * p);
 
@@ -121,7 +148,8 @@ export function drawNovaChargeBack(ctx, x, y, progress) {
 }
 
 // Charge / windup front layer (drawn over the ship): hot orange core + primed star flash.
-export function drawNovaChargeCore(ctx, x, y, progress) {
+export function drawNovaChargeCore(ctx, x, y, progress, sheet = null) {
+    if (sheet?.image && sheet.frames?.length) return;
     const p = Math.max(0, Math.min(1, progress));
     ctx.save();
     const coreR = 1.5 + 3.2 * p ** 1.4;
@@ -137,8 +165,18 @@ export function drawNovaChargeCore(ctx, x, y, progress) {
 }
 
 // Full detonation & shockwave expansion (age/life in [0, 1], max radius = 80 px).
-export function drawNovaPulse(ctx, x, y, age, life) {
+export function drawNovaPulse(ctx, x, y, age, life, sheet = null, reduced = false) {
     const t = Math.max(0, Math.min(1, life > 0 ? age / life : 1));
+    if (sheet?.image && sheet.frames?.length) {
+        const start = Math.min(sheet.frames.length - 1, sheet.beatFrame ?? 14);
+        const span = Math.max(1, sheet.frames.length - start);
+        const frame = reduced
+            ? Math.min(sheet.frames.length - 1, start + 10)
+            : Math.min(sheet.frames.length - 1, start + Math.floor(t * span));
+        const alpha = reduced ? 1 - t : 1;
+        drawEmpFrame(ctx, sheet, frame, x, y, alpha);
+        return;
+    }
     const R = Math.max(13, 80 * t);
     const fade = t < 0.78 ? 1 : Math.max(0, 1 - (t - 0.78) / 0.22);
     const breaking = t > 0.82;
@@ -216,7 +254,8 @@ export function drawNovaPulse(ctx, x, y, age, life) {
 }
 
 // Fiery orange nova core & star cross at detonation origin (drawn over ship so ignition pops).
-export function drawNovaPulseCore(ctx, x, y, age, life) {
+export function drawNovaPulseCore(ctx, x, y, age, life, sheet = null) {
+    if (sheet?.image && sheet.frames?.length) return;
     const t = Math.max(0, Math.min(1, life > 0 ? age / life : 1));
     if (t >= 0.65) return;
     ctx.save();

@@ -43,7 +43,10 @@ export class PixelRenderer {
             if (this.bosses) this.bosses.reduced = event.matches;
         });
         this.bossArt = art.bossArt || new BossArt();
-        this.bosses = new BossLayer(this.bossArt, { reduced: this.reduced });
+        this.bosses = new BossLayer(this.bossArt, {
+            reduced: this.reduced,
+            vfxStrips: art.vfxStrips || null,
+        });
         this.hulls = [DEFAULT_HULL, DEFAULT_HULL];
         this.paints = ['cobalt', 'cobalt'];
         this.context = canvas.getContext('2d', { alpha: false });
@@ -56,6 +59,7 @@ export class PixelRenderer {
         this._settingsCache = { key: '', vals: null };
         this.shake = 0.5; // screen-shake strength, 0-1, from settings
         this.aimMarker = true; // the chevron ahead of the nose, from settings
+        this.noFlash = false; // skip full-screen white flashes and strobing, from settings
         this.title = new TitleScreen();
         this.summary = new SummaryScreen();
         this.countdown = new Countdown();
@@ -101,6 +105,7 @@ export class PixelRenderer {
             aimMarker: this.aimMarker,
             observer: this.observer,
             reduced: this.reduced,
+            noFlash: this.noFlash,
             bossArt: this.bossArt,
             cue: this.cue,
         };
@@ -143,7 +148,8 @@ export class PixelRenderer {
             v[6] === hulls[1] &&
             v[7] === paints[0] &&
             v[8] === paints[1] &&
-            v[9] === bossArt.version
+            v[9] === bossArt.version &&
+            v[10] === this.noFlash
         )
             return c.key;
         c.vals = [
@@ -157,6 +163,7 @@ export class PixelRenderer {
             paints[0],
             paints[1],
             bossArt.version,
+            this.noFlash,
         ];
         c.key = c.vals.join('|');
         return c.key;

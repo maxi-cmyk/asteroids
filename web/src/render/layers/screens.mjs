@@ -79,9 +79,38 @@ export class SummaryScreen {
 }
 
 export class Countdown {
-    draw({ px, scene }) {
-        const count = 3 - Math.floor(scene[S.STATE_AGE_MS] / 500);
-        px.text(count > 0 ? count : 'GO', WIDTH / 2, 111, COLOUR.ink, 4, 'center');
+    draw({ ctx, px, scene, reduced }) {
+        const age = scene[S.STATE_AGE_MS];
+        const step = Math.floor(age / 500);
+        const lt = (age % 500) / 500;
+        const count = 3 - step;
+        const go = count <= 0;
+        const label = go ? 'GO!' : String(count);
+        const cx = WIDTH / 2,
+            cy = 127;
+        if (!reduced && lt < 0.72) {
+            const rt = lt / 0.72;
+            const r = 10 + rt * 44;
+            const steps = 40;
+            ctx.save();
+            ctx.globalAlpha = 1 - rt;
+            ctx.fillStyle = go ? COLOUR.amber : COLOUR.cyan;
+            for (let i = 0; i < steps; i++) {
+                const a = (i / steps) * Math.PI * 2;
+                ctx.fillRect(
+                    Math.round(cx + Math.cos(a) * r),
+                    Math.round(cy + Math.sin(a) * r),
+                    2,
+                    2,
+                );
+            }
+            ctx.restore();
+        }
+        const scale = !reduced && lt < 0.2 ? 5 : 4;
+        const y = Math.round(cy - scale * 4);
+        const colour = lt < 0.14 ? COLOUR.ink : go ? COLOUR.amber : COLOUR.cyan;
+        px.text(label, cx + 2, y + 2, '#1a0c2c', scale, 'center');
+        px.text(label, cx, y, colour, scale, 'center');
     }
 }
 

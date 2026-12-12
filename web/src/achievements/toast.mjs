@@ -92,6 +92,9 @@ export class AchievementToast {
             list.length === 1 ? achievementLabel(list[0]) : `${list.length} achievements unlocked`;
         toast.textContent = text;
         toast.dataset.kind = 'achievement';
+        toast.dataset.burst = 'false';
+        void toast.offsetWidth;
+        toast.dataset.burst = 'true';
         toast.hidden = false;
         this.app.audio?.cue?.('bonus');
         clearTimeout(this.timer);

@@ -77,7 +77,7 @@ body[data-results='true'] .console .combat-hud {
 
 .screen .run-summary dl {
     display: grid;
-    grid-template-columns: 1.6fr repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 12px;
     margin: 0 0 20px;
     padding: 16px 0;
@@ -88,6 +88,7 @@ body[data-results='true'] .console .combat-hud {
 .screen .run-summary dl > div {
     display: flex;
     flex-direction: column-reverse;
+    justify-content: flex-end; /* pack from the top, so extra lines don't lift a column */
     gap: 4px;
 }
 
@@ -98,6 +99,56 @@ body[data-results='true'] .console .combat-hud {
     line-height: 1;
     color: var(--ink-primary);
     font-variant-numeric: tabular-nums;
+}
+
+/* Exact hits/shots under the Accuracy label, so every value and label stays on one line. */
+#resultHits {
+    color: var(--ink-muted);
+    font-size: var(--text-small);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Defeated / Upgrades / Achievements: a label column and wrapping chips, not run-on lines. */
+.result-details {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 10px 18px;
+    max-width: 820px;
+    margin: 16px auto 0;
+    text-align: left;
+}
+.result-row {
+    display: contents;
+}
+.result-row[hidden] {
+    display: none;
+}
+.result-row > span {
+    padding-top: 3px;
+    color: var(--ink-muted);
+    font-family: var(--font-body);
+    font-size: var(--text-small);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+.result-row ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.result-row li {
+    padding: 2px 10px;
+    color: var(--cyan, #70d9ed);
+    font-size: var(--text-small);
+    background: rgba(112, 217, 237, 0.08);
+    clip-path: var(--px-cut);
+}
+.result-row[data-kind='bosses'] li {
+    color: #ffc88a;
+    background: rgba(255, 200, 138, 0.1);
 }
 
 .screen .run-summary dt {
@@ -164,4 +215,37 @@ body[data-results='true'] .console .combat-hud {
     margin: 4px 0 0;
     color: var(--ink-secondary);
     font-size: var(--text-small);
+}
+
+/* ---- #9 Top-5 / Level-Clear Pixel Confetti ---- */
+.results-confetti {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 2;
+}
+@keyframes confetti-fall {
+    0% {
+        opacity: 1;
+        transform: translateY(-10px) rotate(0deg);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(240px) rotate(220deg);
+    }
+}
+.results-confetti i {
+    position: absolute;
+    top: 0;
+    left: var(--x, 50%);
+    width: 6px;
+    height: 4px;
+    background: var(--c, var(--accent-amber));
+    animation: confetti-fall 1.6s steps(12, end) var(--d, 0ms) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+    .results-confetti {
+        display: none;
+    }
 }
