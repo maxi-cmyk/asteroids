@@ -11,6 +11,7 @@ struct InputState {
     bool fire_pressed;
     bool pause_triggered;
     bool joystick_held;
+    bool joystick_pressed;
 };
 
 void input_init();

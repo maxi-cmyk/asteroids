@@ -12,7 +12,8 @@ enum GameState {
     STATE_GAME_OVER,
     STATE_DEMO,
     // Browser campaign only (web/native/level.h); the handheld never enters it.
-    STATE_LEVEL_CLEAR
+    STATE_LEVEL_CLEAR,
+    STATE_SETTINGS
 };
 
 void game_init();

@@ -27,6 +27,7 @@ export const STATES = [
     'game-over',
     'demo',
     'level-clear',
+    'settings',
 ];
 export const SCORE_KEY = 'asteroids.web.scores-v3';
 // The engine as the UI sees it: one object that steps the game, exposes the scene and

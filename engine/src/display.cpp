@@ -65,7 +65,9 @@ void display_hud(uint8_t lives,
                  uint32_t score,
                  uint8_t multiplier,
                  unsigned long chain_left_ms,
-                 uint16_t wave) {
+                 uint16_t wave,
+                 uint8_t boss_hp,
+                 uint8_t boss_max_hp) {
     oled.setTextSize(1);
     oled.setTextColor(SSD1306_WHITE);
 
@@ -79,8 +81,20 @@ void display_hud(uint8_t lives,
 
     oled.setCursor(HUD_SCORE_X, HUD_SCORE_Y);
     oled.printf("%lu", (unsigned long)score);
-    oled.setCursor(HUD_WAVE_X, HUD_SCORE_Y);
-    oled.printf("W%u", unsigned(wave));
+    if (boss_max_hp > 0) {
+        oled.drawRect(80, 2, 24, 5, SSD1306_WHITE);
+        if (boss_hp > 0) {
+            int fill_w = (int(boss_hp) * 22 + int(boss_max_hp) - 1)
+                         / int(boss_max_hp);
+            if (fill_w > 22) {
+                fill_w = 22;
+            }
+            oled.fillRect(81, 3, fill_w, 3, SSD1306_WHITE);
+        }
+    } else {
+        oled.setCursor(HUD_WAVE_X, HUD_SCORE_Y);
+        oled.printf("W%u", unsigned(wave));
+    }
     oled.setCursor(HUD_MULTIPLIER_X, HUD_SCORE_Y);
     oled.printf("x%u", unsigned(multiplier));
     oled.drawFastHLine(HUD_MULTIPLIER_X,

@@ -11,6 +11,7 @@
 #include "particle.h"
 #include "scoring.h"
 #include "demo.h"
+#include "core/sentinel_lite.h"
 
 static const uint32_t SCORE_MAX = 999999;
 static const int COUNTDOWN_START = 3;
@@ -66,6 +67,11 @@ static bool save_failed = false;
 static int navigation_direction = 0;
 static unsigned long navigation_ms = 0;
 static bool retry_ready = false;
+static SentinelLite sentinel = {};
+static uint16_t last_boss_wave = 0;
+static bool fire_armed_in_play = false;
+static bool settings_input_ready = false;
+static int settings_nav_dir = 0;
 
 static void set_state(GameState next_state) {
     state = next_state;
@@ -85,14 +91,58 @@ static void begin_game() {
     run_best_multiplier = 1;
     run_prior_best = highscore_best();
     scoring_reset();
+    sentinel_lite_reset(&sentinel);
+    last_boss_wave = 0;
+    fire_armed_in_play = false;
     game_ms = 0;
     saved_rank = -1;
     set_state(STATE_COUNTDOWN);
 }
 
+static void draw_sentinel(Adafruit_SSD1306& display) {
+    if (!sentinel.active) {
+        return;
+    }
+    if (sentinel.phase == SENT_PHASE_LANCE_WARN) {
+        int ly = int(sentinel.y);
+        int max_x = max(0, int(sentinel.x) - 10);
+        int phase_off = (game_ms / 80 % 2) ? 4 : 0;
+        for (int x = phase_off; x < max_x; x += 8) {
+            display.drawFastHLine(x, ly, min(4, max_x - x), SSD1306_WHITE);
+        }
+        display.drawPixel(max_x, ly - 3, SSD1306_WHITE);
+        display.drawPixel(max_x, ly + 3, SSD1306_WHITE);
+    } else if (sentinel.phase == SENT_PHASE_LANCE_FIRE) {
+        int ly = int(sentinel.y);
+        int len = max(0, int(sentinel.x) - 9);
+        display.fillRect(0, ly - 3, len, 7, SSD1306_WHITE);
+    } else if (sentinel.phase == SENT_PHASE_FAN_WARN
+               && (game_ms / 80 % 2) == 0) {
+        int mx = int(sentinel.x) - 11;
+        int my = int(sentinel.y);
+        display.fillRect(mx, my - 2, 1, 5, SSD1306_WHITE);
+        display.drawPixel(mx - 1, my, SSD1306_WHITE);
+    }
+    for (int i = 0; i < SENTINEL_SHOT_MAX; i++) {
+        const SentinelShot& s = sentinel.shots[i];
+        if (s.active) {
+            display.fillRect(int(s.x) - 1, int(s.y), 3, 2, SSD1306_WHITE);
+        }
+    }
+    if (!(sentinel.hit_flash_left_ms > 0 && (game_ms / 40 % 2) == 0)) {
+        sprite_draw(display,
+                    int(sentinel.x) + SENTINEL_SPRITE_LEFT,
+                    int(sentinel.y) + SENTINEL_SPRITE_TOP,
+                    sentinel.plate_open ? SENTINEL_OPEN_SPRITE
+                                        : SENTINEL_CLOSED_SPRITE,
+                    SSD1306_WHITE);
+    }
+}
+
 static void draw_world() {
     Adafruit_SSD1306& display = display_get();
     asteroids_draw(display);
+    draw_sentinel(display);
     bullets_draw(display);
     particles_draw(display);
     powerups_draw(display);
@@ -104,7 +154,9 @@ static void draw_world() {
                 score,
                 scoring_multiplier(),
                 scoring_chain_left(game_ms),
-                asteroid_wave());
+                asteroid_wave(),
+                sentinel.active ? sentinel.hp : 0,
+                sentinel.active ? sentinel.max_hp : 0);
 }
 
 static void draw_label(int position_x,
@@ -145,11 +197,12 @@ static void update_menu(const InputState& input) {
             = highscore_count() ? highscore_entries()[0].initials : "---";
     display.printf("V3 %s %lu", leader, (unsigned long)highscore_best());
 
-    draw_label(MENU_HINT_X, MENU_MOVE_Y, "Joystick: move");
-    draw_label(MENU_HINT_X, MENU_START_Y, "Fire to start");
+    draw_label(MENU_HINT_X, MENU_MOVE_Y, "Fire: start");
+    draw_label(MENU_HINT_X, MENU_START_Y, "Click: settings");
 
     bool active = input.fire_held || input.fire_pressed || input.pause_triggered
-                  || input.joystick_held || fabsf(input.joystick_x) > 0.15f
+                  || input.joystick_held || input.joystick_pressed
+                  || fabsf(input.joystick_x) > 0.15f
                   || fabsf(input.joystick_y) > 0.15f;
     if (!active) {
         menu_input_ready = true;
@@ -159,11 +212,46 @@ static void update_menu(const InputState& input) {
     if (menu_input_ready && input.fire_pressed) {
         sound_play(SFX_MENU_SELECT);
         begin_game();
+    } else if (menu_input_ready && input.joystick_pressed) {
+        sound_play(SFX_MENU_SELECT);
+        settings_input_ready = false;
+        settings_nav_dir = 0;
+        set_state(STATE_SETTINGS);
     } else if (!active && millis() - state_entered_ms >= DEMO_IDLE_MS) {
         begin_game();
         demo_reset(demo);
         demo_running = true;
         set_state(STATE_DEMO);
+    }
+}
+
+static void update_settings(const InputState& input) {
+    Adafruit_SSD1306& display = display_get();
+    draw_label(16, 4, "SETTINGS", TITLE_TEXT_SIZE);
+    display.drawFastHLine(16, 21, 96, SSD1306_WHITE);
+    draw_label(18,
+               28,
+               settings_hold_to_fire() ? "Fire: < Hold  >" : "Fire: < Press >");
+    draw_label(18, 44, "L/R: toggle");
+    draw_label(16, 54, "Fire/Click: back");
+
+    if (!input.fire_held && !input.joystick_held) {
+        settings_input_ready = true;
+    }
+    int dir = 0;
+    if (fabsf(input.joystick_x) >= INITIALS_DEADZONE) {
+        dir = input.joystick_x > 0 ? 1 : -1;
+    }
+    if (dir != 0 && settings_nav_dir == 0) {
+        settings_set_hold_to_fire(!settings_hold_to_fire());
+        sound_play(SFX_MENU_SELECT);
+    }
+    settings_nav_dir = dir;
+    if (settings_input_ready
+        && (input.fire_pressed || input.joystick_pressed)) {
+        sound_play(SFX_MENU_SELECT);
+        menu_input_ready = false;
+        set_state(STATE_MENU);
     }
 }
 
@@ -191,8 +279,38 @@ static void award_asteroid_score(uint32_t base_points) {
     score += min(awarded, SCORE_MAX - score);
 }
 
+static bool check_sentinel_bullet(float x0, float y0, float x1, float y1) {
+    bool damaged = false;
+    bool killed = false;
+    bool was_alert = sentinel.alert;
+    bool consumed = sentinel_lite_hit_segment(
+            &sentinel, x0, y0, x1, y1, game_ms, &damaged, &killed);
+    if (!consumed) {
+        return false;
+    }
+    if (damaged) {
+        particles_spawn(sentinel.x - 6, sentinel.y);
+        sound_play(SFX_ASTEROID_SMALL);
+    }
+    if (!was_alert && sentinel.alert && !killed) {
+        sound_play(SFX_BOSS_STING);
+        display_shake(2);
+    }
+    if (killed) {
+        uint32_t awarded = scoring_award_no_bonus(
+                SENTINEL_KILL_SCORE, game_ms);
+        run_best_multiplier = max(run_best_multiplier, scoring_multiplier());
+        score += min(awarded, SCORE_MAX - score);
+        particles_spawn(sentinel.x, sentinel.y);
+        display_shake(3);
+        sound_play(SFX_BOSS_STING);
+    }
+    return true;
+}
+
 static void update_playing(const InputState& input) {
     if (input.pause_triggered) {
+        fire_armed_in_play = false;
         sound_stop();
         set_state(STATE_PAUSED);
         draw_world();
@@ -203,9 +321,37 @@ static void update_playing(const InputState& input) {
     scoring_update(game_ms);
     ship_update(ship, input.joystick_x, input.joystick_y);
     powerups_update(ship);
-    asteroids_update(game_ms);
+    if (!sentinel.active) {
+        asteroids_update(game_ms);
+        if (!demo_running && asteroid_wave() > last_boss_wave
+            && asteroid_wave() % 5 == 0) {
+            asteroids_clear_pending();
+            last_boss_wave = asteroid_wave();
+            sentinel_lite_spawn(&sentinel, game_ms);
+            sound_play(SFX_BOSS_STING);
+        }
+    } else {
+        sentinel_lite_update(
+                &sentinel, ship.position_y, game_ms, FRAME_TIME_MS);
+        if (sentinel.event_lance_warn) {
+            sound_play(SFX_BOSS_TELL);
+        }
+    }
 
-    if (input.fire_pressed
+    if (!input.fire_held) {
+        fire_armed_in_play = true;
+    }
+    bool want_fire = false;
+    if (input.fire_pressed) {
+        want_fire = true;
+        fire_armed_in_play = true;
+    } else if (!demo_running && settings_hold_to_fire() && input.fire_held
+               && fire_armed_in_play
+               && game_ms - ship.weapon.last_shot_ms >= HOLD_FIRE_INTERVAL_MS) {
+        want_fire = true;
+    }
+
+    if (want_fire
         && bullets_fire(ship.position_x + SHIP_BULLET_OFFSET,
                         ship.position_y,
                         ship.effects.multishot_left_ms > 0)) {
@@ -215,9 +361,17 @@ static void update_playing(const InputState& input) {
 
     bullets_update();
     bullets_check_asteroids(award_asteroid_score, powerups_drop);
+    if (sentinel.active) {
+        bullets_check_custom(check_sentinel_bullet);
+    }
     particles_update();
 
-    bool collision = !ship.invincible_left && asteroid_hits_ship(ship);
+    bool collision = !ship.invincible_left
+                     && (asteroid_hits_ship(ship)
+                         || sentinel_lite_hits_ship(&sentinel,
+                                                    ship.position_x,
+                                                    ship.position_y,
+                                                    SHIP_RADIUS));
     if (collision && ship.effects.shield) {
         ship.effects.shield = false;
         ship.invincible_left = SHIELD_PROTECTION_MS;
@@ -225,6 +379,7 @@ static void update_playing(const InputState& input) {
         ship_die(ship);
         powerups_init();
         scoring_reset();
+        sentinel_lite_on_player_death(&sentinel, game_ms);
         particles_spawn(ship.position_x, ship.position_y);
         sound_play(SFX_DEATH);
         display_shake(DEATH_SHAKE_FRAMES);
@@ -246,6 +401,7 @@ static void update_paused(const InputState& input) {
     draw_label(PAUSE_HINT_X, PAUSE_HINT_Y, "Double-click joy");
 
     if (input.pause_triggered) {
+        fire_armed_in_play = false;
         set_state(STATE_PLAYING);
     }
 }
@@ -262,6 +418,7 @@ static void update_death_animation() {
             float respawn_y = ship.position_y;
             asteroid_safe_respawn(respawn_x, respawn_y);
             ship_respawn(ship, respawn_x, respawn_y, game_ms);
+            fire_armed_in_play = false;
             set_state(demo_running ? STATE_DEMO : STATE_PLAYING);
         } else if (demo_running) {
             demo_running = false;
@@ -428,6 +585,9 @@ void game_update() {
         update_game_over(input);
         break;
     case STATE_LEVEL_CLEAR:
+        break;
+    case STATE_SETTINGS:
+        update_settings(input);
         break;
     }
 

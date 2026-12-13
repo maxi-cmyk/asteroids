@@ -162,6 +162,11 @@ void asteroids_init() {
     prepare_wave(0);
 }
 
+void asteroids_clear_pending() {
+    pending_asteroids = 0;
+    waiting_for_next_wave = false;
+}
+
 int asteroid_active_count() {
     int count = 0;
 

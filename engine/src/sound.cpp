@@ -40,6 +40,12 @@ static const SoundStep PAT_HIGHSCORE[] = {{523, 40},
 static const SoundStep PAT_GAMEOVER[]
         = {{200, 133}, {180, 133}, {160, 133}, {140, 133}, {120, 133}, {0, 0}};
 
+static const SoundStep PAT_BOSS_TELL[]
+        = {{660, 80}, {0, 40}, {880, 80}, {0, 40}, {1175, 100}, {0, 0}};
+
+static const SoundStep PAT_BOSS_STING[]
+        = {{523, 60}, {659, 60}, {784, 90}, {0, 0}};
+
 // ── State ──
 static SoundFX current_effect = SFX_NONE;
 static const SoundStep *current_pattern = nullptr;
@@ -58,6 +64,10 @@ static const SoundStep *get_pattern(SoundFX effect) {
         return PAT_ASTEROID_LARGE;
     case SFX_DEATH:
         return PAT_DEATH;
+    case SFX_BOSS_TELL:
+        return PAT_BOSS_TELL;
+    case SFX_BOSS_STING:
+        return PAT_BOSS_STING;
     case SFX_MENU_SELECT:
         return PAT_MENU_SELECT;
     case SFX_HIGHSCORE:

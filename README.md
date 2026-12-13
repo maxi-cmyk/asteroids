@@ -7,13 +7,14 @@ A simple side-scrolling Asteroids rendition for an ESP32 and a 128×64 SSD1306 O
 | Input | Action |
 | --- | --- |
 | Joystick X/Y | Move left/right and up/down; release to stop |
-| Fire button press | Shoot one bullet to the right |
+| Fire button press | Shoot one bullet to the right (or hold to repeat when enabled in Settings) |
 | Double-click joystick | Pause / resume |
 | Fire on title / game over | Start / retry |
+| Click joystick on title | Open Settings (`Press` vs `Hold` to fire; L/R toggles, Fire/Click returns) |
 | Initials: joystick up/down, left/right | Cycle A–Z, select one of three letters |
 | Initials: fresh fire press | Confirm and save; retry a failed save |
 
-Every shot or multishot volley requires a fresh debounced press. Primary fire
+By default (**Press** mode), every shot or multishot volley requires a fresh debounced press. In **Hold** mode (toggled in Settings and saved in Preferences), holding fire after arming repeats every `HOLD_FIRE_INTERVAL_MS` (160 ms). Primary fire
 has no cooldown, heat, overheating, or movement penalty on either version.
 The 12-bullet pool still limits simultaneous projectiles. Full-pool presses
 are consumed without queuing or playing a shoot sound. A 20 ms debounce
@@ -24,7 +25,8 @@ Diagonal movement speed is capped at straight-line speed (the stick vector is di
 
 - Start with three lives. Only touching a rock costs a life; missed rocks can exit left without penalty.
 - Large rocks split into two medium rocks; medium rocks split into two small rocks.
-- Earn 20 / 50 / 100 base points for large / medium / small rocks, multiplied by the current chain multiplier. Every three destructions raise it by one, up to x5. Each kill uses the current multiplier before advancing the chain. A three-second gap between kills or a death resets it to x1. Fragments count separately; misses and escaped rocks do not immediately break the chain. Score caps at 999,999.
+- Earn 20 / 50 / 100 base points for large / medium / small rocks, multiplied by the current chain multiplier. Every three destructions raise it by one, up to x5. Each kill uses the current multiplier before advancing the chain. Kills made while already at x5 earn a +25% bonus on rocks (excluded on bosses). A three-second gap between kills or a death resets it to x1. Fragments count separately; misses and escaped rocks do not immediately break the chain. Score caps at 999,999.
+- Every fifth wave spawns **Sentinel-lite**: an armored boss (18 HP, up to 3 hits per open window, Alert mode at ≤ 9 HP) with a 900 ms warned lance lane and a three-needle fan. The HUD replaces `W<n>` with the boss health bar during the fight; dying clears active boss hazards without resetting boss health. Defeating Sentinel-lite awards 500 base points (× multiplier, no x5 +25% cap bonus).
 - The HUD shows the multiplier beside the score, with a shrinking underline for the remaining chain time. Pause freezes the chain timer.
 - Wave one starts with three large rocks at 0.34 pixels/update, two seconds apart. Profiles gradually increase speed, population, and drift while reducing spawn gaps. Wave 24 reaches the caps: 0.85 pixels/update, eight entrances, and a 0.9-second base spawn gap. After all rocks are destroyed or leave, there is a 1.5-second breather followed by the next entrance warning.
 - Waves 4+ can alternate high/low entrances; waves 8+ can use staggered pairs with an extra 350 ms recovery after each pair. Pattern and height choices vary within wave difficulty bounds. Crowded entrance corridors and limited pool space defer spawns without losing pending rocks or creating catch-up bursts. A short wave cue appears at wave starts.

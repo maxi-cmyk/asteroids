@@ -107,7 +107,7 @@ if (test)
         'web_test_upgrade',
     );
 // Compile portable modules as C17, never through the C++ frontend.
-const coreObjects = ['scoring', 'difficulty', 'score_table'].map((name) => {
+const coreObjects = ['scoring', 'difficulty', 'score_table', 'sentinel_lite'].map((name) => {
     const output = `${root}/dist/${name}.o`;
     const result = spawnSync(
         clang.replace(/clang\+\+$/, 'clang'),

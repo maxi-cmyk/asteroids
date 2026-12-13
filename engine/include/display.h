@@ -18,7 +18,9 @@ void display_hud(uint8_t lives,
                  uint32_t score,
                  uint8_t multiplier,
                  unsigned long chain_left_ms,
-                 uint16_t wave);
+                 uint16_t wave,
+                 uint8_t boss_hp = 0,
+                 uint8_t boss_max_hp = 0);
 void display_flip();
 void display_shake(uint8_t frames);
 void display_shake_update();

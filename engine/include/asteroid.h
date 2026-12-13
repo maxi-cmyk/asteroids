@@ -26,6 +26,7 @@ struct Asteroid {
 };
 
 void asteroids_init();
+void asteroids_clear_pending();
 void asteroids_update(unsigned long game_ms);
 void asteroids_draw(Adafruit_SSD1306& display);
 bool asteroid_hits_ship(const Ship& ship);

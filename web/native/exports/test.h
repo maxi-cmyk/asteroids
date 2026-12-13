@@ -259,7 +259,10 @@ void web_test_set_wave(int wave) {
         coop_sync_prestige_base();
     }
 #else
-    (void)wave;
+    wave_number = uint16_t(constrain(wave, 1, 60000));
+    prepare_wave(game_ms);
+    pending_asteroids = 0;
+    memset(rocks, 0, sizeof(rocks));
 #endif
 }
 void web_test_overlap() {

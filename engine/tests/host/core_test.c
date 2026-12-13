@@ -1,8 +1,126 @@
 #include "core/difficulty.h"
 #include "core/score_table.h"
 #include "core/scoring.h"
+#include "core/sentinel_lite.h"
 #include <assert.h>
 #include <limits.h>
+
+static void test_sentinel_lite_core(void) {
+    SentinelLite boss = {0};
+    sentinel_lite_spawn(&boss, 1000);
+    assert(boss.active && boss.phase == SENT_PHASE_ENTERING);
+    assert(boss.hp == SENTINEL_MAX_HP && !boss.plate_open);
+
+    // Entrance is harmless and invulnerable.
+    assert(!sentinel_lite_hits_ship(&boss, boss.x, boss.y, 3.0f));
+    bool damaged = false;
+    bool killed = false;
+    assert(!sentinel_lite_hit_segment(
+            &boss, 0.0f, boss.y, 150.0f, boss.y, 1200, &damaged, &killed));
+    assert(!damaged && !killed);
+
+    // Opens plate at 1400 ms elapsed.
+    for (unsigned long ms = 1020; ms <= 2400; ms += 20) {
+        sentinel_lite_update(&boss, 35.0f, ms, 20);
+    }
+    assert(boss.phase == SENT_PHASE_OPEN && boss.plate_open);
+    assert(sentinel_lite_hits_ship(&boss, boss.x, boss.y, 3.0f));
+
+    // Window hit cap closes plate at 3 hits and triggers hit flash.
+    for (int i = 0; i < SENTINEL_WINDOW_HIT_CAP; i++) {
+        assert(sentinel_lite_hit_segment(
+                &boss, 0.0f, boss.y, 120.0f, boss.y, 2420, &damaged, &killed));
+        assert(damaged && !killed);
+    }
+    assert(boss.hit_flash_left_ms == SENTINEL_HIT_FLASH_MS);
+    assert(boss.hp == SENTINEL_MAX_HP - SENTINEL_WINDOW_HIT_CAP);
+    assert(!boss.plate_open && boss.phase == SENT_PHASE_RECOVER);
+
+    // Closed plate absorbs bullet with no damage.
+    assert(sentinel_lite_hit_segment(
+            &boss, 0.0f, boss.y, 120.0f, boss.y, 2440, &damaged, &killed));
+    assert(!damaged && boss.hp == SENTINEL_MAX_HP - SENTINEL_WINDOW_HIT_CAP);
+
+    // Safe corridor >= 20 px for every rail Y across [22, 52].
+    for (int ry = (int)SENTINEL_RAIL_MIN_Y; ry <= (int)SENTINEL_RAIL_MAX_Y;
+         ry++) {
+        float ly = (float)ry;
+        float top_gap = (ly - SENTINEL_LANCE_HALF_H) - (float)SENTINEL_HUD_H;
+        float bot_gap = (float)SENTINEL_SCREEN_H - (ly + SENTINEL_LANCE_HALF_H);
+        float safe_gap = top_gap > bot_gap ? top_gap : bot_gap;
+        assert(safe_gap >= 20.0f);
+    }
+
+    // Track toward ship_y=10 during pre-lance recover, freeze during lance.
+    unsigned long t = 2440;
+    float y_before_recover = boss.y;
+    bool saw_lance_warn = false;
+    float locked_lance_y = 0.0f;
+    while (t < 6000 && boss.phase != SENT_PHASE_LANCE_FIRE) {
+        sentinel_lite_update(&boss, 10.0f, t, 20);
+        if (boss.event_lance_warn) {
+            assert(!saw_lance_warn);
+            saw_lance_warn = true;
+            locked_lance_y = boss.y;
+            assert(boss.y < y_before_recover);
+            assert(boss.y >= SENTINEL_RAIL_MIN_Y
+                   && boss.y <= SENTINEL_RAIL_MAX_Y);
+        }
+        if (boss.phase == SENT_PHASE_LANCE_WARN) {
+            assert(boss.y == locked_lance_y);
+        }
+        t += 20;
+    }
+    assert(saw_lance_warn && boss.phase == SENT_PHASE_LANCE_FIRE);
+    assert(boss.hit_flash_left_ms == 0);
+    assert(boss.y == locked_lance_y);
+    assert(sentinel_lite_hits_ship(&boss, 12.0f, boss.y, 3.0f));
+    assert(!sentinel_lite_hits_ship(&boss, 12.0f, 55.0f, 3.0f));
+    assert(!sentinel_lite_hits_ship(&boss, 120.0f, boss.y, 3.0f));
+
+    // Advance to fan post and check 3 needles spawn within cap.
+    while (t < 10000 && boss.phase != SENT_PHASE_FAN_POST) {
+        sentinel_lite_update(&boss, 35.0f, t, 20);
+        t += 20;
+    }
+    assert(boss.phase == SENT_PHASE_FAN_POST);
+    int shot_count = 0;
+    for (int i = 0; i < SENTINEL_SHOT_MAX; i++) {
+        shot_count += boss.shots[i].active ? 1 : 0;
+    }
+    assert(shot_count == 3);
+
+    // Player death clears shots without resetting HP or active state.
+    uint8_t hp_before_death = boss.hp;
+    sentinel_lite_on_player_death(&boss, t);
+    for (int i = 0; i < SENTINEL_SHOT_MAX; i++) {
+        assert(!boss.shots[i].active);
+    }
+    assert(boss.active && boss.hp == hp_before_death);
+
+    // Full simulated fight: 18 hits kill within 30-45 s target window.
+    SentinelLite fight = {0};
+    sentinel_lite_spawn(&fight, 0);
+    unsigned long fight_ms = 0;
+    unsigned long last_shot_ms = 0;
+    while (fight.active && fight_ms < 60000) {
+        fight_ms += 20;
+        sentinel_lite_update(&fight, 37.0f, fight_ms, 20);
+        if (fight.plate_open && fight_ms - last_shot_ms >= 200) {
+            last_shot_ms = fight_ms;
+            sentinel_lite_hit_segment(&fight,
+                                      20.0f,
+                                      fight.y,
+                                      120.0f,
+                                      fight.y,
+                                      fight_ms,
+                                      &damaged,
+                                      &killed);
+        }
+    }
+    assert(!fight.active && fight.alert);
+    assert(fight_ms >= 30000 && fight_ms <= 45000);
+}
 
 int main(void) {
     ScoringState first = {0};
@@ -100,5 +218,6 @@ int main(void) {
            == core_difficulty_for_wave(1).speed);
     assert(core_difficulty_for_wave(24).population
            == core_difficulty_for_wave(65535).population);
+    test_sentinel_lite_core();
     return 0;
 }

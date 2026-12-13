@@ -47,46 +47,50 @@ player lines up a shot by moving to the target's height. Also: a passive buzzer 
 a time, no music files), about 520 kB RAM and a few MB of flash shared with the radio stack
 (Wi-Fi stays on for entropy), I²C refresh time that caps frame rate.
 
-**S8.0 Scope (settled 2026-10-26).** The "barebones" set:
-- **In:** everything the firmware already does, the single-player combo rule from S2,
-  region pacing as a simple wave counter shown on the HUD, one boss (see S8.3), the
-  highscore table with initials, pause, demo.
-- **Out:** co-op, any network, hulls and unlocks, settings screens beyond a
-  volume/mute toggle, music, tiers, Endless power-ups.
+**S8.0 Scope (settled 2026-10-26, updated 2026-12-13).** The "barebones" set:
+- **In:** everything the firmware already does, the single-player combo rule from S2 (already in
+  `engine/core/scoring.c`), region pacing as a simple wave counter `W<n>` shown on the HUD
+  (already done), Sentinel-lite boss every 5th wave (S8.3), the highscore table with initials,
+  pause, demo, and a **Settings screen** with a **Press to fire / Hold to fire** toggle
+  (default Press to fire, persisted in NVS).
+- **Out:** co-op, any network, hulls and unlocks, laser, mute/volume toggle, music, tiers,
+  Endless power-ups.
 
 **S8.1 Baseline and budget.** Tools: PlatformIO, serial monitor.
-- [ ] Build the current firmware and record flash and RAM use (`pio run -t size`), frame
-  time per loop, I²C refresh time, and worst-case entity counts. Add the numbers to
-  `docs/SETUP.md` so every later change is compared against them.
-- [ ] Set budgets: for example under 60% of flash, under 50% of free heap at the worst
-  moment, 30 fps minimum with a full bullet pool and particles.
+- [ ] Build the current firmware and record flash and RAM use (`pio run -t size`, recorded in
+  `docs/SETUP.md`), plus hardware-measured frame time per loop, I²C refresh time (400 kHz vs
+  800 kHz), `game_ms / wall_ms` ratio, and worst-case free heap on the board.
+- [ ] Set realistic budgets: under 70% of flash on default `esp32dev` partition (`<WiFi.h>`
+  RF entropy takes ~60% baseline), under 50% of dynamic RAM/free heap at the worst moment,
+  50 fps target (verify I²C 400 vs 800 kHz on hardware so `game_ms` does not drift behind
+  wall-clock audio).
 
 **S8.2 Pull shared logic into the platform-free core.** Tools: strict C17 flags, host tests.
-- [ ] Move rules that both builds need out of `web/native/` and `engine/src/*.cpp` into
-  `engine/core/` (the C17 scoring, difficulty and score-table modules already show the style):
-  chain/combo rule from S2, any boss state machine from S8.3, wave and region pacing.
-- [ ] Each new core module gets C-compatible headers, the existing `.clang-format`
-  (`tools/format-core.sh`), and host tests in `engine/tests/host/`. The web build must keep passing
-  its goldens after each move; moves are separate commits from behaviour changes.
+- [x] `engine/core/scoring.c`, `engine/core/difficulty.c`, `engine/core/score_table.c`, and
+  `engine/core/sentinel_lite.c` are in `engine/core/`.
+- [x] C-compatible headers, `.clang-format` (`tools/format-core.sh`), strict-C17 host tests in
+  `engine/tests/host/core_test.c`, and web build (`npm run check`) all pass.
 
 **S8.3 One boss, simplified for a right-shooting ship.**
-- [ ] Proposed: a **Sentinel-lite** every fifth wave. A plate-rhythm fight with shots only
-  while the plate is open, a lance lane with a 900 ms dashed warning, and a three-needle
-  fan; no phases beyond "Alert" below 50% health. About 12–18 hits to kill.
-- [ ] Keep the fairness rules that survive the port: harmless entrance, every lethal
-  hazard warned, a safe corridor at least three ship widths (roughly 24 px), projectile cap,
-  dying never resets the boss.
-- [ ] Draw it in 1-bit with a pre-made bitmap in flash (`PROGMEM`-style constants), not
-  generated at runtime. Tool: a small script in `web/tools/` that converts a PNG to a C array.
-- [ ] Warning cues on a monochrome screen: a dashed line, a blinking line, and a
-  buzzer rising tone, since colour is unavailable.
-- [ ] Host-test the boss logic through the same C17 core; fight-length target 30–45 s.
+- [x] **Sentinel-lite** every fifth wave (`engine/core/sentinel_lite.c`): plate-rhythm fight
+  with shots only while the plate is open (18 HP, cap 3 hits/window), lance lane with 900 ms
+  dashed warning, and three-needle fan; Alert mode at ≤ 50% health.
+- [x] Fairness rules in core: harmless entrance, every lethal hazard warned, safe corridor
+  ≥ 20 px across the 54 px playfield, projectile cap (`SENTINEL_SHOT_MAX = 6`), dying clears
+  shots/active attack without resetting boss HP or Alert.
+- [x] 1-bit closed/open sprites via `engine/include/sprite.h` (`drawPixel` rows, portable
+  across ESP32/WASM/host).
+- [x] Warning cues on a monochrome screen: dashed blinking lance line, blinking fan tick, and
+  rising buzzer warning tone (`SFX_BOSS_TELL`).
+- [x] Host-tested through C17 core (`core_test.c`) and gameplay (`test_wave5_sentinel_boss`);
+  simulated fight length lands inside 30–45 s.
 
 **S8.4 Input and feel.**
 - [ ] Re-check joystick calibration at boot, deadzone, diagonal speed cap, double-click
-  pause and debounce with the final game; adjust constants in `config.h` only.
-- [ ] Decide what the single fire button does for pickups: shots only, no laser (the
-  web's 1.5 s charge needs a second input). Optional: hold-to-charge laser if you want it.
+  pause and debounce with the final game on hardware; adjust constants in `config.h` only.
+- [x] Locked to **shots only, no laser**; Settings screen (`STATE_SETTINGS`, joystick click
+  from menu) switches between **Press to fire** (default) and **Hold to fire**
+  (`HOLD_FIRE_INTERVAL_MS` in `config.h`), persisted in NVS (`hold-fire`).
 
 **S8.5 Display and sound.**
 - [x] 1-bit sprite pass (2026-12-11, `engine/include/sprite.h`): solid ship sprite with engine
@@ -94,19 +98,20 @@ a time, no music files), about 520 kB RAM and a few MB of flash shared with the 
   rotating craters on medium and large rocks, a `W<n>` wave counter on the HUD (the S8.0 wave
   counter) and a ship flying under the title. Checked in the browser OLED build and `pio run`;
   not yet seen on the real panel.
-- [ ] Flash is at 60.3% (`pio run`, 2026-12-11), just over the S8.1 example budget: record it
-  in S8.1 and decide the budget before the boss bitmap lands.
-- [ ] HUD fits 128×64: lives, score, chain multiplier and timer underline, wave, boss
-  health bar. Check legibility at arm's length; keep the 3-letter initials flow.
-- [ ] Buzzer: effects only, plus a short boss sting and the tell tone before a lance. Keep
-  notes within the passive buzzer's clear range; make sure sounds never block the loop.
+- [x] Flash is 60.6% (`794,353 / 1,310,720` bytes) and static RAM is 14.6% (`47,836 / 327,680`
+  bytes) with Sentinel-lite and Settings included, within the 70% default-partition budget.
+- [ ] HUD fits 128×64: lives, score, chain multiplier and timer underline, wave or boss
+  health bar (verified in `display_test.cpp`; check legibility at arm's length on real panel).
+- [ ] Buzzer: effects only, plus boss sting (`SFX_BOSS_STING`) and lance tell (`SFX_BOSS_TELL`)
+  above `SFX_SHOOT` priority; non-blocking patterns. Verify audibility on real passive buzzer.
 
 **S8.6 Verification.** Tools: ESP32, PlatformIO, serial monitor, host harness.
-- [ ] `sh engine/tests/run_host.sh` (strict C17 + UBSan) and the PlatformIO build are green.
-- [ ] Flash and play: a full run past wave 5 and the boss, pause, game over, initials,
-  power cycle and confirm the table persists, a corrupted table loads empty, 10-minute
-  soak with no heap growth or watchdog reset.
-- [ ] Update `README.md` (controls, rules) and `docs/SETUP.md` (wiring, flashing, budget).
+- [x] `sh engine/tests/run_host.sh` (strict C17 + UBSan), `cd web && npm run check`, and
+  `pio run` are green.
+- [ ] Flash and play: a full run past wave 5 and the boss, toggle Settings fire mode, pause,
+  game over, initials, power cycle and confirm table + setting persist, a corrupted table loads
+  empty, 10-minute soak with no heap growth or watchdog reset.
+- [x] Update `README.md` (controls, rules) and `docs/SETUP.md` (wiring, flashing, budget).
 
 **S8.7 Make it portable (optional).** Tools: battery, charger board, enclosure.
 - [ ] Power from a LiPo through a charger board; measure runtime. With Wi-Fi left on for

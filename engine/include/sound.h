@@ -6,6 +6,8 @@
 enum SoundFX {
     SFX_NONE = 0,
     SFX_DEATH, // highest priority
+    SFX_BOSS_TELL,
+    SFX_BOSS_STING,
     SFX_SHOOT,
     SFX_ASTEROID_SMALL,
     SFX_ASTEROID_LARGE,
