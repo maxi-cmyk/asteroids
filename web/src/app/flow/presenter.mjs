@@ -71,7 +71,7 @@ export class Presenter {
         }
         if (navigation.screen === 'help' && scene[S.BOSS_ACTIVE])
             app.achievementToast.observeMeta('mid_boss_scholar');
-        if (app.demo?.active && scene[S.GAME_MS] >= 120_000)
+        if (app.demo?.active && (app.demo.scene()?.[S.GAME_MS] || 0) >= 120_000)
             app.achievementToast.observeMeta('attract_watcher');
         app.bossUi.render(
             scene,

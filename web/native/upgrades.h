@@ -448,6 +448,11 @@ static void upgrade_bay_close() {
     upgrade_pilots[1].bay_pending = 0;
 }
 
+static bool upgrade_bay_pending() {
+    return upgrade_endless_active()
+           && (upgrade_pilots[0].bay_pending || upgrade_pilots[1].bay_pending);
+}
+
 // ---------------------------------------------------------------- triggers
 static void upgrade_on_boss_defeated(unsigned, bool mini, float, float) {
     if (!upgrade_endless_active()) {

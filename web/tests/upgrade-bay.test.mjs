@@ -283,3 +283,52 @@ test('the bay waits for the boss death to play out before it opens (and freezes 
     assert.equal(bay.sync(), true, 'death over: the bay opens and holds the sim');
     assert.equal(bay.open, true);
 });
+
+test('S9: Endless holds next wave while bay is pending and advances after close', async () => {
+    const game = await freshRuntime(808);
+    game.start();
+    game.api.web_scenario(0);
+    game.api.web_test_boss(5, 1, 1);
+    killBoss(game);
+    assert.equal(readUpgradeState(game, 0).pending, true);
+    assert.equal(game.scene()[S.WAVE], 5);
+
+    // Even after 5 seconds (well past BOSS_RECOVERY_MS = 1.2s), wave 6 and its rocks wait.
+    for (let i = 0; i < 250; i++) game.step();
+    assert.equal(game.scene()[S.WAVE], 5);
+    assert.equal(game.scene()[S.PENDING_ROCKS], 0);
+
+    game.api.web_upgrade_close();
+    for (let i = 0; i < 80; i++) game.step();
+    assert.ok(game.scene()[S.WAVE] >= 6, 'wave advances once bay closes');
+});
+
+test('S9: Combo Window upgrade extends multiplier expiry and SCENE_CHAIN_MS past 3000 ms', async () => {
+    const game = await freshRuntime(909);
+    game.start();
+    game.api.web_scenario(0);
+    for (let round = 0; round < 5; round++) {
+        game.api.web_test_boss(5, 1, 1);
+        killBoss(game);
+    }
+    let state = readUpgradeState(game, 0);
+    while (!state.draft.includes(5) && state.points > 1) {
+        assert.equal(game.api.web_upgrade_reroll(0), 1);
+        state = readUpgradeState(game, 0);
+    }
+    const slot = state.draft.indexOf(5);
+    assert.ok(slot >= 0, 'Combo Window (id 5) drafted');
+    assert.equal(game.api.web_upgrade_buy(0, slot), 1);
+    assert.equal(modRank(readUpgradeState(game, 0), 5), 1);
+    game.api.web_upgrade_close();
+
+    game.api.web_scenario(0);
+    game.api.web_test_upgrade(0, 4, 2, 0, 0); // x2 multiplier at current game_ms
+    for (let i = 0; i < 160; i++) game.step(); // 3200 ms > default 3000 ms, < 3400 ms
+    assert.equal(game.scene()[S.MULTIPLIER], 2);
+    assert.ok(game.scene()[S.CHAIN_MS] > 0 && game.scene()[S.CHAIN_MS] <= 400);
+
+    for (let i = 0; i < 15; i++) game.step(); // 3500 ms >= 3400 ms
+    assert.equal(game.scene()[S.MULTIPLIER], 1);
+    assert.equal(game.scene()[S.CHAIN_MS], 0);
+});

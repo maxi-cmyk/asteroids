@@ -70,6 +70,7 @@ static unsigned long upgrade_pickup_duration(unsigned owner, unsigned long base_
 static float upgrade_pickup_radius_scale(unsigned owner);
 static void upgrade_on_primary_fired(unsigned owner, bool repeat);
 static void upgrade_on_boss_defeated(unsigned owner, bool mini, float bx, float by);
+static bool upgrade_bay_pending();
 static bool upgrade_boss_shot_hit(struct BossShot& s);
 static void upgrade_boss_hazard_step(const struct BossHazard& h);
 static void upgrade_boss_body_contact(const float *body, unsigned n);
@@ -319,32 +320,24 @@ static void combat_award_ex(uint32_t points,
                             uint8_t bonus_kind,
                             float bx,
                             float by,
-                            bool count_kill = true) {
+                            bool count_kill = true,
+                            unsigned owner = 0) {
+    unsigned long window_ms = upgrade_chain_window(owner, SCORE_CHAIN_WINDOW_MS);
     if (points) {
-        if (!combat.chain
-            || game_ms - combat.last_scoring_kill
-                       >= upgrade_chain_window(0, SCORE_CHAIN_WINDOW_MS)) {
+        if (!combat.chain || game_ms - combat.last_scoring_kill >= window_ms) {
             combat.chain = 0;
         }
         combat.chain++;
         combat.longest_chain = max(combat.longest_chain, combat.chain);
         combat.last_scoring_kill = game_ms;
     }
-    if (allow_cap_bonus) {
-        if (count_kill && points) {
-            run_destroyed++;
-        }
-        uint32_t awarded = scoring_award(points, game_ms);
-        run_best_multiplier = max(run_best_multiplier, scoring_multiplier());
-        score = scoring_add(score, awarded);
-    } else {
-        if (count_kill && points) {
-            run_destroyed++;
-        }
-        uint32_t awarded = scoring_award_no_bonus(points, game_ms);
-        run_best_multiplier = max(run_best_multiplier, scoring_multiplier());
-        score = scoring_add(score, awarded);
+    if (count_kill && points) {
+        run_destroyed++;
     }
+    uint32_t awarded = score_award_window(
+            &score_state, points, game_ms, allow_cap_bonus, window_ms);
+    run_best_multiplier = max(run_best_multiplier, scoring_multiplier());
+    score = scoring_add(score, awarded);
     if (allow_cap_bonus && scoring_last_bonus() > 0) {
         combat.bonus_points = scoring_last_bonus();
         combat.bonus_kind = bonus_kind;
@@ -554,7 +547,8 @@ static void combat_update_playing(bool laser_pressed) {
         return;
     }
     game_ms += FRAME_TIME_MS;
-    scoring_update(game_ms);
+    score_update_window(
+            &score_state, game_ms, upgrade_chain_window(0, SCORE_CHAIN_WINDOW_MS));
     combat.bonus_ms -= min(combat.bonus_ms, (unsigned long)FRAME_TIME_MS);
     combat_update_aim();
     combat_move_ship(input);

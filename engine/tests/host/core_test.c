@@ -190,6 +190,16 @@ int main(void) {
         assert(ps.multiplier == expected_base[idx]);
         assert(!ps.chain_active);
     }
+    // Custom chain window (S9 Combo Window): 3800 ms stays alive at 3500 ms.
+    ScoringState windowed = {0};
+    score_reset(&windowed);
+    assert(score_award_window(&windowed, 20, 100, true, 3800) == 20);
+    assert(score_chain_left_window(&windowed, 3600, 3800) == 300);
+    score_update_window(&windowed, 3600, 3800);
+    assert(windowed.chain_active);
+    score_update_window(&windowed, 3900, 3800);
+    assert(!windowed.chain_active && windowed.multiplier == 1);
+
     // 32-bit saturating arithmetic never wraps.
     ScoringState sat = {0};
     score_set_base(&sat, 99);
