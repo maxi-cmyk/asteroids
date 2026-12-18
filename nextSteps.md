@@ -1,10 +1,11 @@
 # Next steps
 
-Updated 2026-12-11. This file contains remaining work in priority order. Completed work is
-archived in `docs/nextSteps-2026-12-10.archive.md`, `docs/nextSteps-2026-12-09.archive.md`, and
-git history (`git show 213149f:docs/nextSteps-2026-11-23.archive.md`).
+Updated 2026-12-18. This file contains remaining work in priority order. Completed work is
+archived in `docs/nextSteps-2026-12-18.archive.md`, `docs/nextSteps-2026-12-10.archive.md`,
+`docs/nextSteps-2026-12-09.archive.md`, and git history
+(`git show 213149f:docs/nextSteps-2026-11-23.archive.md`).
 
-**Priority: finish local polish & handheld, then playtest and tune (R1), then LAN (S3–S4),
+**Priority: playtest and tune (R1), then LAN (S3–S4),
 then website features and deployment (W1–W3, R6–R8).**
 Local co-op is the only multiplayer mode; LAN and online play reuse its rules.
 Optional items remain optional and need an explicit build-or-defer decision before shipping.
@@ -17,135 +18,14 @@ The implemented rules live in `web/COMBAT.md`; art in `web/assets/ART.md`; archi
 
 | Order | Stage | Remaining outcome |
 | --- | --- | --- |
-| 1 | S8 | Barebones ESP32 handheld release; decide on optional portability |
-| 2 | Maintenance / B1 | Remaining M5/M8 refactors, clean commits on `dev`, and hosted GitHub Actions CI verification |
-| 3 | R1 | **Still pending:** final feature-complete human playtest and tuning, before LAN |
-| 4 | S3 → S4 | Network foundation, LAN co-op, diagnostics and two-machine acceptance |
-| 5 | W1 → W2/S5 → optional W3 | Website, online rooms, optional accounts/saves/leaderboards |
-| 6 | R6 → R8 | Final browser/hardware checks, release tag and production deployment |
+| 1 | R1 | **Still pending:** final feature-complete human playtest and tuning, before LAN |
+| 2 | S3 → S4 | Pre-LAN modularisation (`docs/MODULARISATION-PLAN.md` M1–M5), network foundation, LAN co-op, diagnostics and two-machine acceptance |
+| 3 | W1 → W2/S5 → optional W3 | Website, online rooms, optional accounts/saves/leaderboards |
+| 4 | R6 → R8 | Final browser/hardware checks, release tag and production deployment |
 
 Stage IDs are retained for existing references. Within each stage, implement its remaining
 checklist in order. Routine automated verification continues throughout; R1 is the deferred
 human playtest, not a reason to skip checks while building features.
-
----
-
-## S8. ESP32 handheld: barebones single-player release
-
-S8 work happens on a feature branch off `dev`; the handheld-only code is in `firmware/` (B1).
-The firmware (`engine/` and `firmware/`) is the original game: rocks, waves, multishot and shield
-pickups, chain scoring, a persistent top-five table with initials, a demo, buzzer sound, on a
-128×64 monochrome OLED with a joystick and one fire button. It has **no bosses, no aim, no laser
-and no hulls**. The web engine already compiles the shared `engine/src/*.cpp` files (see
-`web/native/bridge.cpp`) and layers co-op, bosses and combat on top in `web/native/`, so the two
-share a base. The goal of this stage is a polished, small handheld build that is also a good
-hardware and C++ learning project, not parity with the browser.
-
-**Hardware limits to design around:** 128×64 one-bit display, one fire button and one
-stick that only moves the ship in 2D. There is **no aiming**: shots always go right, so the
-player lines up a shot by moving to the target's height. Also: a passive buzzer (one tone at
-a time, no music files), about 520 kB RAM and a few MB of flash shared with the radio stack
-(Wi-Fi stays on for entropy), I²C refresh time that caps frame rate.
-
-**S8.0 Scope (settled 2026-10-26, updated 2026-12-13).** The "barebones" set:
-- **In:** everything the firmware already does, the single-player combo rule from S2 (already in
-  `engine/core/scoring.c`), region pacing as a simple wave counter `W<n>` shown on the HUD
-  (already done), Sentinel-lite boss every 5th wave (S8.3), the highscore table with initials,
-  pause, demo, and a **Settings screen** with a **Press to fire / Hold to fire** toggle
-  (default Press to fire, persisted in NVS).
-- **Out:** co-op, any network, hulls and unlocks, laser, mute/volume toggle, music, tiers,
-  Endless power-ups.
-
-**S8.1 Baseline and budget.** Tools: PlatformIO, serial monitor.
-- [ ] Build the current firmware and record flash and RAM use (`pio run -t size`, recorded in
-  `docs/SETUP.md`), plus hardware-measured frame time per loop, I²C refresh time (400 kHz vs
-  800 kHz), `game_ms / wall_ms` ratio, and worst-case free heap on the board.
-- [ ] Set realistic budgets: under 70% of flash on default `esp32dev` partition (`<WiFi.h>`
-  RF entropy takes ~60% baseline), under 50% of dynamic RAM/free heap at the worst moment,
-  50 fps target (verify I²C 400 vs 800 kHz on hardware so `game_ms` does not drift behind
-  wall-clock audio).
-
-**S8.2 Pull shared logic into the platform-free core.** Tools: strict C17 flags, host tests.
-- [x] `engine/core/scoring.c`, `engine/core/difficulty.c`, `engine/core/score_table.c`, and
-  `engine/core/sentinel_lite.c` are in `engine/core/`.
-- [x] C-compatible headers, `.clang-format` (`tools/format-core.sh`), strict-C17 host tests in
-  `engine/tests/host/core_test.c`, and web build (`npm run check`) all pass.
-
-**S8.3 One boss, simplified for a right-shooting ship.**
-- [x] **Sentinel-lite** every fifth wave (`engine/core/sentinel_lite.c`): plate-rhythm fight
-  with shots only while the plate is open (18 HP, cap 3 hits/window), lance lane with 900 ms
-  dashed warning, and three-needle fan; Alert mode at ≤ 50% health.
-- [x] Fairness rules in core: harmless entrance, every lethal hazard warned, safe corridor
-  ≥ 20 px across the 54 px playfield, projectile cap (`SENTINEL_SHOT_MAX = 6`), dying clears
-  shots/active attack without resetting boss HP or Alert.
-- [x] 1-bit closed/open sprites via `engine/include/sprite.h` (`drawPixel` rows, portable
-  across ESP32/WASM/host).
-- [x] Warning cues on a monochrome screen: dashed blinking lance line, blinking fan tick, and
-  rising buzzer warning tone (`SFX_BOSS_TELL`).
-- [x] Host-tested through C17 core (`core_test.c`) and gameplay (`test_wave5_sentinel_boss`);
-  simulated fight length lands inside 30–45 s.
-
-**S8.4 Input and feel.**
-- [ ] Re-check joystick calibration at boot, deadzone, diagonal speed cap, double-click
-  pause and debounce with the final game on hardware; adjust constants in `config.h` only.
-- [x] Locked to **shots only, no laser**; Settings screen (`STATE_SETTINGS`, joystick click
-  from menu) switches between **Press to fire** (default) and **Hold to fire**
-  (`HOLD_FIRE_INTERVAL_MS` in `config.h`), persisted in NVS (`hold-fire`).
-
-**S8.5 Display and sound.**
-- [x] 1-bit sprite pass (2026-12-11, `engine/include/sprite.h`): solid ship sprite with engine
-  flicker that stays inside the shield halo, chevron/diamond pickup icons, ship-shaped life icons,
-  rotating craters on medium and large rocks, a `W<n>` wave counter on the HUD (the S8.0 wave
-  counter) and a ship flying under the title. Checked in the browser OLED build and `pio run`;
-  not yet seen on the real panel.
-- [x] Flash is 60.6% (`794,353 / 1,310,720` bytes) and static RAM is 14.6% (`47,836 / 327,680`
-  bytes) with Sentinel-lite and Settings included, within the 70% default-partition budget.
-- [ ] HUD fits 128×64: lives, score, chain multiplier and timer underline, wave or boss
-  health bar (verified in `display_test.cpp`; check legibility at arm's length on real panel).
-- [ ] Buzzer: effects only, plus boss sting (`SFX_BOSS_STING`) and lance tell (`SFX_BOSS_TELL`)
-  above `SFX_SHOOT` priority; non-blocking patterns. Verify audibility on real passive buzzer.
-
-**S8.6 Verification.** Tools: ESP32, PlatformIO, serial monitor, host harness.
-- [x] `sh engine/tests/run_host.sh` (strict C17 + UBSan), `cd web && npm run check`, and
-  `pio run` are green.
-- [ ] Flash and play: a full run past wave 5 and the boss, toggle Settings fire mode, pause,
-  game over, initials, power cycle and confirm table + setting persist, a corrupted table loads
-  empty, 10-minute soak with no heap growth or watchdog reset.
-- [x] Update `README.md` (controls, rules) and `docs/SETUP.md` (wiring, flashing, budget).
-
-**S8.7 Make it portable (optional).** Tools: battery, charger board, enclosure.
-- [ ] Power from a LiPo through a charger board; measure runtime. With Wi-Fi left on for
-  entropy the draw is higher: evaluate whether the hardware RNG alone is enough once the
-  radio is off, and keep the "never use a software PRNG" rule if so.
-- [ ] Enclosure, button placement, a power switch, and a photo for the README.
-
-**S8 done when:** the handheld plays a full run including one boss on real hardware,
-host and strict-C17 checks pass, the budgets hold, and the README describes the build.
-
----
-
-## Maintenance and B1 follow-up (before R1)
-
-Architecture review and staged changes: [Modularisation plan](docs/MODULARISATION-PLAN.md).
-Narrower runtime dependencies and explicit C++ contexts/translation units still need M1–M5
-before the LAN protocol is frozen.
-
-- [ ] M5 art tools and M8 shared C++ clean-up: use the retained plans in
-  `git show 213149f:docs/nextSteps-2026-11-19.archive.md`. Keep structural moves separate from behaviour changes;
-  shared `engine/src/asteroid.cpp` and `engine/src/game.cpp` affect both browser and ESP32.
-- [ ] Save the feature work in reviewable commits on `dev`, keeping structural moves and
-  behaviour changes separate where still possible.
-- [ ] New files under `web/assets/` must be added with `git add -f` (the folder is ignored
-  except for a few subfolders) or `build.mjs` fails on a fresh clone with "Required assets
-  missing". The VfxSmith sheets, rocks, Act 2 boss sheets and two UI icons were staged this way
-  on 2026-12-11 but are not committed yet.
-- [ ] Endless upgrade bay (S9): the bay now waits for the boss death to finish, but the engine
-  still starts the next wave 1.2 s after the kill, so a few rocks can enter during a long death
-  before the bay opens. Hold the wave in the engine only together with headless/demo handling
-  for the open bay (an earlier attempt stalled the Home demo and the flawless-pay test).
-- [ ] Verify `.github/workflows/check.yml` on GitHub: Linux LLVM/`wasm-ld`, web checks,
-  engine host tests and conditional PlatformIO build. Workflow authoring is complete;
-  a verified hosted run is not recorded. Fix failures found there.
 
 ---
 
@@ -236,6 +116,12 @@ the page comes from Vercel and connects to the room server at `wss://rooms.<doma
 
 Single authoritative server whose snapshots clients only render; clients never advance the
 simulation themselves. Replays are for desync checks and tests.
+
+- [ ] Complete pre-LAN modularisation ([Modularisation plan](docs/MODULARISATION-PLAN.md) M1–M5,
+  plus M5 art-tool / M8 shared C++ splits in `git show 213149f:docs/nextSteps-2026-11-19.archive.md`)
+  before freezing the LAN protocol.
+- [ ] Record the first hosted `.github/workflows/check.yml` CI pass on GitHub after pushing
+  `dev` / `main` (and verify Linux LLVM/`wasm-ld`, web checks, host tests, and PlatformIO build).
 
 **S3.1 Spike: headless engine under Node.** Tools: Node, `wasm-host.mjs`.
 - [ ] Run `WasmHost` in a Node process with no DOM; loop it at 20 ms ticks with a drift-corrected
@@ -437,7 +323,7 @@ dependencies are added.
 
 | # | Question | Blocks | Proposed |
 | --- | --- | --- | --- |
-| 11 | Portable power and enclosure | S8.7 | Optional; do after the firmware is accepted |
+| 11 | Portable power and enclosure (S8.7) | None (S8 shipped wired) | Optional; defer or build separately |
 | 2 | Allow `ws` as the one runtime dependency, and put the server in `web/server/` | S4 | Yes |
 | 3 | Client-side prediction for the local ship | S4.6 | Decide after measuring LAN latency |
 | 26 | A domain name | W1 (and Clerk production) | Buy one before W1 |

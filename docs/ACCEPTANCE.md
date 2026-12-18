@@ -248,3 +248,17 @@ remain pending. Build, lint, layout detector and automated checks pass.
   `scene-layout.test.mjs`, and new S2 co-op/solo tests in `coop.test.mjs`);
   ESP32 PlatformIO build (`pio run`) passed (RAM 14.5%, Flash 60.2% / 788,997 bytes).
   Note: `web/node_modules` is not installed locally so `prettier`/`eslint` were not run.
+
+## S8 ESP32 handheld release — 2026-12-18
+
+- **Automated checks:** `sh engine/tests/run_host.sh` (strict C17 + UBSan: Sentinel-lite core,
+  windowed scoring, HUD boss bar, Settings NVS persistence, Wave 5 boss lifecycle) passed;
+  `cd web && npm run check` passed (`456/456` tests); `pio run` (`espressif32@6.12.0`,
+  `esp32dev`) built cleanly with RAM `14.6%` (`47,836 / 327,680` B) and Flash `60.6%`
+  (`794,353 / 1,310,720` B).
+- **Rendered checks:** verified `oled-test.wasm` in `web/dev/tools/oled.html` (128×64 SSD1306
+  browser emulator) across Menu, Settings (`Press` and `Hold` without flip-flop), Wave 1
+  Hold-to-fire, Wave 5 Sentinel-lite (open plate, HUD HP bar, dashed lance warning, active lance
+  beam, 3-needle fan), and Pause.
+- **Physical hardware check:** flashed firmware to `ESP32-D0WD-V3` (`/dev/cu.usbserial-120`) and
+  playtested on the physical handheld device; confirmed OK by the user.

@@ -6,7 +6,18 @@ in Settings → About (`web/package.json`, `web/tools/build-info.mjs`).
 
 ## v0.4: the campaign (unreleased)
 
-Built so far: **C1, Act 1 and ship customisations** (`nextSteps.md`). Endless with prestige, achievements and Act 2 follow.
+Built so far: **C1–C4, Act 1 & Act 2, ship customisations, S9 Upgrade Bay, and S8 ESP32 handheld** (`nextSteps.md`). R1 human playtesting and LAN/website follow.
+
+**S8 ESP32 handheld & pre-merge audit (2026-12-18)**
+- Added **Sentinel-lite** every 5th wave (`engine/core/sentinel_lite.c`) with 18×18 1-bit open/closed
+  sprites, HUD boss HP bar, 900 ms dashed lance tell, 3-needle fan, and boss buzzer cues.
+- Added handheld **Settings** screen (joystick click on menu) to toggle **Press** (default) vs
+  **Hold** to fire (`HOLD_FIRE_INTERVAL_MS`), persisted in NVS; kept laser and mute toggle out.
+- Added 128×64 browser SSD1306 hardware emulator (`web/dev/tools/oled.html`), verified visually and
+  playtested on flashed ESP32 hardware.
+- Fixed S9 Combo Window multiplier expiry + `SCENE_CHAIN_MS` + HUD bar clamping, S9 Endless Upgrade
+  Bay wave hold across boss death animations, Home demo `attract_watcher` timer, and CI PlatformIO
+  venv setup.
 
 **Hangar art pass (2026-11-24)**
 - Ship colour is now an accent: hulls are steel with trim in two shades of Cobalt, and the six
