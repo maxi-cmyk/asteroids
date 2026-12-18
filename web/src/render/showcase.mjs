@@ -123,11 +123,68 @@ function ship(ctx, art, { hull, x, y, direction = 0, scale = 1 }, time, reduced)
     );
 }
 
+const WORLD_SKIES = {
+    'storm-giant': [
+        [7, 11, 34],
+        [19, 29, 72],
+        [34, 48, 106],
+    ],
+    'sgr-a': [
+        [3, 2, 8],
+        [10, 5, 26],
+        [22, 12, 46],
+    ],
+    'lava-world': [
+        [18, 6, 24],
+        [36, 12, 36],
+        [61, 21, 44],
+    ],
+};
+
+function ditherSky(width, height, key, ramp) {
+    let canvas = cache.get(key);
+    if (canvas) return canvas;
+    canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d'),
+        image = ctx.createImageData(width, height),
+        d = image.data;
+    for (let y = 0; y < height; y++)
+        for (let x = 0; x < width; x++) {
+            const t = (y / (height - 1)) * (ramp.length - 1),
+                i = Math.min(ramp.length - 2, Math.floor(t));
+            const dither = BAYER[(y & 3) * 4 + (x & 3)] / 16;
+            const c = ramp[t - i > dither ? i + 1 : i];
+            const at = (y * width + x) * 4;
+            d[at] = c[0];
+            d[at + 1] = c[1];
+            d[at + 2] = c[2];
+            d[at + 3] = 255;
+        }
+    ctx.putImageData(image, 0, 0);
+    cache.set(key, canvas);
+    return canvas;
+}
+
 // `ships`: [{ hull, x, y, direction, scale }] with positions in canvas pixels.
-export function drawShowcase(ctx, art, { ships, time = 0, reduced = false, seed = 1 }) {
+export function drawShowcase(
+    ctx,
+    art,
+    { ships, time = 0, reduced = false, seed = 1, world = null, reticle = false },
+) {
     const { width, height } = ctx.canvas;
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(backdrop(width, height, seed), 0, 0);
+    const worldCell = world && art.worlds?.frames?.[world];
+    if (worldCell && WORLD_SKIES[world]) {
+        ctx.drawImage(
+            ditherSky(width, height, `${width}x${height}:${world}`, WORLD_SKIES[world]),
+            0,
+            0,
+        );
+    } else {
+        ctx.drawImage(backdrop(width, height, seed), 0, 0);
+    }
     // Twinkling stars over the sky.
     for (let i = 0; i < Math.round((width * height) / 260); i++) {
         const pulse = reduced
@@ -135,6 +192,38 @@ export function drawShowcase(ctx, art, { ships, time = 0, reduced = false, seed 
             : 0.5 + 0.5 * Math.sin((time / 600) * (0.6 + hash(i + 3)) + hash(i + 4) * 6.28);
         ctx.fillStyle = `rgba(230,220,255,${(0.15 + 0.7 * pulse * pulse).toFixed(2)})`;
         ctx.fillRect(Math.floor(hash(i + 1) * width), Math.floor(hash(i + 2) * height * 0.7), 1, 1);
+    }
+    if (worldCell) {
+        const size = Math.round(
+            height * (world === 'sgr-a' ? 1.45 : world === 'lava-world' ? 1.02 : 1.32),
+        );
+        const wx = Math.round(width * (world === 'sgr-a' ? 0.62 : 0.76) - size / 2);
+        const wy = Math.round(height * 0.52 - size / 2);
+        ctx.drawImage(
+            art.worlds.image,
+            worldCell.x,
+            worldCell.y,
+            worldCell.w,
+            worldCell.h,
+            wx,
+            wy,
+            size,
+            size,
+        );
+    }
+    if (reticle) {
+        const rx = Math.round(width * 0.74),
+            ry = Math.round(height * 0.48),
+            r = Math.round(height * 0.2);
+        ctx.strokeStyle = '#38e0ff';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(rx - r + 0.5, ry - r + 0.5, r * 2, r * 2);
+        ctx.beginPath();
+        ctx.moveTo(rx + 0.5, ry - r - 6);
+        ctx.lineTo(rx + 0.5, ry + r + 6);
+        ctx.moveTo(rx - r - 6, ry + 0.5);
+        ctx.lineTo(rx + r + 6, ry + 0.5);
+        ctx.stroke();
     }
     ships.forEach((s, i) => {
         const bob = reduced ? 0 : Math.sin(time / 700 + i * 2) * 2 * (s.scale || 1);

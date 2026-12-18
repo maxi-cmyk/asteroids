@@ -1,3 +1,4 @@
+import { S } from '../runtime/scene-layout.mjs';
 import { createPreviewRuntime } from '../ship/preview.mjs';
 import { createBossUi } from '../boss/ui.mjs';
 import { setupCalibration } from '../input/calibration.mjs';
@@ -14,11 +15,13 @@ import { createRecordsActions } from '../screens/records/records-actions.mjs';
 import { createSettingsScreen } from '../screens/settings.mjs';
 import { Navigation, routeFromHash } from '../state/navigation.mjs';
 import { createServices } from './bootstrap.mjs';
-import { BossUnlockToast } from './ui/boss-unlock-toast.mjs';
+import { AchievementWatcher } from '../achievements/watcher.mjs';
+import { AchievementToast } from '../achievements/toast.mjs';
 import { CustomSelects } from './ui/custom-selects.mjs';
 import { element } from './ui/dom.mjs';
 import { GameLoop } from './game-loop.mjs';
 import { PracticeRange } from '../screens/practice/practice-range.mjs';
+import { UpgradeBay } from '../screens/play/upgrade-bay.mjs';
 import { MenuLook, furthestWave } from './flow/menu-look.mjs';
 import { HomeBackdrop } from './flow/home-backdrop.mjs';
 import { InputHub } from './input/input-hub.mjs';
@@ -70,11 +73,13 @@ export class App {
         this.homeBackdrop = new HomeBackdrop(this);
         this.menuLook = new MenuLook();
         this.practiceRange = new PracticeRange(this);
+        this.upgradeBay = new UpgradeBay(this);
         this.layout = new Layout(this);
         this.loop = new GameLoop(this);
         this.presenter = new Presenter(this);
         this.settingsController = new SettingsController(this);
-        this.bossUnlocks = new BossUnlockToast(this);
+        this.achievementWatcher = new AchievementWatcher(this.achievements);
+        this.achievementToast = new AchievementToast(this, this.achievementWatcher);
         this.bossUi = createBossUi();
         this.customSelects = new CustomSelects();
 
@@ -168,6 +173,7 @@ export class App {
         return (
             this.navigation?.screen !== 'play' ||
             this.practiceRange?.open ||
+            this.upgradeBay?.open ||
             this.runtime?.state === 'results' ||
             (this.runtime?.coop && this.runtime.state === 'game-over') ||
             this.navigation.pending
@@ -213,6 +219,18 @@ export class App {
         if (!this.runtime.level) return;
         this.#resetForRun();
         this.navigation.restartLevel();
+        this.#showRun();
+    }
+    restartEndless() {
+        if (!this.runtime || this.runtime.level || this.runtime.scene()[S.PRACTICE]) return;
+        const startPrestige = this.runtime.scene()[S.START_PRESTIGE] | 0;
+        this.#resetForRun();
+        if (this.runtime.coop) {
+            const { profiles, friendlyFire } = this.runtime.coop;
+            this.navigation.startCoop({ profiles, friendlyFire, startPrestige });
+        } else {
+            this.navigation.start(false, { startPrestige });
+        }
         this.#showRun();
     }
     #resetForRun() {
@@ -276,10 +294,11 @@ export class App {
         }
     }
     async #loadEngine() {
+        // Art loads alongside the engine download so menu previews fill in as early as possible.
+        const artLoad = loadArt().then((art) => (this.gameArt = art));
         const response = await fetch('./game.wasm');
         if (!response.ok) throw new Error(`Game download failed (${response.status})`);
-        const art = (this.gameArt = await loadArt()),
-            bytes = await response.arrayBuffer();
+        const [art, bytes] = await Promise.all([artLoad, response.arrayBuffer()]);
         this.renderer = new PixelRenderer(this.canvas, art);
         this.demo = await createDemo(bytes, new PixelRenderer(element('homeDemo'), art));
         element('watchDemo').disabled = false;

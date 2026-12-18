@@ -13,16 +13,19 @@ export function installActions(app) {
     // Practice opens the drill list (nextSteps.md H3); Help's button starts the last drill.
     on('practice', () => {
         if (app.consumeDemo()) return;
+        app.modeScreen.rememberMode('practice');
         app.router.navigate('drills');
     });
     // Play: Campaign opens the level select; Endless opens the starting-prestige picker, which
     // launches at once (one pilot) or goes through the lobby (two).
     on('campaignPlay', () => {
         if (app.consumeDemo()) return;
+        app.modeScreen.rememberMode('campaign');
         app.router.navigate('levels');
     });
     on('endlessPlay', () => {
         if (!app.modeScreen.endlessOpen() || app.consumeDemo()) return;
+        app.modeScreen.rememberMode('endless');
         app.endlessPicker.open();
     });
     on('pilotsOne', () => app.modeScreen.setPilots(1));
@@ -38,7 +41,7 @@ export function installActions(app) {
         app.controls.clear();
         nav().request('levels');
     });
-    on('restartLevel', () => app.restartLevel());
+    on('restartLevel', () => (app.runtime.level ? app.restartLevel() : app.restartEndless()));
     // Help's "Watch a flight": the demo plays on Home, so go there first.
     on('watchDemo', () => {
         if (app.consumeDemo()) return;

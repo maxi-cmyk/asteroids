@@ -10,6 +10,20 @@ export const hash = (n) => {
 };
 export const ease = (t) => 1 - (1 - t) ** 2;
 
+// Draws sprite-sheet frame `pos` (fractional) as a blend of its two neighbouring cells, so an
+// 8-frame sheet plays smoothly at 60 fps. Each cell is fully opaque for the middle of its span
+// and fades only at the ends, so shared pixels never dim. Returns false if a cell is missing.
+export function drawFrames(px, prefix, pos, count, x, y, alpha = 1, loop = false) {
+    const f = Math.floor(pos),
+        frac = pos - f,
+        a = f % count,
+        b = loop ? (f + 1) % count : Math.min(count - 1, f + 1);
+    if (!px.art?.sprites?.[`${prefix}-${a}`]) return false;
+    px.sprite(`${prefix}-${a}`, x, y, 1, alpha * Math.min(1, 2 * (1 - frac)));
+    if (b !== a && frac > 0) px.sprite(`${prefix}-${b}`, x, y, 1, alpha * Math.min(1, 2 * frac));
+    return true;
+}
+
 export const SMALL_BLAST_MS = 380;
 export const BOSS_BLAST_MS = 2000;
 
@@ -174,7 +188,15 @@ export function bossBlast(
     ctx,
     effect,
     time,
-    { width, height, reduced = false, sprite = () => {}, chunks = [], scale = 1 } = {},
+    {
+        width,
+        height,
+        reduced = false,
+        noFlash = false,
+        sprite = () => {},
+        chunks = [],
+        scale = 1,
+    } = {},
 ) {
     const age = time - effect.time,
         t = age / BOSS_BLAST_MS;
@@ -272,7 +294,7 @@ export function bossBlast(
             1,
         );
     }
-    if (!reduced && age < 130) {
+    if (!reduced && !noFlash && age < 130) {
         ctx.fillStyle = `rgba(255,248,230,${(0.55 * (1 - age / 130)).toFixed(2)})`;
         ctx.fillRect(0, 0, width, height);
     }

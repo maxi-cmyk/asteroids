@@ -2,10 +2,13 @@
 #include <Preferences.h>
 
 static const char *TABLE_KEY = "scores-v3";
+static const char *HOLD_FIRE_KEY = "hold-fire";
 static ScoreTable score_table = {};
+static bool hold_to_fire_enabled = false;
 
 void highscore_init() {
     score_table = {};
+    hold_to_fire_enabled = false;
     Preferences preferences = {};
     if (!preferences.begin("asteroids", true)) {
         return;
@@ -16,6 +19,7 @@ void highscore_init() {
                    == sizeof(record)) {
         score_decode(&score_table, record);
     }
+    hold_to_fire_enabled = preferences.getBool(HOLD_FIRE_KEY, false);
     preferences.end();
 }
 
@@ -57,4 +61,21 @@ int highscore_record(uint32_t score, const char *initials) {
     }
     score_table = candidate;
     return rank;
+}
+
+bool settings_hold_to_fire() {
+    return hold_to_fire_enabled;
+}
+
+void settings_set_hold_to_fire(bool enabled) {
+    if (hold_to_fire_enabled == enabled) {
+        return;
+    }
+    hold_to_fire_enabled = enabled;
+    Preferences preferences = {};
+    if (!preferences.begin("asteroids", false)) {
+        return;
+    }
+    preferences.putBool(HOLD_FIRE_KEY, enabled);
+    preferences.end();
 }

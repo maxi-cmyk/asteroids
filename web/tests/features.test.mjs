@@ -106,9 +106,10 @@ test('keyboard and gamepad remaps drive actual actions, with reserved navigation
     assert(c.sample(null).laser);
     c.keyUp('KeyX');
     c.keyDown('KeyV');
+    assert(c.sample(null).shield);
     assert(!c.sample(null).shield);
     c.keyUp('KeyV');
-    assert(c.sample(null).shield);
+    assert(!c.sample(null).shield);
     c.keyDown('KeyB');
     assert(c.sample(null).pause);
     assert(!c.sample(null).pause);
@@ -150,7 +151,9 @@ test('deadzone removes drift and aim response changes turning speed without slow
     fast.sample(null);
     slow.aimAt(0, 10);
     fast.aimAt(0, 10);
-    assert(slow.sample(null).aimY < fast.sample(null).aimY);
+    const fastOut = fast.sample(null);
+    assert(slow.sample(null).aimY < fastOut.aimY);
+    assert(Math.abs(fastOut.aimY - 1) < 1e-6);
 });
 
 test('practice offers replenishing targets and shields, unlimited lives, and no leaderboard writes', async () => {

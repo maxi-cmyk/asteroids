@@ -4,7 +4,7 @@
 import { pixelGlow as glow } from '../../../../../src/render/fx.mjs';
 import { SIGN_RIM } from '../../../../../src/boss/act1/bosses/zodiarch/ring.mjs';
 import { SIGN_KEY } from '../../../../../src/boss/scene.mjs';
-import { flash, rgb, art, lerp, PILOT } from './kit.mjs';
+import { rgb, art, lerp, PILOT } from './kit.mjs';
 
 // The strike frame, transformed, with its glow and edge; `clip` limits it to a polygon.
 export function figure(

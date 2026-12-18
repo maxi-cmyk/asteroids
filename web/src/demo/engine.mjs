@@ -57,6 +57,7 @@ export async function createDemo(bytes, renderer, { random } = {}) {
             if (!active) return;
             switch (runtime.state) {
                 case 'playing':
+                    if (!renderer?.observer?.finale) api.web_upgrade_close?.();
                     tick(pilot.decide(runtime.scene()));
                     break;
                 case 'death':

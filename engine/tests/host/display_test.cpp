@@ -35,10 +35,26 @@ static void test_failed_allocation_is_reported_distinctly() {
     display_get().begin_result = true;
 }
 
+static void test_hud_boss_bar_replaces_wave_label() {
+    Wire = TwoWire();
+    assert(display_init());
+    display_get().outline_calls = 0;
+    display_get().fill_calls = 0;
+    display_hud(3, 1200, 2, 1500, 5, 0, 0);
+    assert(display_get().outline_calls == 0);
+    assert(display_get().fill_calls == 0);
+
+    display_hud(3, 1200, 2, 1500, 5, 9, 18);
+    assert(display_get().outline_calls == 1);
+    assert(display_get().fill_calls == 1);
+    assert(display_get().fill_width == 11);
+}
+
 int main() {
     test_transfer_clock_reaches_the_driver();
     test_ack_and_allocation_give_ok();
     test_missing_display_is_a_nack_not_an_allocation_failure();
     test_failed_allocation_is_reported_distinctly();
+    test_hud_boss_bar_replaces_wave_label();
     return 0;
 }

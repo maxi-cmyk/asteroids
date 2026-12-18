@@ -283,7 +283,7 @@ class CoopScreen {
             const upg = [];
             if (p.scene[S.UPG_WINGMEN] > 0) upg.push(`W×${p.scene[S.UPG_WINGMEN] | 0}`);
             if (p.scene[S.UPG_OVERCLOCK] > 0) upg.push(`OC×${p.scene[S.UPG_OVERCLOCK] | 0}`);
-            if (p.scene[S.UPG_ANCHOR] > 0) upg.push('⚓');
+            if (p.scene[S.UPG_ANCHOR] > 0) upg.push('ANCHOR');
             const upgSuffix = upg.length ? ` · ${upg.join(' ')}` : '';
             const text = `P${i + 1} · ${p.lives} LIVES${status}${upgSuffix}\n${p.score} · ×${p.multiplier}\n${SECONDARIES[p.scene[S.SECONDARY_TYPE] || 0].name.toUpperCase()} ${p.charging ? 'CHARGING' : p.laserMs ? `${(p.laserMs / 1000).toFixed(1)}s` : 'READY'} · SHIELD ${p.shield}\nMULTI ${(p.multishotMs / 1000).toFixed(1)}s · 2× ${(p.stats.doubleFireMs / 1000).toFixed(1)}s`;
             setText(element('coopHud' + i), text);

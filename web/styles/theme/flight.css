@@ -67,19 +67,17 @@
     gap: 0;
     min-height: 0;
     margin: 0;
-    padding: 12px 12px 10px;
+    padding: 12px 12px 14px;
     border: 0;
-    border-top: 2px solid var(--accent-cyan);
-    border-bottom: 2px solid var(--border-default);
-    border-radius: 0;
-    background: var(--bg-surface);
-    box-shadow: var(--shadow-panel);
+    clip-path: var(--px-cut);
+    background: var(--px-scan), var(--bg-surface);
+    box-shadow: var(--px-bevel-cyan);
     color: var(--ink-primary);
     text-align: center;
     transition:
         color var(--dur-ui) var(--ease-ui),
         background-color var(--dur-ui) var(--ease-ui),
-        border-color var(--dur-ui) var(--ease-ui),
+        box-shadow var(--dur-ui) var(--ease-ui),
         transform var(--dur-ui) var(--ease-ui);
 }
 
@@ -90,6 +88,10 @@
     height: auto;
     aspect-ratio: 16 / 9;
     image-rendering: pixelated;
+    clip-path: var(--px-cut);
+    box-shadow:
+        inset 2px 2px 0 #1c316e,
+        inset -2px -2px 0 #02010c;
     background: rgba(5, 4, 26, 0.72);
 }
 
@@ -104,6 +106,17 @@
     font-size: clamp(36px, 5.5vh, 52px);
     font-weight: 400;
     line-height: 1;
+}
+
+.mode-options .mode-card[data-continue='true']::after {
+    content: 'Continue';
+    margin-top: 2px;
+    font-family: var(--font-display);
+    font-size: var(--text-label);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-cyan);
+    text-shadow: none;
 }
 
 /* Pixel-art ship cursor next to the selected mode label */
@@ -124,14 +137,13 @@
         transform var(--dur-ui) var(--ease-ui);
 }
 
-/* Picked card: gold top/bottom scan-rules, lifted translucent indigo well, gold label + ship cursor */
+/* Picked card: Variant A amber stepped bevel, lifted indigo well, gold label + ship cursor */
 .mode-options .mode-card:is(:hover, :focus):not(:disabled):not([aria-disabled='true']),
 .mode-options:not(:has(.mode-card:is(:hover, :focus):not(:disabled):not([aria-disabled='true'])))
     .mode-card.primary {
     outline: 0;
-    background: rgba(27, 20, 80, 0.82);
-    border-top-color: var(--accent-amber);
-    border-bottom-color: var(--accent-amber);
+    background: var(--px-scan), rgba(24, 18, 76, 0.88);
+    box-shadow: var(--px-bevel-amber);
     color: var(--accent-amber);
     text-shadow: 0 2px 0 #020110;
     transform: translateY(-4px);
@@ -199,7 +211,7 @@
     border-bottom-color: var(--accent-amber);
 }
 
-/* The ship chip: borderless cyan scan-rule pane */
+/* The ship chip: Variant A stepped pixel pane */
 #modeHangar {
     grid-column: 3;
     display: grid;
@@ -207,17 +219,16 @@
     align-items: center;
     gap: 0 18px;
     padding: 10px 20px 10px 14px;
-    background: var(--bg-surface);
-    border-top: 2px solid var(--accent-cyan);
-    border-bottom: 2px solid var(--border-default);
-    box-shadow: var(--shadow-panel);
+    clip-path: var(--px-cut);
+    background: var(--px-scan), var(--bg-surface);
+    box-shadow: var(--px-bevel-cyan);
     color: var(--ink-primary);
     text-align: left;
     text-shadow: none;
     transition:
         color var(--dur-ui) var(--ease-ui),
         background-color var(--dur-ui) var(--ease-ui),
-        border-color var(--dur-ui) var(--ease-ui),
+        box-shadow var(--dur-ui) var(--ease-ui),
         transform var(--dur-ui) var(--ease-ui);
 }
 
@@ -261,9 +272,8 @@
 
 #modeHangar:is(:hover, :focus) {
     outline: 0;
-    background: rgba(27, 20, 80, 0.85);
-    border-top-color: var(--accent-amber);
-    border-bottom-color: var(--accent-amber);
+    background: var(--px-scan), rgba(27, 20, 80, 0.88);
+    box-shadow: var(--px-bevel-amber);
     color: var(--accent-amber);
     transform: translateY(-2px);
 }
@@ -558,17 +568,16 @@
         0 0 0 6px var(--ink-locked);
 }
 
-/* Campaign bottom bar: borderless cyan scan-rule pane */
+/* Campaign bottom bar: Variant A stepped pixel pane */
 .level-detail {
     display: grid;
     grid-template-columns: auto 1fr auto;
     align-items: center;
     gap: 20px;
     padding: 12px 24px 12px 14px;
-    background: var(--bg-surface);
-    border-top: 2px solid var(--accent-cyan);
-    border-bottom: 2px solid var(--border-default);
-    box-shadow: var(--shadow-panel);
+    clip-path: var(--px-cut);
+    background: var(--px-scan), var(--bg-surface);
+    box-shadow: var(--px-bevel-cyan);
 }
 
 #levelDetailBoss {
@@ -611,8 +620,11 @@
     padding: 8px 28px 6px;
     font-size: var(--text-section);
     line-height: 1;
+    clip-path: var(--px-cut);
     background: var(--accent-amber);
-    border-bottom: 2px solid var(--accent-amber);
+    box-shadow:
+        inset 2px 2px 0 #fff0b8,
+        inset -2px -2px 0 #9e6b18;
     color: var(--accent-amber-ink);
     text-shadow: none;
 }

@@ -149,10 +149,25 @@ export class SpawnWarningLayer {
     draw({ ctx, px, scene, time }) {
         if (scene[S.SPAWN_WARNING]) {
             const y = Math.round(scene[S.SPAWN_Y]);
-            ctx.fillStyle = scene[S.PENDING_FAST] ? COLOUR.hot : COLOUR.amber;
-            if (scene[S.PENDING_FAST])
-                px.text('FAST', WIDTH - 8, Math.max(0, y - 14), COLOUR.hot, 1, 'right');
-            for (let i = 0; i < 4; i++) ctx.fillRect(WIDTH - 2 - i, y - i, 1, i * 2 + 1);
+            const fast = !!scene[S.PENDING_FAST];
+            const pulse = Math.floor(time / 100) % 2 === 0;
+            const tone = fast
+                ? pulse
+                    ? COLOUR.ink
+                    : COLOUR.hot
+                : pulse
+                  ? COLOUR.ink
+                  : COLOUR.amber;
+            if (fast) px.text('FAST', WIDTH - 16, Math.max(2, y - 14), COLOUR.hot, 1, 'right');
+            // Pillar 2: Animated lock-on chevron bracket + sightline tick
+            px.box(WIDTH - 13, y - 6, 11, 13, fast ? COLOUR.hot : COLOUR.amber);
+            ctx.fillStyle = tone;
+            for (let i = 0; i < 4; i++) {
+                ctx.fillRect(WIDTH - 9 + i, y - i, 1, 1);
+                ctx.fillRect(WIDTH - 9 + i, y + i, 1, 1);
+            }
+            ctx.fillStyle = fast ? 'rgba(255,96,120,0.55)' : 'rgba(255,202,92,0.45)';
+            ctx.fillRect(WIDTH - 28, y, 13, 1);
         }
         const { at, stride, count } = BLOCKS.ROCK_WARNS;
         for (let i = 0; i < count; i++) {

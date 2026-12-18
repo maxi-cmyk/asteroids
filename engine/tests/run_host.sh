@@ -16,7 +16,7 @@ if [ "$(uname)" = Darwin ]; then
     export CC="${CC:-$(xcrun --find clang)}"
     export CXX="${CXX:-$(xcrun --find clang++)}"
 fi
-for module in scoring difficulty score_table; do
+for module in scoring difficulty score_table sentinel_lite; do
     "${CC:-cc}" -std=c17 -pedantic -Wall -Wextra -Werror \
         -fsanitize="$sanitizers" -Iengine/include -c "engine/core/$module.c" \
         -o "$artifact/$module.o"

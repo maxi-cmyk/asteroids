@@ -15,11 +15,13 @@ export class GameLoop {
         this.previousTime = null;
         this.accumulator = 0;
         this.vignetteFrame = -1;
+        this.hitStopUntil = 0;
     }
     // A screen change must not carry a stale tick backlog into the next screen.
     resetTiming() {
         this.accumulator = 0;
         this.previousTime = null;
+        this.hitStopUntil = 0;
     }
     start() {
         requestAnimationFrame(this.frame);
@@ -113,6 +115,10 @@ export class GameLoop {
         }
         this.advance(now, pad);
         app.draw();
+        const stopMs = app.renderer?.observer?.consumeHitStop?.() || 0;
+        if (stopMs > 0 && !app.renderer?.reduced) {
+            this.hitStopUntil = Math.max(this.hitStopUntil, now + stopMs);
+        }
     };
     // Advances the simulation in exact 20 ms ticks.
     advance(now, pad) {
@@ -120,12 +126,17 @@ export class GameLoop {
             { navigation, runtime, session } = app;
         const delta = this.previousTime === null ? 0 : now - this.previousTime;
         this.previousTime = now;
+        if (now < this.hitStopUntil) {
+            this.accumulator = 0;
+            return;
+        }
         this.accumulator += delta > 100 ? 0 : delta;
         while (this.accumulator >= TICK_MS) {
             if (
                 (!navigation.shouldStep && !app.demo?.active) ||
                 element('navigationDecision').open ||
-                app.practiceRange.open
+                app.practiceRange.open ||
+                app.upgradeBay?.sync()
             ) {
                 this.accumulator = 0;
                 break;

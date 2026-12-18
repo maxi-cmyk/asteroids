@@ -3,6 +3,22 @@ import { element, setAttr } from '../app/ui/dom.mjs';
 import { hullById, hullIcon } from '../state/hangar.mjs';
 import { drawShowcase } from '../render/showcase.mjs';
 
+const LAST_MODE_KEY = 'asteroids.lastMode';
+const MODE_CARDS = {
+    campaign: 'campaignPlay',
+    endless: 'endlessPlay',
+    practice: 'practice',
+};
+
+function readLastMode() {
+    try {
+        const value = localStorage.getItem(LAST_MODE_KEY);
+        return value && Object.hasOwn(MODE_CARDS, value) ? value : null;
+    } catch {
+        return null;
+    }
+}
+
 // The Play screen (nextSteps.md C1): Campaign, Endless (locked until Act 1 is done) and Practice,
 // with one switch for one or two pilots. The cards preview the hulls you will actually fly: the
 // active profile's hull alone, or both profiles side by side.
@@ -12,6 +28,7 @@ export function createModeScreen({ getArt, store, activeProfile, reduced, getCam
         practice = element('modeArtPractice').getContext('2d');
     const chip = element('modeHull').getContext('2d');
     let pilots = 1;
+    let lastMode = readLastMode();
     const ship = (slot, width, height, x, y) => ({
         hull: store.profiles[slot],
         x: Math.round(width * x),
@@ -30,6 +47,15 @@ export function createModeScreen({ getArt, store, activeProfile, reduced, getCam
         setPilots(count) {
             pilots = count === 2 ? 2 : 1;
             this.render();
+        },
+        rememberMode(mode) {
+            if (!Object.hasOwn(MODE_CARDS, mode)) return;
+            lastMode = mode;
+            try {
+                localStorage.setItem(LAST_MODE_KEY, mode);
+            } catch {
+                // Storage may be unavailable in private browsing.
+            }
         },
         // Endless starts from the highest prestige every pilot on board has unlocked.
         startPrestige() {
@@ -54,6 +80,17 @@ export function createModeScreen({ getArt, store, activeProfile, reduced, getCam
                 'aria-label',
                 open ? 'Endless' : 'Endless, locked: finish Act 1 to unlock',
             );
+            const activeMode =
+                lastMode === 'endless' && open
+                    ? 'endless'
+                    : lastMode === 'practice'
+                      ? 'practice'
+                      : 'campaign';
+            for (const [mode, id] of Object.entries(MODE_CARDS)) {
+                const card = element(id);
+                card.classList.toggle('primary', mode === activeMode);
+                setAttr(card, 'data-continue', String(lastMode === mode && mode === activeMode));
+            }
             const hull = store.profiles[activeProfile()],
                 art = getArt(),
                 cell = art?.sprites[hullIcon(hull)];
@@ -82,18 +119,22 @@ export function createModeScreen({ getArt, store, activeProfile, reduced, getCam
                 time,
                 reduced: still,
                 seed: 3,
+                world: 'storm-giant',
             });
             drawShowcase(endless, art, {
                 ships: ships(width, height),
                 time,
                 reduced: still,
                 seed: 4,
+                world: 'sgr-a',
             });
             drawShowcase(practice, art, {
-                ships: [ship(activeProfile(), width, height, 0.4, 0.55)],
+                ships: [ship(activeProfile(), width, height, 0.34, 0.52)],
                 time,
                 reduced: still,
                 seed: 5,
+                world: 'lava-world',
+                reticle: true,
             });
         },
     };

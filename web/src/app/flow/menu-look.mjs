@@ -33,9 +33,12 @@ export const lookTrack = (region) => (region < 0 ? 'cycle' : REGIONS[region].id)
 
 // Applies a look to the page: a still of the region (built once per region) as
 // --menu-backdrop, a veil of the region's colour as --menu-veil, and body[data-look].
+const HANGAR_REGION = REGIONS.findIndex((region) => region.id === 'rift');
+
 export class MenuLook {
     constructor() {
         this.applied = null;
+        this.hangarApplied = false;
         this.stills = new Map();
         this.backgrounds = null;
     }
@@ -54,9 +57,16 @@ export class MenuLook {
     }
     // Cheap when nothing changed: called every frame.
     sync(region, worlds) {
+        const root = document.documentElement.style;
+        if (worlds && !this.hangarApplied && HANGAR_REGION >= 0) {
+            const hangarUrl = this.#still(HANGAR_REGION, worlds);
+            if (hangarUrl) {
+                root.setProperty('--hangar-backdrop', `url("${hangarUrl}")`);
+                this.hangarApplied = true;
+            }
+        }
         const key = `${region}:${!!worlds}`;
         if (key === this.applied) return;
-        const root = document.documentElement.style;
         const url = region >= 0 ? this.#still(region, worlds) : null;
         if (region >= 0 && !url) return; // art not loaded yet; try again next frame
         this.applied = key;

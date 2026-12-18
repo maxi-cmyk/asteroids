@@ -24,7 +24,7 @@ export const STAR_NAMES = Object.freeze([
 // Par time per level, in seconds: the scripted pilot's time for that level times 1.5, rounded
 // to five seconds (`node tests/level-baseline.mjs`, results in web/COMBAT.md). Tuned after the
 // playtest.
-export const PAR_SECONDS = Object.freeze([75, 90, 85, 110, 95, 115, 155, 195, 120, 125, 130, 160]);
+export const PAR_SECONDS = Object.freeze([75, 90, 85, 110, 95, 115, 155, 195, 120, 125, 130, 125]);
 
 // Level n covers waves 5n-4 to 5n of its region (1-6 Act 1, 7-12 Act 2): its mini-boss is on
 // wave 3 of the level and its boss on wave 5.

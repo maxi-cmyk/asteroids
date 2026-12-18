@@ -33,7 +33,15 @@ static void scene_core(float *scene) {
     scene[SCENE_SHIELD] = ship.effects.shield;
     scene[SCENE_SCORE] = score;
     scene[SCENE_MULTIPLIER] = scoring_multiplier();
+#ifdef WEB_HD
+    scene[SCENE_CHAIN_MS] = score_chain_left_window(
+            &score_state,
+            game_ms,
+            upgrade_chain_window(
+                    coop_active ? coop_owner : 0u, SCORE_CHAIN_WINDOW_MS));
+#else
     scene[SCENE_CHAIN_MS] = scoring_chain_left(game_ms);
+#endif
     scene[SCENE_WAVE] = wave_number;
     scene[SCENE_PENDING_ROCKS] = pending_asteroids;
     scene[SCENE_SPAWN_Y] = pending_spawn_y;

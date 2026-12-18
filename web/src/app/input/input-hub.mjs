@@ -29,14 +29,35 @@ export class InputHub {
     findController() {
         return this.app.session.findPad();
     }
+    rumble(strong = 0.6, weak = 0.4, duration = 180) {
+        if (
+            typeof matchMedia === 'function' &&
+            matchMedia('(prefers-reduced-motion: reduce)').matches
+        )
+            return;
+        for (const pad of this.connectedPads()) {
+            try {
+                pad?.vibrationActuator?.playEffect?.('dual-rumble', {
+                    duration,
+                    strongMagnitude: strong,
+                    weakMagnitude: weak,
+                });
+            } catch {
+                // Ignore unsupported browsers/controllers.
+            }
+        }
+    }
     // Anything pressed on any device (the player must let go before gameplay resumes).
     held(pad) {
         // A key whose release was swallowed (a native dropdown takes the keyup of the Enter
         // that picks an option) would hold gameplay off for good. A key really held down
         // keeps auto-repeating, so one with no keydown for 800 ms is let go; if it is still
         // down, its next repeat puts it back.
-        if (this.physicalKeys.size && performance.now() - this.lastKeyAt > 800)
+        if (this.physicalKeys.size && performance.now() - this.lastKeyAt > 800) {
             this.physicalKeys.clear();
+            // Gameplay keeps its own key set; without this a swallowed Enter fires forever.
+            this.app.session?.keyboardControls()?.keys.clear();
+        }
         return (
             this.physicalKeys.size ||
             this.pointerButtons.size ||
@@ -127,6 +148,7 @@ export class InputHub {
             const { runtime, navigation } = app;
             if (
                 !runtime ||
+                !navigation ||
                 app.loop.suspended ||
                 navigation.screen !== 'play' ||
                 runtime.state === 'results' ||

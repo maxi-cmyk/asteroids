@@ -6,6 +6,7 @@
 class Preferences {
     public:
     inline static std::map<std::string, uint32_t> values = {};
+    inline static std::map<std::string, bool> bool_values = {};
     inline static int writes = 0;
     inline static bool fail_begin = false;
     inline static bool fail_write = false;
@@ -49,5 +50,21 @@ class Preferences {
     void putUInt(const char *key, uint32_t value) {
         values[key] = value;
         ++writes;
+    }
+
+    bool getBool(const char *key, bool fallback) {
+        if (!fail_read && bool_values.count(key)) {
+            return bool_values[key];
+        }
+        return fallback;
+    }
+
+    bool putBool(const char *key, bool value) {
+        ++writes;
+        if (fail_write) {
+            return false;
+        }
+        bool_values[key] = value;
+        return true;
     }
 };

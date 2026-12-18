@@ -63,5 +63,6 @@ jobs:
       - name: ESP32 build
         if: steps.firmware.outputs.build == 'true'
         run: |
-          pip install platformio
-          pio run
+          python3 -m venv ~/.pio-venv
+          ~/.pio-venv/bin/pip install platformio
+          ~/.pio-venv/bin/pio run

@@ -17,6 +17,56 @@
     opacity: 0;
     transform: translateY(-6px);
 }
+@keyframes boss-warning-blink {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.35;
+    }
+}
+.boss-intro::before {
+    content: 'WARNING';
+    padding: 2px 14px;
+    font-family: var(--font-display);
+    font-size: clamp(14px, 2cqw, 22px);
+    letter-spacing: 0.28em;
+    color: var(--ink-primary);
+    background: var(--accent-magenta);
+    clip-path: var(--px-cut);
+    animation: boss-warning-blink 0.36s steps(2, end) infinite;
+}
+.boss-bar.hit .boss-track i {
+    filter: brightness(2.2);
+}
+@keyframes boss-chip-fall {
+    0% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+}
+.boss-track .boss-chip {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    background: var(--accent-amber);
+    pointer-events: none;
+    animation: boss-chip-fall 0.36s ease-in forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+    .boss-intro::before,
+    .boss-track .boss-chip {
+        animation: none;
+    }
+    .boss-track .boss-chip {
+        display: none;
+    }
+}
 .boss-intro b {
     font-family: var(--font-display);
     font-weight: 400;
@@ -165,35 +215,34 @@
 .practice-drawer .boss-picker label:first-child {
     grid-column: 1 / -1;
 }
-#resultBosses {
-    margin: 4px 0 0;
-    font-family: var(--font-display);
-    font-size: clamp(15px, 1.9cqw, 22px);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: #ffc88a;
-}
-#resultBosses[hidden] {
-    display: none;
-}
 
-/* ---- Unlock toast and locked hulls ------------------------------------------- */
+/* ---- Unlock / achievement toast and locked hulls ------------------------------ */
 .unlock-toast {
     position: absolute;
-    left: 50%;
-    bottom: 14%;
-    z-index: 5;
-    transform: translateX(-50%);
-    padding: 6px 16px;
+    top: 44px;
+    right: 16px;
+    z-index: 6;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
     font-family: var(--font-display);
-    font-size: clamp(16px, 2.2cqw, 26px);
-    letter-spacing: 0.16em;
+    font-size: var(--text-label);
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #ffe9c4;
-    background: #1a0c3ae6;
-    border: 2px solid #be96e6;
+    color: var(--accent-amber);
+    background: var(--bg-surface);
+    clip-path: var(--px-cut);
+    box-shadow: var(--px-bevel-amber);
     pointer-events: none;
-    animation: result-rise 0.3s ease-out both;
+}
+.unlock-toast[data-kind='achievement']::before {
+    content: '';
+    width: 16px;
+    height: 16px;
+    flex: none;
+    background: url('../../assets/ui/achievements.png') 0 0 / 112px 16px no-repeat;
+    image-rendering: pixelated;
 }
 .unlock-toast[hidden] {
     display: none;

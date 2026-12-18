@@ -25,6 +25,7 @@ export class SettingsController {
         if (app.renderer) {
             app.renderer.shake = settings.shake;
             app.renderer.aimMarker = settings.aimMarker;
+            app.renderer.noFlash = settings.reduceFlashing;
             app.renderer.backgrounds.motion = settings.backgroundMotion;
             app.renderer.backgrounds.brightness = settings.backgroundBrightness;
         }

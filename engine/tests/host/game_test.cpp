@@ -33,6 +33,8 @@ int main() {
     test_bullet_capacity();
     test_spawn_warning();
     test_input_movement_and_firing();
+    test_settings_fire_mode();
+    test_wave5_sentinel_boss();
     set_state(STATE_MENU);
 
     // Exercise a continuous session: fire, pause, die, retry, and save.

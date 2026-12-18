@@ -15,7 +15,7 @@
 static const BossOps OPS_ARBITER = {
         ARB_RAIL_X,
         156,
-        5,
+        3,
         3,
         {65, 35},
         {720, 540, 400},

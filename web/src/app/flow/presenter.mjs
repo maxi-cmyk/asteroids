@@ -31,6 +31,10 @@ export class Presenter {
         this.app = app;
         this.hud = Object.fromEntries(HUD_IDS.map((id) => [id, element(id)]));
         this.lastState = '';
+        this.lastLives = -1;
+        this.lastMult = 1;
+        this.lifeLostTimer = 0;
+        this.comboPopTimer = 0;
         this.music = new MusicDirector();
         // Opening How to play ends its first-run highlight for this visit.
         this.helpSeen = false;
@@ -49,7 +53,26 @@ export class Presenter {
                 .map((profile) => app.hangarStore.paints?.[profile] || 'cobalt');
             app.renderer.renderIfChanged(scene, session.players());
         } else app.renderer?.gate.invalidate();
-        app.bossUnlocks.track(scene);
+        if (
+            navigation.screen === 'play' &&
+            ['playing', 'countdown', 'death'].includes(runtime.state)
+        ) {
+            app.achievementToast.observeTick(scene);
+            const shipAlive = !!scene[S.SHIP_ALIVE];
+            const bossActive = !!scene[S.BOSS_ACTIVE];
+            if (this.wasShipAlive && !shipAlive) app.input.rumble(0.75, 0.5, 180);
+            else if (this.wasBossActive && !bossActive && scene[S.STATE] === 2)
+                app.input.rumble(0.9, 0.7, 260);
+            this.wasShipAlive = shipAlive;
+            this.wasBossActive = bossActive;
+        } else {
+            this.wasShipAlive = false;
+            this.wasBossActive = false;
+        }
+        if (navigation.screen === 'help' && scene[S.BOSS_ACTIVE])
+            app.achievementToast.observeMeta('mid_boss_scholar');
+        if (app.demo?.active && (app.demo.scene()?.[S.GAME_MS] || 0) >= 120_000)
+            app.achievementToast.observeMeta('attract_watcher');
         app.bossUi.render(
             scene,
             navigation.screen === 'play' &&
@@ -78,6 +101,32 @@ export class Presenter {
             'data-pulse',
             String(scene[S.COLLECT_CUE_MS] > 0 && scene[S.COLLECT_KIND] === 3),
         );
+        setAttr(
+            this.hud.lives,
+            'data-low-life',
+            String(scene[S.LIVES] === 1 && !scene[S.PRACTICE] && scene[S.STATE] === 2),
+        );
+        const activeRun = scene[S.STATE] === 2 || scene[S.STATE] === 4;
+        const curLives = scene[S.LIVES] | 0;
+        const curMult = scene[S.MULTIPLIER] | 0;
+        if (activeRun && this.lastLives > 0 && curLives < this.lastLives && this.hud.lives) {
+            this.hud.lives.dataset.lost = 'true';
+            clearTimeout(this.lifeLostTimer);
+            this.lifeLostTimer = setTimeout(() => {
+                if (this.hud.lives) this.hud.lives.dataset.lost = 'false';
+            }, 420);
+        }
+        if (activeRun && curMult > this.lastMult && curMult >= 2 && this.hud.multiplier) {
+            this.hud.multiplier.dataset.pop = 'false';
+            void this.hud.multiplier.offsetWidth;
+            this.hud.multiplier.dataset.pop = 'true';
+            clearTimeout(this.comboPopTimer);
+            this.comboPopTimer = setTimeout(() => {
+                if (this.hud.multiplier) this.hud.multiplier.dataset.pop = 'false';
+            }, 340);
+        }
+        this.lastLives = activeRun ? curLives : -1;
+        this.lastMult = activeRun ? curMult : 1;
         renderPractice({
             scene,
             navigation,
@@ -98,8 +147,10 @@ export class Presenter {
                 resetProfile: app.recordsActions.profile,
                 disarmRecordsReset: app.recordsActions.disarmRecordsReset,
                 bossArt: app.renderer?.bossArt,
+                achievements: app.achievements,
                 update,
             });
+        if (showResults) app.achievementToast.observeResult(result);
         renderResultsScreen({
             results: element('runSummary'),
             showResults,
@@ -109,6 +160,7 @@ export class Presenter {
             scene,
             update,
             fightLogCount: runtime.fightLog.enabled ? runtime.fightLog.count : 0,
+            achievementsEarned: app.achievementWatcher.runEarned,
         });
         renderPlayHud({ hud: this.hud, scene, update });
         const nextState = renderPlayChrome({
@@ -141,7 +193,15 @@ export class Presenter {
         // A controller press may unlock audio where the browser counts it as a gesture.
         if (!audio.running && app.input.anyPadButton()) app.unlockAudio();
         app.settingsController.syncMusicLabel();
-        audio.suspend(app.loop.suspended || navigation.screen !== 'play');
+        // Overlays that freeze the sim (game-loop advance) must also mute it, or a charge hum
+        // caught mid-windup keeps ringing for as long as the overlay is open.
+        audio.suspend(
+            app.loop.suspended ||
+                navigation.screen !== 'play' ||
+                !!app.practiceRange?.open ||
+                element('navigationDecision').open ||
+                !!app.upgradeBay?.open,
+        );
         audio.observe(scene);
         audio.setMusic(
             this.music.request({

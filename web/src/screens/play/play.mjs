@@ -54,7 +54,7 @@ export function renderPlayHud({ hud, scene, update }) {
     }
     update(hud.score, String(scene[S.SCORE]).padStart(6, '0'));
     update(hud.multiplier, `x${scene[S.MULTIPLIER] || 1}`);
-    setStyle(hud.chainFill, 'width', `${(scene[S.CHAIN_MS] / 3000) * 100}%`);
+    setStyle(hud.chainFill, 'width', `${Math.min(100, (scene[S.CHAIN_MS] / 3000) * 100)}%`);
     const ability = SECONDARIES[scene[S.SECONDARY_TYPE] || 0];
     const abilityLabel = document.getElementById('secondaryLabel');
     if (abilityLabel) update(abilityLabel, ability.name.toUpperCase());

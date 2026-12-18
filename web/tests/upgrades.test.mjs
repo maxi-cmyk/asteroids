@@ -70,35 +70,25 @@ test('S7: triggers fire in Endless only (never Campaign, Practice, or Demo)', as
     assert.equal(activeDrops(demo.scene()).length, 0, 'demo never drops upgrades');
 });
 
-test('S7: boss drops Wingman alongside health drop, mini drops Overclock, auto-homes after 8s', async () => {
+test('S7: boss defeats route rewards to S9 bay without double drops; S7 drops auto-home after 8s', async () => {
     const rt = await makeSolo(11);
-    // Boss defeat (wave 5)
+    // Boss defeat (wave 5): health drop appears, upgrade rewards route into S9 Upgrade Bay
     rt.api.web_test_boss(5, 1, 1);
     for (let i = 0; i < 90; i++) rt.step(2048, 2048, 0, 0, 0);
     rt.api.web_test_upgrade(0, 6, 0, 0, 0);
     const afterBoss = rt.scene();
     assert.equal(afterBoss[S.PICKUP_ACTIVE], 1, 'health drop still appears');
-    const drops = activeDrops(afterBoss);
-    assert.equal(drops.length, 1, 'upgrade drop appears alongside health drop');
-    assert.equal(drops[0].kind, 0, 'boss drops Wingman (kind 0)');
+    assert.equal(activeDrops(afterBoss).length, 0, 'no duplicate S7 boss drop alongside S9 bay');
 
-    // Wait >8 s without moving: drop should auto-home to pilot and trigger first-meeting card
+    // S7 drop auto-homes after 8 s without moving and triggers first-meeting card
+    rt.api.web_test_upgrade(0, 1, 0, 320, 135);
+    assert.equal(activeDrops(rt.scene()).length, 1);
     for (let i = 0; i < 470; i++) rt.step(2048, 2048, 0, 0, 0);
     const collected = rt.scene();
     assert.equal(collected[S.UPG_WINGMEN], 1, 'auto-homed Wingman collected');
     assert.equal(collected[S.UPG_WINGMEN_EARNED], 1);
     assert.equal(collected[S.UPG_CARD_KIND], 1, 'Wingman first-meeting card shown');
     assert.ok(collected[S.UPG_CARD_MS] > 0);
-
-    // Mini-boss defeat (wave 3)
-    rt.api.web_test_boss(3, 1, 1);
-    for (let i = 0; i < 90; i++) rt.step(2048, 2048, 0, 0, 0);
-    rt.api.web_test_upgrade(0, 6, 0, 0, 0);
-    const miniDrops = activeDrops(rt.scene());
-    assert.ok(
-        miniDrops.some((d) => d.kind === 1),
-        'mini-boss drops Overclock (kind 1)',
-    );
 });
 
 test('S7: caps and overflow score bonuses for Wingman, Overclock, and Anchor', async () => {

@@ -9,3 +9,5 @@ const HighScoreEntry *highscore_entries();
 bool highscore_qualifies(uint32_t score);
 // Returns the saved rank, or -1 on invalid input or a storage failure.
 int highscore_record(uint32_t score, const char *initials);
+bool settings_hold_to_fire();
+void settings_set_hold_to_fire(bool enabled);

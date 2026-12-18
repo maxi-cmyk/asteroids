@@ -44,6 +44,7 @@
 #define BULLET_SPEED 5.0f
 #define BULLET_MAX 12
 #define MULTISHOT_DIAGONAL_SPEED 1.5f
+#define HOLD_FIRE_INTERVAL_MS 160UL
 
 // First power-up set: one visible pickup, with effects applied on collection.
 #define PICKUP_DROP_PERCENT 10

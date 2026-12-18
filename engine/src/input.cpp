@@ -132,6 +132,7 @@ static void update_joystick_click(unsigned long now) {
     debounce(click_raw, last_click_raw, click_stable, last_click_change);
     input_state.joystick_held = click_stable;
     bool click_rising = click_stable && !previous_click;
+    input_state.joystick_pressed = click_rising;
     input_state.pause_triggered = false;
 
     if (click_rising) {

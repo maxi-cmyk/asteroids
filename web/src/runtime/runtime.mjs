@@ -27,6 +27,7 @@ export const STATES = [
     'game-over',
     'demo',
     'level-clear',
+    'settings',
 ];
 export const SCORE_KEY = 'asteroids.web.scores-v3';
 // The engine as the UI sees it: one object that steps the game, exposes the scene and
@@ -148,9 +149,30 @@ class Runtime {
     releaseCoopLasers(players) {
         this.coopDriver.releaseLasers(players);
     }
+    #baySnapshot(owner = 0) {
+        const ptr = this.api?.web_upgrade_state?.(owner);
+        if (!ptr) return null;
+        const raw = new Float32Array(this.api.memory.buffer, ptr, 24);
+        const ranks = [];
+        for (let i = 0; i < 8; i++) ranks.push(raw[11 + i] | 0);
+        return {
+            points: raw[0] | 0,
+            ranks,
+            extraLivesBought: raw[19] | 0,
+            wingmen: raw[20] | 0,
+            anchor: raw[21] | 0,
+            shieldReserve: raw[22] | 0,
+            piercing: raw[23] | 0,
+        };
+    }
     #finishCoop() {
         this.replays.finish();
-        if (this.recorder.finishCoop(this.coop.profiles, this.coopPlayers())) {
+        if (
+            this.recorder.finishCoop(this.coop.profiles, this.coopPlayers(), [
+                this.#baySnapshot(0),
+                this.#baySnapshot(1),
+            ])
+        ) {
             this.campaignRun.credit();
             if (!this.level && this.result) {
                 const highestWave = Math.max(
@@ -236,7 +258,7 @@ class Runtime {
     #finishRun() {
         this.replays.finish();
         this.#endFight();
-        this.recorder.finishSolo(this.stats(), this.scene());
+        this.recorder.finishSolo(this.stats(), this.scene(), this.#baySnapshot(0));
         this.campaignRun.credit();
         if (!this.level && this.result && !this.result.rules.practice) {
             this.campaign.recordEndlessWave(this.result.profile, this.result.wave);

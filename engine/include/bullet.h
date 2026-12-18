@@ -19,5 +19,8 @@ void bullets_update();
 void bullets_draw(Adafruit_SSD1306& display);
 using AsteroidHitHandler = void (*)(uint32_t base_points);
 using PickupDropHandler = void (*)(float position_x, float position_y);
+using BulletSegmentHitHandler
+        = bool (*)(float from_x, float from_y, float to_x, float to_y);
 uint32_t bullets_check_asteroids(AsteroidHitHandler on_hit = nullptr,
                                  PickupDropHandler on_destroy = nullptr);
+void bullets_check_custom(BulletSegmentHitHandler on_segment);

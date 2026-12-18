@@ -11,7 +11,6 @@ import {
     KINDS,
     S,
     SHOT,
-    bend,
     body,
     bossHazards,
     bossShots,
@@ -154,6 +153,7 @@ test('a flawless fight pays 50% more, losing a life pays the base', async () => 
         assert.equal(game.scene()[S.WAVE], 5);
         // The overlap rock the unflawless run spawned sits still forever, so only check clean runs.
         if (flawless) {
+            game.api.web_upgrade_close();
             ticks(game, 700);
             assert(game.scene()[S.WAVE] >= 6);
         }
@@ -173,6 +173,7 @@ test('a mini-boss shares its wave with half the rocks and holds the wave open', 
     shoot(game, { x: s.x, y: s.y }, 3);
     ticks(game, 10);
     assert.equal(bossState(game.scene()).active, false);
+    game.api.web_upgrade_close();
     ticks(game, 300);
     assert(game.scene()[S.WAVE] >= 4, 'the wave moves on once the mini is down');
     assert.equal(bossState(game.scene()).defeated & (1 << 6), 1 << 6);

@@ -96,6 +96,25 @@ uint32_t bullets_check_asteroids(AsteroidHitHandler on_hit,
     return total_points;
 }
 
+void bullets_check_custom(BulletSegmentHitHandler on_segment) {
+    if (!on_segment) {
+        return;
+    }
+
+    for (int i = 0; i < BULLET_MAX; i++) {
+        Bullet& bullet = bullets[i];
+        if (!bullet.active) {
+            continue;
+        }
+        if (on_segment(bullet.previous_x,
+                       bullet.previous_y,
+                       bullet.position_x,
+                       bullet.position_y)) {
+            bullet.active = false;
+        }
+    }
+}
+
 void bullets_draw(Adafruit_SSD1306& display) {
     for (int i = 0; i < BULLET_MAX; i++) {
         if (bullets[i].active) {

@@ -177,9 +177,9 @@ static bool bs_arb_curtain(unsigned long t) {
             float to = bs_angle_to(x, y, boss.target_x, boss.target_y);
             int skip = int(bs_clamp(bs_arb_round(bs_wrap(to - BOSS_PI) / .17f + 3.5f), 0, 7))
                        + (row ? 1 : 0);
-            for (int e = 0; e < 8; e++) {
+            for (int e = 0; e < 6; e++) {
                 if (e != skip) {
-                    bs_shot_at(SF_PELLET, x, y, BOSS_PI + (e - 3.5f) * .17f, 1.2f);
+                    bs_shot_at(SF_PELLET, x, y, BOSS_PI + (e - 2.5f) * .22f, 1.2f);
                 }
             }
         }

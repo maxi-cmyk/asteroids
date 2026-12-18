@@ -27,14 +27,25 @@ void score_set_max(ScoringState *state, uint8_t max_multiplier);
 void score_set_base(ScoringState *state, uint8_t base_multiplier);
 uint32_t score_add_clamped(uint32_t total, uint32_t delta);
 void score_update(ScoringState *state, unsigned long game_ms);
+void score_update_window(ScoringState *state,
+                         unsigned long game_ms,
+                         unsigned long window_ms);
 uint32_t score_award_ex(ScoringState *state,
                         uint32_t base_points,
                         unsigned long game_ms,
                         bool allow_cap_bonus);
+uint32_t score_award_window(ScoringState *state,
+                            uint32_t base_points,
+                            unsigned long game_ms,
+                            bool allow_cap_bonus,
+                            unsigned long window_ms);
 uint32_t
 score_award(ScoringState *state, uint32_t base_points, unsigned long game_ms);
 unsigned long score_chain_left(const ScoringState *state,
                                unsigned long game_ms);
+unsigned long score_chain_left_window(const ScoringState *state,
+                                      unsigned long game_ms,
+                                      unsigned long window_ms);
 
 #ifdef __cplusplus
 }

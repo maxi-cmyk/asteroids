@@ -60,18 +60,29 @@ void score_set_base(ScoringState *state, uint8_t base_multiplier) {
     }
 }
 
-void score_update(ScoringState *state, unsigned long game_ms) {
-    if (state->chain_active
-        && game_ms - state->last_kill_ms >= SCORE_CHAIN_WINDOW_MS) {
+static unsigned long effective_window(unsigned long window_ms) {
+    return window_ms ? window_ms : SCORE_CHAIN_WINDOW_MS;
+}
+
+void score_update_window(ScoringState *state,
+                         unsigned long game_ms,
+                         unsigned long window_ms) {
+    unsigned long span = effective_window(window_ms);
+    if (state->chain_active && game_ms - state->last_kill_ms >= span) {
         score_reset(state);
     }
 }
 
-uint32_t score_award_ex(ScoringState *state,
-                        uint32_t base_points,
-                        unsigned long game_ms,
-                        bool allow_cap_bonus) {
-    score_update(state, game_ms);
+void score_update(ScoringState *state, unsigned long game_ms) {
+    score_update_window(state, game_ms, SCORE_CHAIN_WINDOW_MS);
+}
+
+uint32_t score_award_window(ScoringState *state,
+                            uint32_t base_points,
+                            unsigned long game_ms,
+                            bool allow_cap_bonus,
+                            unsigned long window_ms) {
+    score_update_window(state, game_ms, window_ms);
     state->last_bonus = 0;
 
     if (!base_points) {
@@ -102,17 +113,34 @@ uint32_t score_award_ex(ScoringState *state,
     return score_add_clamped(awarded, bonus);
 }
 
+uint32_t score_award_ex(ScoringState *state,
+                        uint32_t base_points,
+                        unsigned long game_ms,
+                        bool allow_cap_bonus) {
+    return score_award_window(state,
+                              base_points,
+                              game_ms,
+                              allow_cap_bonus,
+                              SCORE_CHAIN_WINDOW_MS);
+}
+
 uint32_t
 score_award(ScoringState *state, uint32_t base_points, unsigned long game_ms) {
     return score_award_ex(state, base_points, game_ms, true);
 }
 
-unsigned long score_chain_left(const ScoringState *state,
-                               unsigned long game_ms) {
-    if (!state->chain_active
-        || game_ms - state->last_kill_ms >= SCORE_CHAIN_WINDOW_MS) {
+unsigned long score_chain_left_window(const ScoringState *state,
+                                      unsigned long game_ms,
+                                      unsigned long window_ms) {
+    unsigned long span = effective_window(window_ms);
+    if (!state->chain_active || game_ms - state->last_kill_ms >= span) {
         return 0;
     }
 
-    return SCORE_CHAIN_WINDOW_MS - (game_ms - state->last_kill_ms);
+    return span - (game_ms - state->last_kill_ms);
+}
+
+unsigned long score_chain_left(const ScoringState *state,
+                               unsigned long game_ms) {
+    return score_chain_left_window(state, game_ms, SCORE_CHAIN_WINDOW_MS);
 }

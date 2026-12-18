@@ -1,5 +1,6 @@
 #include "ship.h"
 #include "config.h"
+#include "sprite.h"
 
 void ship_respawn(Ship& ship,
                   float position_x,
@@ -116,19 +117,25 @@ void ship_draw(const Ship& ship,
     if (!ship.alive) {
         return;
     }
-    (void)game_ms;
     draw_powerup_indicators(ship, display);
     if (ship.invincible_left
         && (ship.invincible_left / SHIP_BLINK_MS) % 2 == 0) {
         return;
     }
-    display.drawTriangle(ship.position_x + SHIP_NOSE_OFFSET,
-                         ship.position_y,
-                         ship.position_x - SHIP_TAIL_OFFSET,
-                         ship.position_y - SHIP_RADIUS,
-                         ship.position_x - SHIP_TAIL_OFFSET,
-                         ship.position_y + SHIP_RADIUS,
-                         SSD1306_WHITE);
+    int position_x = int(ship.position_x);
+    int position_y = int(ship.position_y);
+    sprite_draw(display,
+                position_x + SHIP_SPRITE_LEFT,
+                position_y + SHIP_SPRITE_TOP,
+                SHIP_SPRITE,
+                SSD1306_WHITE);
+    // Engine flame: one or two pixels behind the tail, flickering every 60 ms.
+    // Hidden under a shield, whose back edge sits on the first flame pixel.
+    int flame = ship.effects.shield ? 0 : 1 + int(game_ms / 60 % 2);
+    for (int i = 1; i <= flame; i++) {
+        display.drawPixel(
+                position_x - SHIP_TAIL_OFFSET - i, position_y, SSD1306_WHITE);
+    }
 }
 
 void ship_die(Ship& ship) {

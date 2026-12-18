@@ -19,7 +19,7 @@ static Adafruit_SSD1306 screen = {};
 Adafruit_SSD1306& display_get() {
     return screen;
 }
-void display_hud(uint8_t, uint32_t, uint8_t, unsigned long) {
+void display_hud(uint8_t, uint32_t, uint8_t, unsigned long, uint16_t, uint8_t, uint8_t) {
 }
 void display_flip() {
 }
@@ -28,9 +28,15 @@ void display_shake(uint8_t) {
 void display_shake_update() {
 }
 static int shot_sounds = 0;
+static int boss_tell_sounds = 0;
+static int boss_sting_sounds = 0;
 void sound_play(SoundFX effect) {
     if (effect == SFX_SHOOT) {
         shot_sounds++;
+    } else if (effect == SFX_BOSS_TELL) {
+        boss_tell_sounds++;
+    } else if (effect == SFX_BOSS_STING) {
+        boss_sting_sounds++;
     }
 }
 void sound_stop() {

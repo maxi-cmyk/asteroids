@@ -50,3 +50,12 @@ Wiring and flashing the handheld: [firmware/HARDWARE.md](../firmware/HARDWARE.md
 
 CI (`.github/workflows/check.yml`) runs on every push and pull request to `dev` and `main`: the web
 check, the host tests, and `pio run` when `engine/`, `firmware/` or `platformio.ini` changed.
+
+## ESP32 handheld baseline & budget (S8.1)
+
+Measured on `feat/s8-handheld` (`pio run`, `espressif32@6.12.0`, `esp32dev`):
+
+- **Flash:** `794,353 / 1,310,720` bytes (`60.6%` of default OTA partition; budget `≤ 70%`).
+- **RAM (static/data+bss):** `47,836 / 327,680` bytes (`14.6%`). Budget: `< 50%` dynamic RAM / free heap at worst moment.
+- **Worst-case entity caps:** `BULLET_MAX = 12`, `ASTEROID_MAX = 24`, `SENTINEL_SHOT_MAX = 6`.
+- **Pending hardware measurements (not yet measured on physical board):** loop frame time, I²C refresh duration at `400 kHz` vs `800 kHz` (`OLED_I2C_CLOCK_HZ`), `game_ms / wall_ms` ratio, and worst-case free heap during play.

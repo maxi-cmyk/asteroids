@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Asteroids — ESP32 OLED Emulator (128×64)</title>
+        <style>
+            :root {
+                color-scheme: dark;
+            }
+            body {
+                margin: 0;
+                background: #080d18;
+                color: #e6ecf5;
+                font: 14px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+            }
+            main {
+                max-width: 860px;
+                margin: 20px auto;
+                padding: 0 20px 32px;
+            }
+            header {
+                display: flex;
+                align-items: baseline;
+                justify-content: space-between;
+                gap: 12px;
+                margin-bottom: 14px;
+            }
+            h1 {
+                margin: 0;
+                font-size: 20px;
+                color: #70d9ed;
+            }
+            a {
+                color: #9ad8ff;
+                text-decoration: none;
+            }
+            .bezel {
+                display: inline-block;
+                padding: 18px;
+                background: #121a28;
+                border: 2px solid #283a56;
+                border-radius: 10px;
+                box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+            }
+            canvas {
+                display: block;
+                width: 768px;
+                max-width: 100%;
+                height: auto;
+                aspect-ratio: 2 / 1;
+                image-rendering: pixelated;
+                background: #04070d;
+                border: 1px solid #24354f;
+            }
+            .readout {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 14px;
+                margin: 12px 0;
+                padding: 8px 12px;
+                background: #0f1726;
+                border: 1px solid #24354f;
+                border-radius: 6px;
+                font-size: 13px;
+            }
+            .controls {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+                margin: 12px 0;
+            }
+            button {
+                font: inherit;
+                font-size: 13px;
+                color: #eef4ff;
+                background: #17243b;
+                border: 1px solid #35507a;
+                border-radius: 5px;
+                padding: 6px 11px;
+                cursor: pointer;
+            }
+            button:hover {
+                border-color: #70d9ed;
+                background: #1d2f4d;
+            }
+            .hint {
+                color: #9cb0cf;
+                font-size: 13px;
+                margin-top: 8px;
+            }
+            code {
+                color: #d6f0ff;
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <header>
+                <h1>ESP32 SSD1306 OLED Emulator (128×64)</h1>
+                <a href="/dev/index.html">Dev Directory</a>
+            </header>
+
+            <div class="bezel">
+                <canvas id="oled" width="128" height="64"></canvas>
+            </div>
+
+            <div class="readout" id="readout">Loading <code>oled-test.wasm</code>...</div>
+
+            <div class="controls">
+                <button id="btnJoyClick">Joy Click (Settings)</button>
+                <button id="btnFire">Fire</button>
+                <button id="btnWave1">Wave 1 Play</button>
+                <button id="btnWave5">Wave 5 Boss</button>
+                <button id="btnPause">Pause</button>
+                <button id="btnMenu">Reset Menu</button>
+            </div>
+
+            <p class="hint">
+                Controls: <code>WASD</code> / <code>Arrow Keys</code> joystick &middot;
+                <code>Space</code> / <code>J</code> fire &middot;
+                <code>K</code> joystick click (Settings) &middot;
+                <code>P</code> pause
+            </p>
+        </main>
+
+        <script type="module">
+            import { createRuntime } from '/src/runtime/runtime.mjs';
+
+            const canvas = document.getElementById('oled');
+            const ctx = canvas.getContext('2d');
+            const image = ctx.createImageData(128, 64);
+            const readout = document.getElementById('readout');
+
+            const bytes = new Uint8Array(await (await fetch('/oled-test.wasm')).arrayBuffer());
+            const runtime = await createRuntime(bytes, {
+                storage: localStorage,
+                scoreKey: 'asteroids.oled.emu.scores-v3',
+            });
+
+            const keys = new Set();
+            const queuedInputs = [];
+            let loopRunning = true;
+
+            function keyboardInput() {
+                let x = 2048;
+                let y = 2048;
+                if (keys.has('ArrowLeft') || keys.has('KeyA')) x = 0;
+                else if (keys.has('ArrowRight') || keys.has('KeyD')) x = 4095;
+                if (keys.has('ArrowUp') || keys.has('KeyW')) y = 0;
+                else if (keys.has('ArrowDown') || keys.has('KeyS')) y = 4095;
+                return {
+                    x,
+                    y,
+                    fire: keys.has('Space') || keys.has('KeyJ'),
+                    click: keys.has('KeyK'),
+                };
+            }
+
+            function render() {
+                const pixels = runtime.pixels();
+                const offset = runtime.api.web_offset();
+                const data = image.data;
+                for (let y = 0; y < 64; y++) {
+                    const srcY = y - offset;
+                    for (let x = 0; x < 128; x++) {
+                        const on =
+                            srcY >= 0 && srcY < 64 ? pixels[srcY * 128 + x] !== 0 : false;
+                        const p = (y * 128 + x) * 4;
+                        data[p] = on ? 232 : 4;
+                        data[p + 1] = on ? 251 : 7;
+                        data[p + 2] = on ? 255 : 13;
+                        data[p + 3] = 255;
+                    }
+                }
+                ctx.putImageData(image, 0, 0);
+
+                const s = runtime.snapshot();
+                readout.textContent =
+                    `state=${runtime.state}  wave=${s[11]}  score=${s[4]}  ` +
+                    `lives=${s[3]}  bullets=${s[9]}  rocks=${s[10]}  best=${s[15]}`;
+            }
+
+            function queueTap(field, frames = 2) {
+                for (let i = 0; i < frames; i++) queuedInputs.push({ [field]: true });
+                for (let i = 0; i < frames; i++) queuedInputs.push({});
+            }
+
+            window.addEventListener('keydown', (e) => {
+                if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
+                    e.preventDefault();
+                }
+                if (e.code === 'KeyP' && !e.repeat) {
+                    queuedInputs.push({ pause: true });
+                }
+                keys.add(e.code);
+            });
+            window.addEventListener('keyup', (e) => keys.delete(e.code));
+            window.addEventListener('blur', () => keys.clear());
+
+            document.getElementById('btnJoyClick').onclick = () => queueTap('click');
+            document.getElementById('btnFire').onclick = () => queueTap('fire');
+            document.getElementById('btnPause').onclick = () => queuedInputs.push({ pause: true });
+            document.getElementById('btnMenu').onclick = () => {
+                queuedInputs.length = 0;
+                runtime.menu();
+                render();
+            };
+            document.getElementById('btnWave1').onclick = () => {
+                queuedInputs.length = 0;
+                runtime.api.web_scenario(4);
+                runtime.step();
+                render();
+            };
+            function jumpWave5() {
+                queuedInputs.length = 0;
+                runtime.api.web_scenario(4);
+                runtime.api.web_test_set_wave(5);
+                runtime.step();
+                render();
+            }
+            document.getElementById('btnWave5').onclick = jumpWave5;
+
+            setInterval(() => {
+                if (!loopRunning) return;
+                const next = queuedInputs.length ? queuedInputs.shift() : keyboardInput();
+                runtime.step(next);
+                render();
+            }, 20);
+
+            window.oledEmu = {
+                runtime,
+                render,
+                jumpWave5,
+                setLoop(running) {
+                    loopRunning = !!running;
+                },
+                stepFrames(n = 1, input = {}) {
+                    for (let i = 0; i < n; i++) runtime.step(input);
+                    render();
+                },
+                snapshot() {
+                    const s = runtime.snapshot();
+                    return {
+                        state: runtime.state,
+                        x: s[1],
+                        y: s[2],
+                        lives: s[3],
+                        score: s[4],
+                        gameMs: s[5],
+                        bullets: s[9],
+                        rocks: s[10],
+                        wave: s[11],
+                        best: s[15],
+                    };
+                },
+            };
+
+            render();
+        </script>
+    </body>
+</html>

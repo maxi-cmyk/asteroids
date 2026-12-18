@@ -124,6 +124,10 @@ static bool boss_controls_wave(unsigned players = 1) {
         pending_asteroids = 1;
         next_spawn_ms = game_ms + 1000000;
     }
+    if (upgrade_bay_pending()
+        && (full || (!pending_asteroids && !asteroid_active_count()))) {
+        return true;
+    }
     return full && (boss.active || game_ms - boss.defeated < BOSS_RECOVERY_MS);
 }
 

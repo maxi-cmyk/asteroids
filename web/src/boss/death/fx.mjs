@@ -17,7 +17,9 @@ export function shake(d, amount, from = 0, to = Infinity) {
     return [snap4((hash(n * 2.1) - 0.5) * amount), snap4((hash(n * 3.7 + 1) - 0.5) * amount)];
 }
 export const flicker = (d, every = 110, from = 0, to = Infinity) =>
-    !d.reduced && d.age >= from && d.age <= to && Math.floor(d.age / every) % 2 ? 0.45 : 0;
+    !d.reduced && !d.noFlash && d.age >= from && d.age <= to && Math.floor(d.age / every) % 2
+        ? 0.45
+        : 0;
 export function fireball(d, x, y, since, scale = 1, colours = FIRE, life = 1500) {
     const a = d.age - since;
     if (a < 0 || a > life) return;
@@ -91,7 +93,7 @@ export function dots(ctx, x, y, r, colour) {
 }
 export function whiteFlash(d, since, ms = 130, strength = 0.6) {
     const a = d.age - since;
-    if (d.reduced || a < 0 || a > ms) return;
+    if (d.reduced || d.noFlash || a < 0 || a > ms) return;
     d.ctx.fillStyle = `rgba(255,248,230,${(strength * (1 - a / ms)).toFixed(2)})`;
     d.ctx.fillRect(0, 0, 480, 270);
 }

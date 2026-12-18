@@ -57,6 +57,7 @@ export function defaults() {
         backgroundBrightness: 1,
         bossLongWarnings: false,
         bossCalm: false,
+        reduceFlashing: false,
         fightLog: false,
         aimMarker: true,
         holdToFire: false,
@@ -93,6 +94,7 @@ export function sanitizeSettings(raw = {}) {
     settings.practice = sanitizePractice(raw.practice);
     settings.bossLongWarnings = raw.bossLongWarnings === true;
     settings.bossCalm = raw.bossCalm === true;
+    settings.reduceFlashing = raw.reduceFlashing === true;
     settings.fightLog = raw.fightLog === true;
     settings.aimMarker = raw.aimMarker !== false;
     settings.holdToFire = raw.holdToFire === true;

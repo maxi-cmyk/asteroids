@@ -280,3 +280,192 @@ static void test_repeated_runs(int expected_writes) {
     }
     assert(Preferences::writes == expected_writes);
 }
+
+static void click_joystick_once() {
+    click_raw_high = false;
+    tick();
+    tick();
+    click_raw_high = true;
+    tick();
+    tick();
+}
+
+static void test_settings_fire_mode() {
+    Preferences::bool_values.clear();
+    int writes_before = Preferences::writes;
+    fire_raw_high = true;
+    click_raw_high = true;
+    joystick_raw_x = TEST_ADC_CENTER;
+    joystick_raw_y = TEST_ADC_CENTER;
+    input_init();
+    game_init();
+    assert(!settings_hold_to_fire());
+
+    // Enter Settings via joystick click on menu, toggle to Hold to fire.
+    click_joystick_once();
+    assert(game_get_state() == STATE_SETTINGS);
+    joystick_raw_x = 4095;
+    for (int i = 0; i < 20; i++) {
+        tick();
+    }
+    assert(settings_hold_to_fire());
+    assert(Preferences::bool_values["hold-fire"] == true);
+    assert(Preferences::writes == writes_before + 1);
+    joystick_raw_x = TEST_ADC_CENTER;
+    tick();
+
+    // Return to menu and verify persistence across highscore_init().
+    fire(true);
+    fire(false);
+    assert(game_get_state() == STATE_MENU);
+    highscore_init();
+    assert(settings_hold_to_fire());
+
+    // Holding fire across countdown does not fire until released.
+    fire_raw_high = false;
+    tick();
+    tick();
+    assert(game_get_state() == STATE_COUNTDOWN);
+    tick(1600);
+    assert(game_get_state() == STATE_PLAYING);
+    tick(200);
+    assert(active_bullet_count() == 0);
+
+    // Release, then hold: repeats at HOLD_FIRE_INTERVAL_MS (160 ms).
+    fire(false);
+    memset(rocks, 0, sizeof(rocks));
+    pending_asteroids = 0;
+    fire_raw_high = false;
+    tick();
+    tick();
+    assert(active_bullet_count() == 1);
+    for (unsigned long elapsed = 0; elapsed < HOLD_FIRE_INTERVAL_MS;
+         elapsed += FRAME_TIME_MS) {
+        tick();
+    }
+    assert(active_bullet_count() == 2);
+
+    // Pause freezes hold-to-fire.
+    set_state(STATE_PAUSED);
+    for (int i = 0; i < 25; i++) {
+        tick();
+    }
+    assert(active_bullet_count() == 2);
+    fire(false);
+
+    // Toggle back to Press to fire and restore test state.
+    set_state(STATE_MENU);
+    click_joystick_once();
+    assert(game_get_state() == STATE_SETTINGS);
+    joystick_raw_x = 0;
+    tick();
+    joystick_raw_x = TEST_ADC_CENTER;
+    tick();
+    assert(!settings_hold_to_fire());
+    fire(true);
+    fire(false);
+    assert(game_get_state() == STATE_MENU);
+
+    // Confirm Press-to-fire restored: holding fire does not auto-repeat.
+    fire(true);
+    assert(game_get_state() == STATE_COUNTDOWN);
+    tick(1600);
+    assert(game_get_state() == STATE_PLAYING);
+    fire(false);
+    memset(rocks, 0, sizeof(rocks));
+    pending_asteroids = 0;
+    fire_raw_high = false;
+    tick();
+    tick();
+    assert(active_bullet_count() == 1);
+    for (unsigned long elapsed = 0; elapsed <= HOLD_FIRE_INTERVAL_MS + 40;
+         elapsed += FRAME_TIME_MS) {
+        tick();
+    }
+    assert(active_bullet_count() == 1);
+    fire(false);
+
+    Preferences::bool_values.clear();
+    Preferences::writes = writes_before;
+}
+
+static void test_wave5_sentinel_boss() {
+    fire_raw_high = true;
+    click_raw_high = true;
+    joystick_raw_x = TEST_ADC_CENTER;
+    joystick_raw_y = TEST_ADC_CENTER;
+    input_init();
+    begin_game();
+    set_state(STATE_PLAYING);
+
+    // Advance cleanly to wave 5 by clearing rocks.
+    boss_tell_sounds = 0;
+    boss_sting_sounds = 0;
+    wave_number = 4;
+    prepare_wave(game_ms);
+    pending_asteroids = 0;
+    memset(rocks, 0, sizeof(rocks));
+    for (int i = 0; i < 80; i++) {
+        tick();
+    }
+    assert(asteroid_wave() == 5);
+    assert(sentinel.active && pending_asteroids == 0);
+    assert(boss_sting_sounds == 1);
+
+    // Wait for plate open, land 1 hit, then verify player death preserves HP.
+    while (!sentinel.plate_open) {
+        tick();
+    }
+    assert(bullets_fire(sentinel.x - 10.0f, sentinel.y));
+    tick();
+    assert(sentinel.hp == SENTINEL_MAX_HP - 1);
+
+    ship.invincible_left = 0;
+    ship_die(ship);
+    sentinel_lite_on_player_death(&sentinel, game_ms);
+    assert(sentinel.active && sentinel.hp == SENTINEL_MAX_HP - 1);
+
+    // Respawn and bring Sentinel-lite down to 1 HP.
+    ship_respawn(ship, SHIP_X, 37.0f, game_ms);
+    bool checked_alert_sting = false;
+    for (int f = 0; f < 3000 && sentinel.hp > 1; f++) {
+        ship.invincible_left = SHIP_INVINCIBLE_MS;
+        if (sentinel.plate_open && active_bullet_count() == 0) {
+            bullets_fire(sentinel.x - 10.0f, sentinel.y);
+        }
+        tick();
+        if (!checked_alert_sting && sentinel.alert) {
+            checked_alert_sting = true;
+            assert(boss_sting_sounds >= 2);
+        }
+    }
+    assert(sentinel.active && sentinel.hp == 1);
+    assert(checked_alert_sting);
+    assert(boss_tell_sounds >= 1);
+
+    // Reach x5 multiplier right before the killing blow to test no +25% bonus.
+    while (!sentinel.plate_open) {
+        ship.invincible_left = SHIP_INVINCIBLE_MS;
+        tick();
+    }
+    scoring_reset();
+    for (int i = 0; i < 12; i++) {
+        scoring_award(20, game_ms);
+    }
+    assert(scoring_multiplier() == 5);
+    score = 0;
+    bullets_init();
+    int stings_before_kill = boss_sting_sounds;
+    assert(bullets_fire(sentinel.x - 10.0f, sentinel.y));
+    tick();
+    assert(!sentinel.active);
+    assert(boss_sting_sounds == stings_before_kill + 1);
+    assert(score == SENTINEL_KILL_SCORE * 5U);
+    assert(scoring_last_bonus() == 0);
+
+    // Wave advances to 6 after recovery.
+    for (int i = 0; i < 80; i++) {
+        tick();
+    }
+    assert(asteroid_wave() == 6);
+}

@@ -154,6 +154,16 @@ static void coop_begin(bool friendly, unsigned start_prestige = 0) {
         return owner < 2 ? &coop_players[owner].hull : nullptr;
     };
     upgrade_pilot_count_hook = []() -> unsigned { return 2u; };
+    upgrade_grant_life_hook = [](unsigned owner) {
+        if (owner < 2 && coop_players[owner].hull.lives < 5) {
+            coop_players[owner].hull.lives++;
+        }
+    };
+    upgrade_grant_shield_hook = [](unsigned owner) {
+        if (owner < 2) {
+            coop_players[owner].weapons.shield_stored = true;
+        }
+    };
     upgrade_reset();
     coop_load(0);
 }
@@ -185,7 +195,8 @@ static void coop_award_ex(unsigned owner,
                           float by,
                           bool count_kill) {
     coop_load(owner);
-    combat_award_ex(points, allow_cap_bonus, bonus_kind, bx, by, count_kill);
+    combat_award_ex(
+            points, allow_cap_bonus, bonus_kind, bx, by, count_kill, owner);
     coop_save();
 }
 static void coop_award(unsigned owner, uint32_t points, bool sentinel = false) {
@@ -479,7 +490,9 @@ static void coop_weapons(unsigned owner) {
         coop_save();
         return;
     }
-    score_update(&score_state, game_ms);
+    score_update_window(&score_state,
+                        game_ms,
+                        upgrade_chain_window(owner, SCORE_CHAIN_WINDOW_MS));
     combat.bonus_ms -= min(combat.bonus_ms, (unsigned long)FRAME_TIME_MS);
     combat_update_aim();
     combat_move_ship(input_state);

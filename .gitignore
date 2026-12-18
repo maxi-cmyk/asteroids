@@ -15,3 +15,5 @@ node_modules/
 __pycache__/
 *.pyc
 /compile_commands.json
+.agents/
+graphify-out/

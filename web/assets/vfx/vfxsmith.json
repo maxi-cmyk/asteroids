@@ -1,0 +1,44 @@
+{
+  "homing-missile": {
+    "image": "./assets/vfx/homing-missile.png",
+    "frames": 20,
+    "w": 124,
+    "h": 70
+  },
+  "rocket": {
+    "image": "./assets/vfx/rocket.png",
+    "frames": 12,
+    "w": 96,
+    "h": 26
+  },
+  "star-fall": {
+    "image": "./assets/vfx/star-fall.png",
+    "frames": 18,
+    "w": 116,
+    "h": 86
+  },
+  "fireball": {
+    "image": "./assets/vfx/fireball.png",
+    "frames": 12,
+    "w": 68,
+    "h": 28
+  },
+  "black-hole": {
+    "image": "./assets/vfx/black-hole.png",
+    "frames": 20,
+    "w": 92,
+    "h": 66
+  },
+  "void-orb": {
+    "image": "./assets/vfx/void-orb.png",
+    "frames": 16,
+    "w": 84,
+    "h": 80
+  },
+  "arcane-beam": {
+    "image": "./assets/vfx/arcane-beam.png",
+    "frames": 12,
+    "w": 140,
+    "h": 56
+  }
+}

@@ -21,22 +21,62 @@ import { ARBITER } from '../act2/bosses/arbiter/geometry.mjs';
 import { arbiterHazard } from '../act2/bosses/arbiter/hazards.mjs';
 
 export class BossLayer {
-    constructor(art, { reduced = false } = {}) {
+    constructor(art, { reduced = false, vfxStrips = null } = {}) {
         this.art = art;
         this.reduced = reduced;
+        this.vfxStrips = vfxStrips;
     }
     // Boss, parts and hazards sit under the ship; shots draw above rocks.
     draw(ctx, scene, time) {
         const state = bossState(scene);
         if (!state.active) return;
+        if (this.vfxStrips) this.art.vfxStrips = this.vfxStrips;
         const hazards = bossHazards(scene);
         this.kind = state.kind;
         this.hazards(ctx, hazards, time, 'below');
+        if (state.entrance < 0.96) this.entryPortal(ctx, state, time);
         this.body(ctx, scene, state, time);
         this.hazards(ctx, hazards, time, 'above');
         this.shots(ctx, scene, time);
         // Shots stopped by a hard surface glance off in a gold spark (nextSteps.md P3.3).
         for (const b of bossBlocks(scene)) glance(ctx, b.x, b.y, b.angle, b.age / 300);
+    }
+    // Pillar 2: Dimensional rift portal on the right edge as the boss emerges.
+    entryPortal(ctx, state, time) {
+        const open = Math.sin(Math.min(1, Math.max(0, state.entrance)) * Math.PI);
+        if (open <= 0.05) return;
+        const px = Math.min(468, Math.round(state.x + 28));
+        const py = Math.round(state.y);
+        const rx = Math.max(3, Math.round(14 * open));
+        const ry = Math.max(6, Math.round((state.mini ? 28 : 44) * open));
+        ctx.save();
+        ctx.fillStyle = 'rgba(26, 12, 54, 0.72)';
+        for (let dy = -ry + 2; dy <= ry - 2; dy++) {
+            const hw = Math.round(rx * 0.7 * Math.sqrt(Math.max(0, 1 - (dy / ry) ** 2)));
+            ctx.fillRect(px - hw, py + dy, hw * 2, 1);
+        }
+        const steps = 40;
+        const spin = this.reduced ? 0 : time * 0.004;
+        for (let i = 0; i < steps; i++) {
+            const a = (i / steps) * Math.PI * 2 + spin;
+            ctx.fillStyle = i % 2 === 0 ? '#9a66ff' : '#38e0ff';
+            ctx.fillRect(
+                Math.round(px + Math.cos(a) * rx),
+                Math.round(py + Math.sin(a) * ry),
+                2,
+                2,
+            );
+            if (i % 3 === 0) {
+                ctx.fillStyle = '#ffd6f2';
+                ctx.fillRect(
+                    Math.round(px + Math.cos(a) * rx * 0.7),
+                    Math.round(py + Math.sin(a) * ry * 0.7),
+                    1,
+                    1,
+                );
+            }
+        }
+        ctx.restore();
     }
     body(ctx, scene, state, time) {
         const { art } = this,
@@ -87,6 +127,8 @@ export class BossLayer {
                 blink: warning && h.warn < 260 && Math.floor(time / 60) % 2,
                 time,
                 kind: this.kind,
+                vfxStrips: this.vfxStrips,
+                reduced: this.reduced,
             };
             // The Arbiter draws its own styled walls and marks (src/boss/arbiter/hazards.mjs).
             if (this.kind === ARBITER.kind && arbiterHazard(ctx, h, m)) continue;

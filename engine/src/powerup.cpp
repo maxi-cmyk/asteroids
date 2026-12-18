@@ -1,6 +1,7 @@
 #include "powerup.h"
 #include "ship.h"
 #include "config.h"
+#include "sprite.h"
 #include "rock_random.h"
 
 enum PickupKind {
@@ -104,24 +105,12 @@ void powerups_draw(Adafruit_SSD1306& display) {
     if (pickup.active) {
         int position_x = int(pickup.position_x);
         int position_y = int(pickup.position_y);
-        if (pickup.kind == PICKUP_MULTISHOT) {
-            // Three prongs for the three-shot volley.
-            for (int offset = -PICKUP_RADIUS; offset <= PICKUP_RADIUS;
-                 offset += PICKUP_RADIUS) {
-                display.drawLine(position_x - PICKUP_RADIUS,
-                                 position_y,
-                                 position_x + PICKUP_RADIUS,
-                                 position_y + offset,
-                                 SSD1306_WHITE);
-            }
-        } else {
-            display.drawRect(position_x - PICKUP_RADIUS,
-                             position_y - PICKUP_RADIUS,
-                             PICKUP_RADIUS * 2 + 1,
-                             PICKUP_RADIUS * 2 + 1,
-                             SSD1306_WHITE);
-            display.drawPixel(position_x, position_y, SSD1306_WHITE);
-        }
+        sprite_draw(display,
+                    position_x - PICKUP_RADIUS,
+                    position_y - PICKUP_RADIUS,
+                    pickup.kind == PICKUP_MULTISHOT ? MULTISHOT_SPRITE
+                                                    : SHIELD_SPRITE,
+                    SSD1306_WHITE);
     }
     if (collection_cue_left) {
         display.drawRect(int(collection_x) - PICKUP_RADIUS,

@@ -15,8 +15,8 @@ static bool loadout_spawn(void *data, const loadout::ShotSpec& spec) {
             shot.active = true;
             shot.secondary = c.secondary;
             shot.kind = spec.kind;
-            shot.damage = spec.damage;
-            shot.pierce = spec.pierce;
+            shot.damage = c.secondary ? spec.damage : upgrade_scale_damage(c.owner, spec.damage);
+            shot.pierce = c.secondary ? spec.pierce : uint8_t(spec.pierce + upgrade_extra_pierce(c.owner));
             shot.wait = spec.delay;
             shot.life = spec.life;
             float a = bs_atan2(c.weapons->aim_y, c.weapons->aim_x) + spec.angle;
@@ -31,8 +31,9 @@ static bool loadout_spawn(void *data, const loadout::ShotSpec& spec) {
             }
             shot.px = shot.x;
             shot.py = shot.y;
-            shot.vx = cosf(a) * spec.speed;
-            shot.vy = sinf(a) * spec.speed;
+            float spd = c.secondary ? spec.speed : upgrade_scale_shot_speed(c.owner, spec.speed);
+            shot.vx = cosf(a) * spd;
+            shot.vy = sinf(a) * spd;
             if (!c.secondary && !shot.wait) {
                 c.weapons->spawned++;
             }

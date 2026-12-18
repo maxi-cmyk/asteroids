@@ -113,14 +113,14 @@ static bool bs_reckoner_run(int id, unsigned long t) {
             bs_hazard(HK_ARC, boss.x - 58, boss.y + 8, BOSS_PI, 1.4f, 30, 650, 0);
         }
         if (t >= 650 && bs_once(2)) {
-            for (int k = -2; k <= 2; k++) {
-                bs_shot_at(SF_BOLT, boss.x - 58, boss.y + 8, boss.scratch[0] + k * 0.16f, 2.75f);
+            for (int k = -1; k <= 1; k++) {
+                bs_shot_at(SF_BOLT, boss.x - 58, boss.y + 8, boss.scratch[0] + k * 0.22f, 2.75f);
             }
         }
         if (t >= 1220 && bs_once(3)) {
             float live = bs_angle_to(boss.x - 58, boss.y + 8, boss.target_x, boss.target_y);
-            for (int k = -2; k <= 2; k++) {
-                bs_shot_at(SF_SHARD, boss.x - 58, boss.y + 8, boss.scratch[0] + k * 0.14f, 2.4f);
+            for (int k = -1; k <= 1; k++) {
+                bs_shot_at(SF_SHARD, boss.x - 58, boss.y + 8, boss.scratch[0] + k * 0.2f, 2.4f);
             }
             if (hard) bs_shot_at(SF_NEEDLE, boss.x - 58, boss.y + 8, live, 3.2f);
         }
@@ -137,7 +137,7 @@ static bool bs_reckoner_run(int id, unsigned long t) {
             }
         }
         if (t >= 800 && bs_once(2)) {
-            bs_burst(boss.x - 58, boss.y + 8, hard ? 12 : 8, 2.0f, 0.25f);
+            bs_burst(boss.x - 58, boss.y + 8, hard ? 8 : 6, 2.0f, 0.25f);
         }
         if (t >= 1750) {
             boss.aux[AUX_RECK_SLOW] = 0;
@@ -163,7 +163,7 @@ static bool bs_reckoner_run(int id, unsigned long t) {
             bs_hazard(HK_ARC, boss.x - 20, boss.y, BOSS_PI, 1.1f, 24, 650, 0);
         }
         if (t >= 650 && bs_once(2)) {
-            for (int i = -2; i <= 2; i++) bs_shot_at(SF_SHARD, boss.x - 20, boss.y, BOSS_PI + i * 0.24f, 2.4f);
+            for (int i = -1; i <= 1; i++) bs_shot_at(SF_SHARD, boss.x - 20, boss.y, BOSS_PI + i * 0.3f, 2.4f);
         }
         return t >= 1300;
     }
