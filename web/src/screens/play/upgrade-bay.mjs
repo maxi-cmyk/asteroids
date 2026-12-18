@@ -123,6 +123,7 @@ export const UPGRADE_MODS = Object.freeze([
 ]);
 
 export function readUpgradeState(runtime, owner = 0) {
+    if (typeof runtime?.upgradeState === 'function') return runtime.upgradeState(owner);
     const ptr = runtime?.api?.web_upgrade_state?.(owner);
     if (!ptr) return null;
     const raw = new Float32Array(runtime.api.memory.buffer, ptr, 24);
@@ -216,29 +217,52 @@ export class UpgradeBay {
             if (this.hudPts) setHidden(this.hudPts, true);
             return false;
         }
-        const owners = runtime.coop ? [0, 1] : [0];
-        const states = owners.map((o) => readUpgradeState(runtime, o));
-        if (!states[0]) return false;
-        const totalPts = states.reduce((sum, s) => sum + (s?.points || 0), 0);
+        const owners = runtime.coop ? (runtime.isNet ? [runtime.localSeat ?? 0] : [0, 1]) : [0];
+        const states = new Map(owners.map((o) => [o, readUpgradeState(runtime, o)]));
+        const primaryState = states.get(owners[0]);
+        if (!primaryState) return false;
+        const totalPts = [...states.values()].reduce((sum, s) => sum + (s?.points || 0), 0);
         if (this.hudPts) {
             setHidden(this.hudPts, totalPts <= 0);
             if (totalPts > 0) this.hudPts.textContent = `${totalPts} pts`;
         }
-        const pendingOwner = owners.find((o) => states[o]?.pending && states[o]?.points > 0);
+        const pendingOwner = owners.find((o) => {
+            const st = states.get(o);
+            return st?.pending && (st.points > 0 || (runtime.isNet && this.open));
+        });
         // Let the boss death play out first: opening the bay freezes the sim, and the death with it.
         if (!this.open && app.renderer?.observer?.finale) return false;
         if (this.open || pendingOwner !== undefined) {
+            if (runtime.isNet && this.open && pendingOwner === undefined) {
+                this.#hide();
+                return false;
+            }
             if (!this.open) {
-                this.activeOwner = pendingOwner ?? 0;
+                this.activeOwner = pendingOwner ?? owners[0];
                 this.stage = this.rewardEl ? 'reward' : 'shop';
                 this.open = true;
                 setHidden(this.root, false);
-                this.render(states[this.activeOwner]);
+                const activeState = states.get(this.activeOwner);
+                this.lastNetSig = JSON.stringify([
+                    activeState,
+                    !!runtime.upgradeReady?.[this.activeOwner],
+                ]);
+                this.render(activeState);
                 const first =
                     this.stage === 'reward'
                         ? this.openShopBtn
                         : (this.cardsEl.querySelector('button:not(:disabled)') ?? this.launchBtn);
                 first?.focus?.();
+            } else if (runtime.isNet) {
+                const activeState = states.get(this.activeOwner);
+                const sig = JSON.stringify([
+                    activeState,
+                    !!runtime.upgradeReady?.[this.activeOwner],
+                ]);
+                if (sig !== this.lastNetSig) {
+                    this.lastNetSig = sig;
+                    this.render(activeState);
+                }
             }
             return true;
         }
@@ -255,7 +279,7 @@ export class UpgradeBay {
 
     #hasNextPilot() {
         const { runtime } = this.app;
-        if (!runtime?.coop || this.activeOwner !== 0) return false;
+        if (!runtime?.coop || runtime.isNet || this.activeOwner !== 0) return false;
         const p2 = readUpgradeState(runtime, 1);
         return !!(p2?.pending && p2.points > 0);
     }
@@ -299,9 +323,13 @@ export class UpgradeBay {
         }
 
         const nextWave = (state.lastWave || 1) + 1;
-        this.launchBtn.textContent = this.#hasNextPilot()
-            ? 'Next: Player 2'
-            : `Launch Wave ${nextWave}`;
+        const localReady = !!this.app.runtime?.upgradeReady?.[this.activeOwner];
+        this.launchBtn.textContent = localReady
+            ? 'Waiting for teammate…'
+            : this.#hasNextPilot()
+              ? 'Next: Player 2'
+              : `Launch Wave ${nextWave}`;
+        this.launchBtn.disabled = localReady;
 
         const canReroll = state.points >= 1;
         this.rerollBtn.disabled = !canReroll;
@@ -358,8 +386,11 @@ export class UpgradeBay {
 
     buy(slot) {
         const { runtime } = this.app;
-        if (!runtime?.api?.web_upgrade_buy) return;
-        if (runtime.api.web_upgrade_buy(this.activeOwner, slot)) {
+        const applied =
+            typeof runtime?.upgradeBuy === 'function'
+                ? runtime.upgradeBuy(this.activeOwner, slot)
+                : runtime?.api?.web_upgrade_buy?.(this.activeOwner, slot);
+        if (applied) {
             const state = readUpgradeState(runtime, this.activeOwner);
             this.render(state);
             if (this.root) {
@@ -379,8 +410,11 @@ export class UpgradeBay {
 
     reroll() {
         const { runtime } = this.app;
-        if (!runtime?.api?.web_upgrade_reroll) return;
-        if (runtime.api.web_upgrade_reroll(this.activeOwner)) {
+        const applied =
+            typeof runtime?.upgradeReroll === 'function'
+                ? runtime.upgradeReroll(this.activeOwner)
+                : runtime?.api?.web_upgrade_reroll?.(this.activeOwner);
+        if (applied) {
             this.render();
             const first = this.cardsEl.querySelector('button:not(:disabled)') ?? this.launchBtn;
             first?.focus?.();
@@ -388,9 +422,15 @@ export class UpgradeBay {
     }
 
     close() {
-        this.app.runtime?.api?.web_upgrade_close?.();
-        this.#hide();
-        this.app.canvas?.focus?.();
+        const { runtime } = this.app;
+        if (typeof runtime?.upgradeClose === 'function') runtime.upgradeClose();
+        else runtime?.api?.web_upgrade_close?.();
+        if (!runtime?.isNet) {
+            this.#hide();
+            this.app.canvas?.focus?.();
+        } else {
+            this.render();
+        }
     }
 
     #hide() {

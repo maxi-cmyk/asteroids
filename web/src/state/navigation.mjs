@@ -144,6 +144,12 @@ export class Navigation {
     }
     sync() {
         if (this.screen === 'play' && this.runtime.state === 'paused') this.set('pause');
+        else if (
+            this.screen === 'pause' &&
+            this.runtime.isNet &&
+            ['playing', 'countdown'].includes(this.runtime.state)
+        )
+            this.set('play');
     }
 }
 

@@ -93,34 +93,35 @@ or runs (Postgres keeps those; Redis may lose recent writes on a restart).
 | N4 | One server program for LAN and online | decided | Cannot drift apart | Separate LAN build |
 | N5 | **Rooms in the memory of one room server process**; one replica per room service, more services (not replicas) to grow, found through a Redis room directory | decided 2026-11-19 | Railway routes replicas at random (no sticky sessions); rooms are small | Room state in Redis (too slow for 50 Hz); sticky load balancing (not offered) |
 | N6 | **Accounts optional**; guests play everything, rooms need no account | decided 2026-11-19 (was "no accounts") | Accounts add cloud saves and leaderboards; the game must not depend on them | Required login |
-| N7 | **Input frames** up (`seq, tick, stick, aim, buttons`), **snapshots** down (25 Hz, quantised, delta), plus an **event list** | decided | Small; the client never sends state; events carry what painters and sound used to infer from frame-to-frame changes | Client-sent positions |
+| N7 | **Input frames** up (`seq, tick, stick, aim, buttons`), **stateless 50 Hz binary snapshots** down on LAN (one shared world + two per-player slices + `toneHz` + optional upgrade state), with optional 25 Hz / delta coding deferred to S5 WAN | decided (updated 2026-12-18) | Self-contained 50 Hz frames on TCP LAN avoid delta desync, interpolation buffers, and frame-gap painter bugs; still client-authoritative zero | Client-sent positions; premature ack-delta state for LAN |
 | N8 | Records stay on each client; with an account they sync through the API | decided 2026-11-19 | The room server stays stateless between runs | The room server storing records |
 | N9 | Client prediction for the player's own ship | **open** | Only if LAN input lag measures over ~80 ms | Always predict |
 | N10 | Fall back to WebRTC data channels | **open** | Only if measured packet loss makes TCP stalls visible | n/a |
 | N11 | **Deterministic engine** (own `sinf`/`cosf`, seeded runs) | built 2026-11-19 (R3) | Replays, server-checked solo scores, desync checks between client and server | Trusting browser maths |
 | N12 | **Leaderboards accept only runs a server saw or re-ran** | decided 2026-11-19 | A score sent by a page is worthless | Trusting client scores |
 
-Reference numbers: tick 50 Hz, snapshot 25 Hz, target under 20 kB/s per client, reconnect
-grace 10 s, interpolation delay about 2 snapshots. The raw scene was 1408 floats (5.6 kB) per
-tick before P3 and P4; **re-measure before S3.3**, the bosses added aux slots and parts.
+Reference numbers: tick 50 Hz, LAN snapshot 50 Hz (stateless live-entity codec; 25 Hz / under 20 kB/s
+target kept for S5 WAN evaluation), reconnect grace 10 s. Each player scene is `2232` floats
+(`8,928 B`), so co-op exposes two player views (`17,856 B` raw/tick) whose shared world (rocks,
+boss block, upgrade drops) duplicates identically.
 
 ### The maths behind the numbers
 
-- **Bandwidth.** A raw scene of `n` floats is `4n` bytes; at 1408 floats and 25 Hz that is about
-  141 kB/s per client, so the 20 kB/s target needs roughly 7× from delta coding and quantisation.
-  A delta `s_k − s_{k−1}` is mostly zeros (inactive pool slots), which is why delta coding suits
-  this data. A low-rank (SVD/PCA) model of the scene stream is an experiment, not a plan: spawns
-  and despawns are jumps a linear subspace models badly (`web/combat-docs/12`).
-- **Quantisation error.** A uniform step `q` leaves at most `q/2` error per number. Choose `q` per
-  field from what the renderer can show (one playfield pixel is the natural ceiling).
-- **Interpolation (N7).** Snapshots arrive every second tick. Drawing at `render time − 2
-  snapshots` (80 ms) always has two snapshots to blend: `(1 − α)·a + α·b`. Blend only slots
-  active in both and moved less than a threshold; spawns, despawns and teleports (the Ninefold's
-  blink, the Bastion re-entering from the right) must snap.
-- **Prediction (N9).** The ship has no velocity state: the stick sets the velocity each tick
-  (`web/combat-docs/02`). Predicting your own ship is replaying the unacknowledged inputs on the
-  last acknowledged position, `p ← clamp(p + c·u)`. With N11 the server applies exactly the same
-  maths, so the correction is exact when the inputs match.
+- **Bandwidth.** Two raw co-op scenes (`2 × 2232` floats) at 50 Hz are ~893 kB/s, mostly zeros
+  in inactive pool slots and duplicated shared world state. Sending one shared world + active pool
+  entities only + two compact player slices (plus 2-byte `toneHz` and optional 48-byte upgrade
+  state) shrinks LAN traffic drastically without ack-delta complexity; S5 (WAN) can add 25 Hz or
+  delta coding later if measured traffic exceeds the ~20 kB/s online budget.
+- **Quantisation error.** If quantisation is used (e.g. int16 positions), a uniform step `q`
+  leaves at most `q/2` error per number; choose `q` from what the renderer can show (one playfield
+  pixel is the natural ceiling).
+- **Interpolation (N7, S5 WAN only if needed).** On LAN at 50 Hz over TCP, every tick arrives
+  in order so clients apply the latest snapshot directly with no interpolation buffer. If S5 drops
+  to 25 Hz, drawing at `render time − 2 snapshots` (80 ms) blends active non-teleporting slots.
+- **Prediction (N9).** Ship customisation hulls now carry real velocity and acceleration state
+  (`LOADOUT_VX`/`LOADOUT_VY` in `web/src/runtime/scene-layout.mjs`), not pure stick-to-velocity.
+  If N9 is ever enabled (only when input-to-motion lag exceeds ~80 ms), prediction must replay the
+  hull's velocity/acceleration integration from the last confirmed tick rather than `p ← clamp(p + c·u)`.
 
 ### What determinism (N11) buys, and what it does not
 
@@ -293,16 +294,30 @@ Validate every frame before it touches the simulation. Starting limits:
 
 ## 7. What the client must get from the server (scene audit, S3.2)
 
-Snapshots skip frames and can arrive late, so anything a painter or the sound observer works out
-by comparing one frame with the last must arrive as an **event** instead. Known cases (P3 and P4):
+With 50 Hz lossless TCP snapshots on LAN, clients receive every simulation tick, so frame-diffing in
+`SceneObserver` and `BossSound` sees no skipped ticks; frame-gap event extraction only becomes
+necessary if S5 drops to 25 Hz. However, several facts live **outside** `SCENE_FLOATS` and must be
+sent explicitly:
 
-| Today inferred from frame changes | Becomes |
+- **`browser_tone` (`toneHz` `uint16` per snapshot):** classic square-wave SFX (shots, blasts,
+  death, countdown, wave/game-over chimes) come from the `browser_tone` WASM import, not the scene.
+- **S9 Upgrade Bay (`web_upgrade_state(0..1)` + actions):** the 24-float Endless bay state per pilot
+  lives outside `SCENE_FLOATS` (sent only while the bay is pending/changed), paired with validated
+  client control messages (`upgrade_buy`, `upgrade_reroll`, `upgrade_ready`).
+- **Room start & co-op identity:** `{ level, startPrestige, friendlyFire, loadouts[2], paints[2] }`,
+  plus each client's `localSeat` (`0` or `1`) so `NetRuntime` presents that player's HUD, charge
+  hum, rumble, and bay while `session.players()` renders both ships.
+
+If S5 reduces snapshot rate to 25 Hz, anything a painter or sound observer infers from single-tick
+frame changes must move into an explicit **event list**:
+
+| Today inferred from frame changes | Becomes (needed if snapshot rate drops below 50 Hz) |
 | --- | --- |
 | Ringwarden blade shattered (a blade that existed last frame is gone) | `blade_broken {slot}` |
-| Missile shot down or expired (missile burst) | `missile_gone {slot, shot}` |
+| Missile / rocket salvo detonated or shot down | `missile_gone {slot, shot}` |
 | Blocked-shot gold sparks | `shot_blocked {x, y}` |
-| Exhaust and missile trails, Tidecaller tendrils (frame history) | stay painter-side, but interpolated positions only and reset on a snap |
-| Boss sound cues (attack starts, phase changes) | check each against `src/boss/sound/observer.mjs` |
+| Exhaust and missile trails, Tidecaller tendrils (frame history) | stay painter-side, reset on a snap |
+| Boss sound cues (`BossSound` in `web/src/boss/sound/observer.mjs`) | events for charge/phase/shot/part transitions |
 | Hit blips, score pops, pickup sounds | events |
 
 ## 8. Security tests to build

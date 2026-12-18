@@ -127,6 +127,10 @@ export class GameLoop {
         const delta = this.previousTime === null ? 0 : now - this.previousTime;
         this.previousTime = now;
         if (now < this.hitStopUntil) {
+            if (runtime?.isNet) {
+                app.upgradeBay?.sync();
+                session.pumpNetwork?.();
+            }
             this.accumulator = 0;
             return;
         }

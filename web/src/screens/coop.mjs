@@ -213,10 +213,10 @@ class CoopScreen {
         for (const node of [this.chrome.combat, this.chrome.stats])
             if (node && node.classList.contains('coop-hidden') !== active)
                 node.classList.toggle('coop-hidden', active);
-        setHidden(element('coopReassign'), !active);
-        if (navigation?.screen !== 'pause') this.reassign = false;
-        if (active && !this.input.valid(pads)) this.reassign = true;
-        setHidden(element('coopReconnect'), !active || !this.reassign);
+        setHidden(element('coopReassign'), !active || !!runtime?.isNet);
+        if (navigation?.screen !== 'pause' || runtime?.isNet) this.reassign = false;
+        if (active && !runtime?.isNet && !this.input.valid(pads)) this.reassign = true;
+        setHidden(element('coopReconnect'), !active || !!runtime?.isNet || !this.reassign);
         if (!active) {
             setProp(element('resume'), 'disabled', false);
             return;
@@ -225,6 +225,7 @@ class CoopScreen {
         this.#renderResults(runtime.result);
     }
     #renderLobby(pads) {
+        if (document.getElementById('lobbyTabLan')?.getAttribute('aria-pressed') === 'true') return;
         const { input, menu } = this;
         input.live = false;
         for (let i = 0; i < 2; i++)
@@ -270,9 +271,11 @@ class CoopScreen {
     // The team HUD, and the pause menu's controller-lost notice.
     #renderHud(runtime, navigation, pads) {
         const { input } = this;
-        setText(element('runLabel'), 'Local co-op');
+        const isNet = !!runtime.isNet;
+        const title = isNet ? `LAN co-op · P${runtime.localSeat + 1}` : 'Local co-op';
+        setText(element('runLabel'), title);
         if (navigation.screen === 'pause') setText(element('screenTitle'), 'Paused');
-        else if (navigation.screen === 'play') setText(element('screenTitle'), 'Local co-op');
+        else if (navigation.screen === 'play') setText(element('screenTitle'), title);
         const players = runtime.coopPlayers();
         players.forEach((p, i) => {
             const status = p.alive
@@ -285,21 +288,39 @@ class CoopScreen {
             if (p.scene[S.UPG_OVERCLOCK] > 0) upg.push(`OC×${p.scene[S.UPG_OVERCLOCK] | 0}`);
             if (p.scene[S.UPG_ANCHOR] > 0) upg.push('ANCHOR');
             const upgSuffix = upg.length ? ` · ${upg.join(' ')}` : '';
-            const text = `P${i + 1} · ${p.lives} LIVES${status}${upgSuffix}\n${p.score} · ×${p.multiplier}\n${SECONDARIES[p.scene[S.SECONDARY_TYPE] || 0].name.toUpperCase()} ${p.charging ? 'CHARGING' : p.laserMs ? `${(p.laserMs / 1000).toFixed(1)}s` : 'READY'} · SHIELD ${p.shield}\nMULTI ${(p.multishotMs / 1000).toFixed(1)}s · 2× ${(p.stats.doubleFireMs / 1000).toFixed(1)}s`;
+            const tag =
+                isNet && runtime.coop?.profiles?.[i] ? ` (${runtime.coop.profiles[i].trim()})` : '';
+            const text = `P${i + 1}${tag} · ${p.lives} LIVES${status}${upgSuffix}\n${p.score} · ×${p.multiplier}\n${SECONDARIES[p.scene[S.SECONDARY_TYPE] || 0].name.toUpperCase()} ${p.charging ? 'CHARGING' : p.laserMs ? `${(p.laserMs / 1000).toFixed(1)}s` : 'READY'} · SHIELD ${p.shield}\nMULTI ${(p.multishotMs / 1000).toFixed(1)}s · 2× ${(p.stats.doubleFireMs / 1000).toFixed(1)}s`;
             setText(element('coopHud' + i), text);
-            setProp(element('reconnectDevice' + i), 'value', input.devices[i]);
+            if (!isNet) setProp(element('reconnectDevice' + i), 'value', input.devices[i]);
         });
         setText(element('coopTeamScore'), `TEAM ${players[0].teamScore}`);
         setText(element('coopWave'), waveLabel(players[0].scene));
         setText(element('coopRules'), `FRIENDLY FIRE ${runtime.coop.friendlyFire ? 'ON' : 'OFF'}`);
         if (navigation.screen === 'pause') {
-            setProp(element('resume'), 'disabled', !input.valid(pads));
-            setText(
-                element('pauseSettingsHint'),
-                !input.valid(pads)
-                    ? 'Controller lost. Reassign the missing input above; release all controls before Resume.'
-                    : 'Release controls before Resume · Cross / Enter: select · Circle / Esc: back',
-            );
+            if (isNet) {
+                const room = runtime.room;
+                const waiting = room?.waitingFor !== null && room?.waitingFor !== undefined;
+                const can =
+                    !waiting && (runtime.localSeat === 0 || room?.pausedBy === runtime.localSeat);
+                setProp(element('resume'), 'disabled', !can);
+                setText(
+                    element('pauseSettingsHint'),
+                    waiting
+                        ? `Waiting for Player ${room.waitingFor + 1} to reconnect…`
+                        : can
+                          ? 'Release controls before Resume · Esc: resume'
+                          : `Paused by Player ${(room?.pausedBy ?? 0) + 1}. Waiting for them or Host to resume.`,
+                );
+            } else {
+                setProp(element('resume'), 'disabled', !input.valid(pads));
+                setText(
+                    element('pauseSettingsHint'),
+                    !input.valid(pads)
+                        ? 'Controller lost. Reassign the missing input above; release all controls before Resume.'
+                        : 'Release controls before Resume · Cross / Enter: select · Circle / Esc: back',
+                );
+            }
         }
     }
     // One card per pilot, rebuilt only when the result changes.
@@ -316,7 +337,8 @@ class CoopScreen {
                 h = document.createElement('h3'),
                 score = document.createElement('b'),
                 body = document.createElement('p');
-            h.textContent = `P${i + 1} · Profile ${p.profile + 1}`;
+            const init = p.initials?.trim();
+            h.textContent = init && init !== `P${i + 1}` ? `P${i + 1} · ${init}` : `Pilot ${i + 1}`;
             score.textContent = String(p.score);
             section.style.setProperty('--pilot', PILOT_COLOURS[i]);
             const u = p.upgrades;

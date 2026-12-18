@@ -64,6 +64,7 @@ export class ScreenRouter {
             app.draw();
             app.layout.fit();
         }
+        if (screen === 'lobby') app.lanLobby?.render();
         if (screen === 'hangar') app.hangarScreen.open();
         if (screen === 'mode') app.modeScreen.render();
         if (screen === 'levels') app.levelsScreen.render();
@@ -78,7 +79,8 @@ export class ScreenRouter {
         app.coopScreen.resetMenu();
         app.coopInput.clear();
         app.coopSession.resumeReady = false;
-        if (screen === 'home' && !app.runtime?.coop) app.session.enterHome();
+        if (screen === 'home' && !app.runtime?.coop && !app.lanLobby?.client)
+            app.session.enterHome();
         if (screen !== 'home') app.demo?.stop();
         if (previous === 'records' && screen !== 'records') app.recordsActions.cancelBrowserReset();
         app.menu.editing = false;
@@ -142,7 +144,8 @@ export class ScreenRouter {
             else if ((prev === 'play' || prev === 'pause') && screen === 'home')
                 this.#playTransition('crt-off');
         }
-        element('screenTitle').textContent = TITLES[screen];
+        element('screenTitle').textContent =
+            screen === 'lobby' && this.app.lanLobby?.mode === 'lan' ? 'LAN co-op' : TITLES[screen];
         element('screenBack').hidden = ['home', 'play', 'pause'].includes(screen);
         document.title = screen === 'home' ? 'Asteroids' : `${TITLES[screen]} · Asteroids`;
         element('helpPractice').hidden = navigation.origin === 'pause';

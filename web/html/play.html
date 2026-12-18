@@ -46,6 +46,7 @@
                     >
                     <div id="bossIntro" class="boss-intro" hidden aria-hidden="true" data-beat="in"><span class="boss-tier"></span><b></b><span class="boss-region"></span></div>
                     <div id="bossBar" class="boss-bar" hidden role="progressbar" aria-label="Boss health" aria-valuemin="0" aria-valuemax="100"><span class="boss-name"></span><div class="boss-track"><b class="boss-pearl" hidden aria-hidden="true"></b><i></i></div></div>
+                    <div id="lanWarn" class="lan-warn" hidden role="status"></div>
                     <aside id="practiceDrawer" class="practice-drawer" hidden aria-label="Practice tools">
                         <header>
                             <h2>Practice tools</h2>
@@ -168,6 +169,7 @@
                     <div id="pauseMenu" class="pause-menu" hidden>
                         <h2>Paused</h2>
                         <p id="pauseUpgrades" class="pause-upgrades" hidden></p>
+                        <p id="lanPauseInfo" class="pause-upgrades" hidden></p>
                         <button id="resume" class="primary">Resume</button>
                         <button id="restartLevel" hidden>Restart level</button>
                         <div id="practiceTools" class="practice-tools" hidden>
@@ -324,6 +326,7 @@
                     ><span>ACCURACY <b id="liveAccuracy">—</b></span
                     ><span>LONGEST CHAIN <b id="liveChain">0</b></span>
                 </div>
+                <div id="lanReconnectBanner" class="lan-banner" hidden role="status"></div>
                 <div class="toolbar">
                     <span id="hint" role="status">Loading game…</span>
                     <div class="actions">

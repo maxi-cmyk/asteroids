@@ -88,6 +88,14 @@ export function installActions(app) {
     // Results and records
     on('continueResults', () => {
         app.coopInput.clear();
+        if (app.runtime?.isNet) {
+            if (app.runtime.localSeat === 0) app.runtime.continueResults();
+            else app.lanLobby.leave();
+            app.controls.clear();
+            app.input.gameplayReady = false;
+            app.draw();
+            return;
+        }
         app.runtime.continueResults();
         app.controls.clear();
         app.input.gameplayReady = false;

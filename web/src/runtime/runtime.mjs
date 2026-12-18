@@ -1,6 +1,6 @@
 import { indexOf, sanitizeLoadout, LOADOUT_VERSION } from '../ship/catalogue.mjs';
 import { EngineReader } from './engine-reader.mjs';
-import { CoopLeaderboard } from '../state/coop-records.mjs';
+import { CoopLeaderboard, LAN_SCORE_KEYS } from '../state/coop-records.mjs';
 import { CoopDriver } from './coop/coop-driver.mjs';
 import { PersonalBests } from '../state/records.mjs';
 import { CampaignProgress } from '../state/campaign.mjs';
@@ -89,6 +89,9 @@ class Runtime {
     }
     teamLeaderboard(friendlyFire) {
         return new CoopLeaderboard(this.storage, friendlyFire);
+    }
+    lanLeaderboard(friendlyFire) {
+        return new CoopLeaderboard(this.storage, !!friendlyFire, LAN_SCORE_KEYS);
     }
     get state() {
         return this.coop?.phase || (this.resultsVisible ? 'results' : STATES[this.api.web_state()]);

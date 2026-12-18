@@ -262,3 +262,32 @@ remain pending. Build, lint, layout detector and automated checks pass.
   beam, 3-needle fan), and Pause.
 - **Physical hardware check:** flashed firmware to `ESP32-D0WD-V3` (`/dev/cu.usbserial-120`) and
   playtested on the physical handheld device; confirmed OK by the user.
+
+## LAN co-op (S3–S4) — 2026-12-18
+
+- **S3.1 Headless Node spike (`web/tools/net-spike.mjs`, `web/tests/headless-server.test.mjs`):**
+  `WasmHost` runs `dist/game.wasm` in Node with zero DOM at `0.0053–0.0220 ms/tick` typical
+  (`0.0455 ms/tick` max boss stress), ~219–455 active boss rooms/core at 50% CPU. Deduplicating
+  co-op's shared world + active pool records shrinks snapshots from `17,856 B/tick` (`892.8 kB/s`
+  at 50 Hz) to `801–1,148 B/tick` (`40.0–57.4 kB/s` Float32) or `699–933 B/tick` (`34.9–46.7 kB/s`
+  Int16) with zero shared-world drift across `P0`/`P1`.
+- **Protocol, server, security & conditioner checks (`web/tests/net-protocol.test.mjs`,
+  `web/tests/net-server.test.mjs`):**
+  - Stateless 50 Hz snapshot codec round-trips Level 12, Endless, Arbiter boss stress, `toneHz`,
+    and S9 `web_upgrade_state(0..1)`; rejects truncated/corrupt/oversized frames and `hypot > 1.02`
+    unit-disc input vectors.
+  - Zero-dep RFC 6455 WS server (`web/server/ws.mjs`) + `RoomManager` (`web/server/room.mjs`)
+    enforces `Origin` allowlist (`403`), strict `buildId` handshake check, per-IP failed-join rate
+    limits, host-only launch/options/close, pause ownership, 128-bit reconnect token validation, 10 s
+    grace pause/expiry, and S9 Upgrade Bay WS actions (`upgrade_reroll`, `upgrade_buy`, `upgrade_ready`).
+  - Two-client Node integration routed through `web/tools/net-conditioner.mjs` (simulated latency
+    and jitter) completes gameplay + pause/resume + reconnect with identical team scores.
+- **Two-tab Chromium browser verification (`http://127.0.0.1:4175/`, `1280×800`):**
+  Verified P1 (Host) and P2 (Guest) across LAN Lobby (`LAN co-op` heading, QR SVG, `?join=<code>`,
+  1 ms RTT), Level 12 Friendly Fire gameplay (both ships, HUDs clear of top-right icons), Pause
+  ownership (`#lanPauseInfo`), Disconnect grace banner (`#lanReconnectBanner`), Results (`LEVEL
+  FAILED`, synchronized stats), and `Records → LAN · friendly fire` with **zero console errors**
+  after fixes.
+- **Open physical acceptance:**
+  - [ ] Two physical machines over LAN with physical controllers over `http://<host-ip>:<port>/`
+    (checking browser `navigator.getGamepads()` secure-context policy per Chrome/Safari/Firefox).

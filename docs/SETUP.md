@@ -59,3 +59,16 @@ Measured on `feat/s8-handheld` (`pio run`, `espressif32@6.12.0`, `esp32dev`):
 - **RAM (static/data+bss):** `47,836 / 327,680` bytes (`14.6%`). Budget: `< 50%` dynamic RAM / free heap at worst moment.
 - **Worst-case entity caps:** `BULLET_MAX = 12`, `ASTEROID_MAX = 24`, `SENTINEL_SHOT_MAX = 6`.
 - **Pending hardware measurements (not yet measured on physical board):** loop frame time, I²C refresh duration at `400 kHz` vs `800 kHz` (`OLED_I2C_CLOCK_HZ`), `game_ms / wall_ms` ratio, and worst-case free heap during play.
+
+## LAN Co-op Hosting (`npm run host`)
+
+Run two-player co-op over a local network from one computer:
+
+```sh
+cd web && npm run build && npm run host
+```
+
+- **Interfaces & security:** `--lan` binds `0.0.0.0:4173` (overridable via `PORT=...`) and serves both the game page and `/ws` WebSocket endpoint from the same origin over plain HTTP/WS (`local network only, not encrypted`). Rooms are protected by a CSPRNG 4-digit passcode and WebSocket `Origin` checks.
+- **macOS / Windows firewall:** Allow incoming connections for `node` on the first launch if prompted by the OS firewall.
+- **Same subnet & AP isolation:** Both machines must be on the same Wi-Fi/LAN subnet. Guest Wi-Fi networks with AP/client isolation block peer-to-peer HTTP/WS connections.
+- **Guest gamepads on plain HTTP:** Chromium and Safari may hide `navigator.getGamepads()` on non-localhost `http://<host-ip>` origins (non-secure context); use keyboard + mouse on the guest if the browser withholds the Gamepad API over plain HTTP.

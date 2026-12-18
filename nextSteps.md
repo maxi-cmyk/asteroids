@@ -5,7 +5,7 @@ archived in `docs/nextSteps-2026-12-18.archive.md`, `docs/nextSteps-2026-12-10.a
 `docs/nextSteps-2026-12-09.archive.md`, and git history
 (`git show 213149f:docs/nextSteps-2026-11-23.archive.md`).
 
-**Priority: playtest and tune (R1), then LAN (S3–S4),
+**Priority: LAN (S3–S4), then narrowed R1 human audit (UI/UX flow, Act 2 bosses, Endless),
 then website features and deployment (W1–W3, R6–R8).**
 Local co-op is the only multiplayer mode; LAN and online play reuse its rules.
 Optional items remain optional and need an explicit build-or-defer decision before shipping.
@@ -18,60 +18,41 @@ The implemented rules live in `web/COMBAT.md`; art in `web/assets/ART.md`; archi
 
 | Order | Stage | Remaining outcome |
 | --- | --- | --- |
-| 1 | R1 | **Still pending:** final feature-complete human playtest and tuning, before LAN |
-| 2 | S3 → S4 | Pre-LAN modularisation (`docs/MODULARISATION-PLAN.md` M1–M5), network foundation, LAN co-op, diagnostics and two-machine acceptance |
+| 1 | S3 → S4 | Thin M1 seam (`NetRuntime` + `UpgradeBay` actions), headless Node network foundation, LAN co-op, diagnostics and two-machine acceptance |
+| 2 | R1 | **Narrowed human audit (after/parallel with LAN):** UI/UX flow, Campaign Act 2 bosses, and Endless as a whole (S9 Upgrade Bay & Prestige balance) |
 | 3 | W1 → W2/S5 → optional W3 | Website, online rooms, optional accounts/saves/leaderboards |
 | 4 | R6 → R8 | Final browser/hardware checks, release tag and production deployment |
 
 Stage IDs are retained for existing references. Within each stage, implement its remaining
-checklist in order. Routine automated verification continues throughout; R1 is the deferred
-human playtest, not a reason to skip checks while building features.
+checklist in order. Routine automated verification continues throughout; R1 is the remaining
+human audit (no longer blocking S3/S4 LAN development).
 
 ---
 
-## R1. Final feature playtest and tuning — still open, deferred
+## R1. Final feature playtest and tuning — narrowed, after LAN
 
-**Do this after the gameplay feature phase, immediately before starting S3/S4 LAN work.**
-It is not a prerequisite for building the remaining local features. Release tagging waits until R8.
-R1 must pass before LAN development and public website publishing; repeat targeted checks
-if later networking or website changes affect gameplay.
+**Scope narrowed 2026-12-18:** LAN (S3–S4) now runs first; R1 focuses on the remaining
+human audit areas — **UI/UX flow**, **Campaign Act 2 bosses**, and **Endless as a whole**
+(including S9 Upgrade Bay & Prestige). Re-run targeted R1 checks on any gameplay touched by LAN.
 
-- [ ] **Final feature-complete playtest** (2–4 people; `docs/PLAYTEST-PROTOCOL.md`; the fight log exports
-  JSON). Targets: the Sentinel cleared first try by a new player with 3 lives; the Zodiarch
-  takes most players several attempts; fight lengths inside the `COMBAT.md` table, with people
-  taking about 1.5× the bot.
-- [ ] **Questions to answer in play:**
-  - **Tidecaller:** does the bubble shield make it clear the bubbles go first? Should the
-    bell take damage only while it contracts (now: any time)?
-  - **Bastion:** does the reworked ramming run feel threatening and fair? Its outriggers
-    (±98 px) reach past the lane (±70 px) without hurting: widen the lane or let the engines hurt.
-  - **Ninefold & Kindle (Ember Wastes):** do Ninefold's Phase 2 Cinder Pounce and Phase 3 Solar
-    Flare Ring read clearly? Does Kindle's basalt plate opening feel long enough?
-  - **Solstice (The Rift):** are the two Key-Star siphon nodes readable as the way to crack the
-    petals open?
-  - **Ringwarden:** most bot hits come from the repel ring and the prism beam. Are they readable?
-  - **Act 2 bosses & Arbiter:** do the 2026-12-10 projectile reductions make Act 2 ramp cleanly
-    from Level 7 (Syzygy) through Level 12 (Arbiter)?
-  - **VfxSmith effects and Reduce flashing (2026-12-11):** do the new hit, shield, warp and
-    explosion effects read at speed? With Reduce flashing on, are there no full-screen flashes
-    left? Is the Nova charge hum silent while the practice drawer, quit dialog or upgrade bay
-    is open (verified on the audio graph, not by ear)?
-  - **S9 Upgrade Bay & Prestige balance:** tune track costs/caps against P0–P3 boss times;
-    decide whether an optional auto-open/bank-all bay setting or in-visit refund is needed.
-- [ ] **Tune from the logs:** `BOSS_K`, rest lengths, window lengths, per-attack frequency,
-  pickup drops at phases 2 and 3. One change per commit, with the evidence in the message.
-- [ ] **Re-verify after tuning:** every boss beatable without pickups or laser at 1×
-  multiplier, each with a faster mechanic route. Re-run `node tests/boss-baseline.mjs 5 0,1,2`
-  and update `COMBAT.md`.
-- [ ] **Full feature acceptance:** play all 12 campaign levels with keyboard and controller;
-  verify a co-op level on two physical input devices. Check the Variant A+C UI across all screens,
-  clear/failure/final-level states, save migration, all weapon families, prestige, Act 2,
-  C4 achievements, and S9 Endless Upgrade Bay.
-- [ ] **Design questions:**
-  - Event pull: keep or cut (calm forces already removes it).
-- [ ] **Only if the playtest asks for them:**
-  - **The fox run** for Ninefold, if the fight needs more variety.
-  - **A boss backstop barrier**, if someone finds a safe spot behind a boss.
+- [ ] **UI/UX flow audit** (Variant A+C across all screens, lobby → launch → results/retry/next,
+  practice drawer, keyboard + controller navigation, clear/failure/final-level states, save
+  migration, all weapon families, and C4 achievements).
+- [ ] **Campaign Act 2 bosses audit** (2–4 people; `docs/PLAYTEST-PROTOCOL.md`; fight log JSON):
+  verify the 2026-12-10 projectile reductions make Act 2 ramp cleanly from Level 7 (Syzygy)
+  through Level 12 (Arbiter), plus open boss balance questions (Tidecaller bell window, Bastion
+  outriggers, Ninefold phase clarity, Kindle basalt opening, Solstice key-star readability,
+  Ringwarden repel/prism clarity).
+- [ ] **Endless as a whole (S9 Upgrade Bay & Prestige P0–P3):** tune track costs/caps against
+  P0–P3 boss times; decide whether an optional auto-open/bank-all bay setting, in-visit refund,
+  or event pull toggle is needed; verify Nova charge hum stays silent while overlays/bay are open.
+- [ ] **VfxSmith & Reduce flashing:** verify hit, shield, warp and explosion effects read at
+  speed, and zero full-screen flashes remain with Reduce flashing enabled.
+- [ ] **Tune & re-verify from logs:** tune `BOSS_K`/windows/phases if needed (one change per
+  commit with log evidence); confirm every boss remains beatable without pickups/laser at 1×
+  multiplier; re-run `node tests/boss-baseline.mjs 5 0,1,2` and update `COMBAT.md`.
+- [ ] **Co-op physical two-device acceptance:** verify a co-op run on two physical input devices.
+- [ ] **Only if playtesting asks for them:** Ninefold fox run or a boss backstop barrier.
 
 ---
 
@@ -92,124 +73,158 @@ and Online cannot drift apart. On LAN that server also serves the page (same ori
 the page comes from Vercel and connects to the room server at `wss://rooms.<domain>/ws`
 (decision N3 in `docs/NETWORK-AND-SECURITY.md`).
 
-### LAN vetting notes (recheck when S3 starts)
+### LAN vetting notes (updated 2026-12-18)
 
-- **The scene is bigger than the plan assumed.** Re-measure `scene-layout.mjs` first; the codec
-  target (under 20 kB/s per client) stays.
-- **Painter memory.** Several painters remember earlier frames (shatters, exhaust and missile
-  trails, tendrils, blocked-shot sparks). With snapshots at 25 Hz and interpolation they will see
-  half as many distinct frames. S3.2 must list every painter that compares frames and either move
-  the fact into the event list or make the painter tolerant of gaps.
-- **Sound.** The boss sound observer also compares scenes; the same audit applies.
+- **Scene size & co-op duplication.** `SCENE_FLOATS = 2232` (`8,928 B` raw) per pilot, and co-op
+  exposes two scenes (`web_coop_player(0/1)` = `17.8 kB` raw/tick) that duplicate the shared world.
+  LAN sends **one shared world + two player slices** (live pool slots only) at **50 Hz**,
+  stateless and self-contained — no ack-delta baseline state and no 25 Hz interpolation buffer.
+  Defer 25 Hz + delta coding (with frame-gap event extraction) to S5/WAN only if bandwidth needs it.
+- **Missing non-scene facts.** Every snapshot must carry `toneHz` (`uint16` from `browser_tone`)
+  so guests get classic square-wave SFX; room start carries `{ level, startPrestige, friendlyFire,
+  loadouts[2], paints[2] }`; Endless runs carry `web_upgrade_state(0..1)` when pending/changed plus
+  `upgrade_buy` / `upgrade_reroll` / `upgrade_ready` controls.
+- **`NetRuntime` seam instead of full M1–M5/M8.** `WasmHost` already runs headless in Node with
+  zero DOM. Do not block S3 on M2–M5, Python art splits, or C++ header splits (`M8`); S4.2 only
+  needs a thin `NetRuntime` facade (pinned to `localSeat`) alongside `NetSession` and decoupling
+  `upgrade-bay.mjs`'s 4 direct `runtime.api.web_upgrade_*` calls.
 - **`ws` is still needed.** Node has a built-in WebSocket *client* but no server; `ws` stays
   the one runtime dependency (decision 2). Ask before installing it.
 - **Browsers' local-network rules.** The same-origin design (guest opens `http://<host-ip>:<port>/`
   served by the host) avoids Chrome's private-network prompt; never offer LAN from the public site.
-- **Gamepads on the guest.** The Gamepad API may require a secure context or `localhost` on
-  some browsers. Test this first in S4 (Chrome, Safari, Firefox); if it bites, serve HTTPS with a
-  self-signed certificate or fall back to keyboard.
+- **Gamepads on the guest (physical second-device check remaining).** The Gamepad API requires a
+  secure context or `localhost` in Chromium/Safari; LAN lobby now displays an explicit plain-HTTP
+  keyboard fallback notice when `!window.isSecureContext`. Physical second-machine controller
+  verification remains open in S4.
 - **Joining.** Show the join address as a QR code and a short link in the host lobby as well as text.
 
 ---
 
-## S3. Network foundation (after R1; for LAN and hosted play)
+## S3. Network foundation (for LAN and hosted play)
 
 Single authoritative server whose snapshots clients only render; clients never advance the
 simulation themselves. Replays are for desync checks and tests.
 
-- [ ] Complete pre-LAN modularisation ([Modularisation plan](docs/MODULARISATION-PLAN.md) M1–M5,
-  plus M5 art-tool / M8 shared C++ splits in `git show 213149f:docs/nextSteps-2026-11-19.archive.md`)
-  before freezing the LAN protocol.
+- [x] **Minimal M1 seam only** (`NetRuntime` facade + `UpgradeBay` action seam — `M2–M5` from
+  `docs/MODULARISATION-PLAN.md`, M5 art-tool splits, and M8 C++ splits deferred out of S3).
 - [ ] Record the first hosted `.github/workflows/check.yml` CI pass on GitHub after pushing
   `dev` / `main` (and verify Linux LLVM/`wasm-ld`, web checks, host tests, and PlatformIO build).
 
-**S3.1 Spike: headless engine under Node.** Tools: Node, `wasm-host.mjs`.
-- [ ] Run `WasmHost` in a Node process with no DOM; loop it at 20 ms ticks with a drift-corrected
-  timer; confirm CPU cost per room per tick so S5 can size hosting.
-- [ ] Confirm which parts of the engine need the browser (audio, storage bridge, records)
-  and give each a no-op or server-side implementation.
+**S3.1 Spike: headless engine under Node.** Tools: Node, `wasm-host.mjs`, `web/tools/net-spike.mjs`.
+- [x] Run `WasmHost` in Node on `dist/game.wasm` with zero DOM and a drift-corrected 20 ms timer;
+  confirm CPU cost per room per tick so S5 can size hosting (`0.0053–0.0220 ms/tick` typical,
+  `0.0455 ms/tick` max-cap stress — ~219–455 active boss rooms/core at 50% CPU).
+- [x] Verify headless `browser_tone` capture, `web_coop_player(0/1)`, `web_upgrade_state(0/1)`,
+  `web_loadout`, determinism across two instances (`web/tests/headless-server.test.mjs`), and
+  measure deduplicated live-entity sizes (`17,856 B/tick` raw / `892.8 kB/s` @ 50 Hz shrinks to
+  `801–1,148 B/tick` / `40.0–57.4 kB/s` Float32, or `699–933 B/tick` / `34.9–46.7 kB/s` Int16,
+  and `2,849 B/tick` Float32 / `1,806 B/tick` Int16 at max boss caps; empirical P0 vs P1 diff is
+  only `41–67 / 2232` floats (`1.8%–3.0%`) with zero shared-world drift).
+- [x] Confirm which parts of the engine need the browser (`audio.mjs` + `browser_tone` → forward
+  `toneHz` in snapshots; `storage` bridge → `null` on server; local personal-best `records` →
+  kept per-client) and give each a no-op or server-side implementation.
 
 **S3.2 Scene completeness audit** (`docs/NETWORK-AND-SECURITY.md` §7).
-- [ ] Verify the scene alone is enough to render everything and drive every sound cue. Move any
-  missing locally-derived facts into the scene or an **event list** appended to each snapshot.
-- [ ] Identify state not in the scene that a late joiner or reconnecting client needs (record
-  tables, unlock state, run statistics).
+- [x] Include non-scene state required for remote play: `browser_tone` (`toneHz` `uint16` in each
+  snapshot), S9 `web_upgrade_state(0..1)` (while Endless bay is pending/changed) + `upgrade_buy` /
+  `upgrade_reroll` / `upgrade_ready` controls, and room start config (`level`, `startPrestige`,
+  `friendlyFire`, `loadouts[2]`, `paints[2]`).
+- [x] Confirm 50 Hz lossless TCP LAN snapshots deliver every tick so `SceneObserver` and
+  `BossSound` see no skipped frames (defer frame-gap event extraction to S5 if WAN uses 25 Hz).
+- [x] Identify state not in the scene that a late joiner or reconnecting client needs (record
+  tables, unlock state, run statistics, active upgrade bay draft).
 
-**S3.3 Snapshot format.** Tools: Node, codec test.
-- [ ] Measure current scene length and raw bytes/client at 50 ticks/s. Design a compact binary
-  snapshot (quantised int16 positions, live entities only, delta against last ack, 25 Hz with
-  client interpolation). Target under 20 kB/s per client in busy boss fights.
-- [ ] Write the codec as a pure shared module with round-trip and fuzz tests.
+**S3.3 Snapshot format.** Tools: Node, codec test (`web/src/net/snapshot.mjs`, `web/tests/net-protocol.test.mjs`).
+- [x] Deduplicate co-op's two `2232`-float scenes into **one shared world + two per-player slices**
+  (active pool slots only) + `toneHz` + optional `upgradeState`.
+- [x] Build a **stateless, self-contained live-entity binary codec at 50 Hz** for LAN (quantised
+  or float fields, active slots only — no ack-delta baseline state, no 25 Hz interpolator). Keep
+  25 Hz + delta coding + interpolation deferred to S5 WAN only if measured WAN bandwidth requires it.
+- [x] Write the codec as a pure shared module with round-trip and fuzz tests.
 
-**S3.4 Input protocol.**
-- [ ] Sequenced input frames `{seq, tick, stick, aim, buttons}` sent at tick rate; server stores
-  latest per player, ignores duplicates/stale frames, caps queue length, and acks `seq`.
-- [ ] Define the server-side input delay buffer (1 tick) and late-input handling (repeat last,
-  never stall the room).
+**S3.4 Input protocol** (`web/src/net/protocol.mjs`).
+- [x] Sequenced input frames `{seq, tick, stick, aim, buttons}` sent at tick rate; server stores
+  latest per player, drops duplicates/stale (`seq <= lastSeq`), caps queue length, and repeats the
+  last input if a tick arrives late (never stall the room). No 1-tick input delay buffer or `seq`
+  ack machinery on TCP LAN.
+- [x] Define validated control messages for `pause`, `upgrade_buy`, `upgrade_reroll`, and
+  `upgrade_ready`.
 
-**S3.5 Write `docs/NET-PROTOCOL.md`** (settle open decisions in `docs/NETWORK-AND-SECURITY.md`
-first). Message list with version byte, build hash compatibility check, size limits, and reconnect
-handshake. Review before building S4.
-
-**S3 done when:** a headless server tick loop runs a full co-op fight from recorded inputs,
-the codec round-trips, and the protocol document is agreed.
+**S3.5 Write `docs/NET-PROTOCOL.md`** — done (`docs/NET-PROTOCOL.md`), capturing stateless LAN
+snapshot + 20-byte input frame + control messages, strict `buildId` compatibility check, limits,
+and reconnect handshake.
 
 ---
 
-## S4. LAN co-op (after S3)
+## S4. LAN co-op — implemented, simulated & two-tab browser verified (physical 2-machine gamepad test open)
 
-First network release: the completed co-op rules on two machines, one hosting.
+First network release: the completed co-op rules across two browsers, one hosting (`npm run host`).
 
-**S4.1 Server package** (`web/server/`, Node, depends on `ws`).
-- [ ] Room object: owns one headless engine, two player slots, latched roster, tick loop,
-  snapshot fan-out, and shared run options (friendly fire).
-- [ ] Authority rules: server owns collisions, damage, pickups, RNG, scores, combos, and power-up
-  expiry; clients never submit scores or damage.
-- [ ] Security for LAN (`docs/NETWORK-AND-SECURITY.md` §5–6): explicit opt-in to listen on all
-  interfaces with printed warning, optional passcode, WebSocket `Origin` check, message size/rate
-  limits, lobby note that LAN traffic is unencrypted.
-- [ ] `npm run host` starts the server and serves the built game from the same port; print LAN addresses.
-- [ ] Host setup note in `docs/SETUP.md`: macOS firewall prompt, same-subnet requirement, AP isolation.
+**Remaining non-localhost hardware check:**
+- [ ] Test guest `navigator.getGamepads()` on a second physical computer over plain
+  `http://<host-ip>:<port>/` (Chrome, Safari, Firefox); non-secure-context keyboard fallback notice
+  is already built into the LAN lobby (`web/src/screens/lan-lobby.mjs`).
 
-**S4.2 Client network layer** (`src/net/`).
-- [ ] `NetSession` implementing the same interface as `SoloSession` / `CoopSession` (`app/sessions.mjs`).
-- [ ] Snapshot buffer (~2-snapshot interpolation delay), input send loop, local input feedback.
-- [ ] Connection state machine: connecting, lobby, playing, paused, reconnecting, closed.
+**S4.1 Server package** (`web/server/`, zero-dep Node: `ws.mjs`, `room.mjs`, `index.mjs`).
+- [x] Room object: owns one headless engine, two player slots, latched roster, tick loop,
+  snapshot fan-out, S9 Upgrade Bay state/actions, and shared run options (`{ level, startPrestige,
+  friendlyFire, loadouts[2], paints[2] }`).
+- [x] Authority rules: server owns collisions, damage, pickups, RNG, scores, combos, upgrades,
+  and power-up expiry; clients never submit scores or damage.
+- [x] Security for LAN (`docs/NETWORK-AND-SECURITY.md` §5–6): explicit `--lan` opt-in (`0.0.0.0`)
+  with printed warning, CSPRNG 4-digit passcode, WebSocket `Origin` check, message size/rate
+  limits, lobby note that LAN traffic is unencrypted (zero external deps via `web/server/ws.mjs`).
+- [x] `npm run host` starts the server and serves the game from the same port; prints LAN addresses.
+- [x] Host setup note in `docs/SETUP.md`: macOS firewall prompt, same-subnet requirement, AP isolation.
 
-**S4.3 Lobby UI.**
-- [ ] Play → Co-op → **Local** / **LAN** / **Online** (only built options appear). LAN: **Host
-  game** (address + room code + QR), **Join game**. Player slots, colours, profile choice, ready
-  states, friendly-fire setting, build-version mismatch message.
-- [ ] Reuse local co-op lobby components and release-before-start guards; keyboard/controller/mouse.
+**S4.2 Client network layer** (`src/net/`: `client.mjs`, `net-runtime.mjs`, `net-session.mjs`, `qr.mjs`).
+- [x] `NetSession` (matching `SoloSession` / `CoopSession`) paired with a thin `NetRuntime` facade
+  pinned to `localSeat` (implementing `scene()`, `state`, `result`, `stats()`, `coop`, `level`, and
+  upgrade actions) so `Presenter`, `GameLoop`, and `UpgradeBay` get local HUD/audio/rumble/bay
+  while `session.players()` renders both ships.
+- [x] Keep input send + snapshot receive outside `GameLoop`'s `hitStopUntil`; apply latest 50 Hz
+  stateless snapshot directly (no 2-snapshot interpolation buffer for LAN).
+- [x] Connection state machine: connecting, lobby, playing, paused, reconnecting, closed.
+
+**S4.3 Lobby UI** (`web/html/lobby.html`, `web/src/screens/lan-lobby.mjs`, `web/styles/theme/lan.css`).
+- [x] Play → Co-op → **Local** / **LAN** tabs (`LAN` shown only when `/api/lan-info` succeeds).
+  LAN: **Host game** (code + share URL + inline SVG QR), **Join game**. Player slots, paints,
+  loadout summary, Campaign level (1–12) / Endless prestige selection, ready states, friendly-fire
+  setting, and build-version mismatch error handling.
+- [x] Reuses local co-op lobby slot cards and release-before-start guards; keyboard/controller/mouse.
 
 **S4.4 Pause.**
-- [ ] Pause request goes to the server; server pauses the room and broadcasts who asked; only
-  requester or host resumes.
+- [x] Pause request goes to the server; server pauses the room and broadcasts who asked; only
+  requester or host resumes (verified in automated tests and two-tab Chromium pause UI).
 
 **S4.5 Disconnect and reconnect.**
-- [ ] 10-second grace period: room pauses, ship stays, other player sees "waiting for P2";
-  returning client resumes same slot via resume token.
-- [ ] No host migration. Clean host-exit notice; finished run results delivered before room closes.
+- [x] 10-second grace period: room pauses, ship stays, other player sees `#lanReconnectBanner`
+  ("Waiting for Player N to reconnect…"); returning client resumes same slot via 128-bit token.
+- [x] No host migration. Clean host-exit notice; finished `run_result` delivered before closing.
 
 **S4.6 Diagnostics.**
-- [ ] Measure RTT, jitter, snapshot staleness and loss; show in lobby and Pause; small gameplay
-  warning only when degraded.
-- [ ] Decide on client-side movement prediction from LAN measurements (if input-to-motion > ~80 ms).
+- [x] Measure RTT, jitter, snapshot staleness and loss; show in lobby and Pause (`#lanPauseInfo`);
+  small gameplay warning (`#lanWarn`) only when degraded.
+- [x] Prediction threshold (>80 ms, accounting for `LOADOUT_VX`/`LOADOUT_VY`) kept off by default for
+  LAN (1 ms measured RTT).
 
 **S4.7 Records for network play.**
-- [ ] Separate record namespace from local co-op and solo; each machine keeps its own bests.
+- [x] Separate `mode: 'lan'` record namespace and `LAN_SCORE_KEYS` team boards (`web/src/state/records.mjs`,
+  `web/src/state/coop-records.mjs`, `web/html/records.html`); each machine keeps its own bests.
 
 **S4.8 Automated tests.**
-- [ ] Unit tests (codec, input sequencing, room state machine, reconnect token) + Node integration
-  test (server + 2 scripted clients playing a boss fight, asserting identical final scores).
-- [ ] Optional Playwright test through host → join → ready → play.
+- [x] Unit & integration tests (`web/tests/net-protocol.test.mjs`, `web/tests/net-server.test.mjs`,
+  `web/tests/headless-server.test.mjs`): codec round-trip, input norm/fuzzing, QR SVG, LAN records
+  isolation, WS security (`Origin`, version mismatch, rate limits, host-only controls, bad token),
+  2-player boss + Upgrade Bay WS run, and latency-conditioned reconnect with identical scores.
+- [x] Two-tab Chromium browser verification through Lobby (QR + `?join=`) → Gameplay → Pause →
+  Disconnect grace banner → Results → Records LAN Co-op (zero console errors).
 
-**S4.9 Real-network acceptance.** Tools: second computer, net-conditioner proxy, gamepads.
-- [ ] Two machines over LAN with a gamepad on each; verify loadouts, campaign, Endless upgrades,
-  achievements, and scoring.
-- [ ] Inject latency (50 / 100 / 200 ms), jitter, 2–5% loss, duplicate/late inputs, and reconnect;
-  scores and attribution agree on both machines.
-- [ ] Host departure and late join handled cleanly. Record results in `docs/ACCEPTANCE.md`.
+**S4.9 Real-network acceptance.** Tools: second computer, `web/tools/net-conditioner.mjs`, gamepads.
+- [ ] Two physical machines over LAN with a gamepad on each (verify hardware controllers over
+  `http://<host-ip>:<port>/` + Endless Upgrade Bay full browser run).
+- [x] `web/tools/net-conditioner.mjs` latency/jitter proxy test + reconnect in `net-server.test.mjs`;
+  host close/grace expiry tested and recorded in `docs/ACCEPTANCE.md`.
 
 ---
 

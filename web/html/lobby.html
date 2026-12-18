@@ -1,5 +1,10 @@
             <section data-view="lobby" class="utility-view coop-lobby" hidden inert>
-                <h1 tabindex="-1">Local co-op</h1>
+                <h1 id="lobbyTitle" tabindex="-1">Local co-op</h1>
+                <div id="lobbyModeBar" class="lobby-mode-bar" role="group" aria-label="Co-op mode">
+                    <button id="lobbyTabLocal" type="button" aria-pressed="true">Local</button>
+                    <button id="lobbyTabLan" type="button" aria-pressed="false" hidden>LAN</button>
+                </div>
+                <div id="localLobbyPanel">
                 <p class="lobby-lede">Two pilots, one field. Equip weapons in the Hangar, choose input and profile here, then ready up.</p>
                 <div class="crew-slots">
                     <fieldset class="crew-slot" data-player="0"><legend>P1 · Diamond</legend>
@@ -29,5 +34,63 @@
                     <label class="friendly-option"><input type="checkbox" id="coopFriendly"><span>Friendly fire<small>Shots can cost your teammate a life.</small></span></label>
                     <p id="coopLobbyStatus" role="status">Assign a different device and profile to each player.</p>
                     <button id="coopStart" class="primary" disabled>Launch together</button>
+                </div>
+                </div>
+                <div id="lanLobbyPanel" hidden>
+                    <p class="lobby-lede">Two computers on the same Wi-Fi or Ethernet network. Server owns physics, pickups, and scores.</p>
+                    <p id="lanUnencryptedNote" class="records-note">LAN traffic uses local network only (unencrypted ws://).</p>
+                    <p id="lanGamepadNote" class="records-note" hidden></p>
+                    <div id="lanJoinCreate" class="lan-landing">
+                        <div class="lan-card">
+                            <h2>Host LAN game</h2>
+                            <p class="records-note">Create a room on this host and share the 4-digit code or QR link with Player 2.</p>
+                            <button id="lanCreateBtn" type="button" class="primary">Create LAN room</button>
+                        </div>
+                        <div class="lan-card">
+                            <h2>Join LAN game</h2>
+                            <p class="records-note">Enter the 4-digit code shown on the host machine.</p>
+                            <div class="lan-join-row">
+                                <input id="lanJoinCode" type="text" maxlength="8" placeholder="1234" aria-label="Room code">
+                                <button id="lanJoinBtn" type="button" class="primary">Join room</button>
+                            </div>
+                        </div>
+                        <p id="lanLandingStatus" class="records-note" role="status"></p>
+                    </div>
+                    <div id="lanRoomPanel" hidden>
+                        <div class="lan-share-bar">
+                            <div class="lan-share-meta">
+                                <div class="lan-code-line"><span>Room code</span><strong id="lanRoomCode" class="lan-code">----</strong></div>
+                                <div class="lan-url-line"><code id="lanJoinUrl"></code><button id="lanCopyUrlBtn" type="button">Copy link</button></div>
+                                <p id="lanRoomDiag" class="records-note"></p>
+                            </div>
+                            <div id="lanQr" class="lan-qr" aria-label="Join link QR code"></div>
+                        </div>
+                        <div class="lan-room-options">
+                            <label>Mission <select id="lanModeSelect"></select></label>
+                            <label id="lanPrestigeWrap">Start prestige <input id="lanPrestigeInput" type="number" min="0" max="99" value="0"></label>
+                            <label class="friendly-option"><input type="checkbox" id="lanFriendly"><span>Friendly fire</span></label>
+                        </div>
+                        <div class="crew-slots">
+                            <fieldset class="crew-slot" data-player="0"><legend>P1 · Host (Diamond)</legend>
+                                <p id="lanSlot0Status" class="records-note"></p>
+                                <p id="lanSlot0Summary" class="records-note"></p>
+                                <input id="lanInitials0" type="text" maxlength="3" aria-label="Player 1 initials" hidden>
+                                <button id="lanReady0" type="button" aria-pressed="false" hidden>Ready P1</button>
+                            </fieldset>
+                            <fieldset class="crew-slot" data-player="1"><legend>P2 · Guest (Square)</legend>
+                                <p id="lanSlot1Status" class="records-note"></p>
+                                <p id="lanSlot1Summary" class="records-note"></p>
+                                <input id="lanInitials1" type="text" maxlength="3" aria-label="Player 2 initials" hidden>
+                                <button id="lanReady1" type="button" aria-pressed="false" hidden>Ready P2</button>
+                            </fieldset>
+                        </div>
+                        <div class="lobby-footer">
+                            <p id="lanLobbyStatus" role="status"></p>
+                            <div class="records-actions">
+                                <button id="lanStartBtn" type="button" class="primary" disabled>Launch together</button>
+                                <button id="lanLeaveBtn" type="button">Close room</button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </section>

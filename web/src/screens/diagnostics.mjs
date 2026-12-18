@@ -1,6 +1,6 @@
 import { element } from '../app/ui/dom.mjs';
 export function renderDiagnostics({ inputDiagnostics, diagnosticPad, runtime, controls, update }) {
-    if (!inputDiagnostics.hidden) {
+    if (inputDiagnostics && !inputDiagnostics.hidden) {
         const pad = diagnosticPad;
         update(
             element('inputRaw'),

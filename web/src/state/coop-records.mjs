@@ -2,10 +2,14 @@ export const COOP_SCORE_KEYS = [
     'asteroids.web.coop.scores-v1.ff-off',
     'asteroids.web.coop.scores-v1.ff-on',
 ];
+export const LAN_SCORE_KEYS = [
+    'asteroids.web.lan.scores-v1.ff-off',
+    'asteroids.web.lan.scores-v1.ff-on',
+];
 export class CoopLeaderboard {
-    constructor(storage, friendlyFire) {
+    constructor(storage, friendlyFire, keys = COOP_SCORE_KEYS) {
         this.storage = storage;
-        this.key = COOP_SCORE_KEYS[+friendlyFire];
+        this.key = keys[+friendlyFire];
         this.entries = [];
         this.status = 'Team scores saved in this browser.';
         this.saved = new Set();

@@ -98,7 +98,8 @@ export function renderRecordsScreen({
     if (resetRecordsArmed && resetProfile !== recordProfile) disarmRecordsReset();
     const mode = element('recordsMode').value;
     const campaign = mode === 'campaign';
-    const coOp = mode.startsWith('coop');
+    const lan = mode.startsWith('lan');
+    const coOp = mode.startsWith('coop') || lan;
     element('recordsType').disabled = coOp || campaign;
     if ((coOp || campaign) && element('recordsType').value !== 'normal')
         element('recordsType').value = 'normal';
@@ -108,13 +109,21 @@ export function renderRecordsScreen({
     if (campaign) renderCampaign(runtime, recordProfile, update);
     const prestigeWrap = document.getElementById('recordsPrestigeWrap');
     const prestigeSelect = document.getElementById('recordsPrestige');
-    const boardKey = coOp ? (mode === 'coop-on' ? 'coopOn' : 'coopOff') : 'solo';
+    const boardKey = lan
+        ? mode === 'lan-on'
+            ? 'lanOn'
+            : 'lanOff'
+        : coOp
+          ? mode === 'coop-on'
+              ? 'coopOn'
+              : 'coopOff'
+          : 'solo';
     const maxUnlocked = runtime.campaign?.maxStartPrestige(recordProfile) ?? 0;
     const recordedLevels = runtime.prestigeBoards?.levels(boardKey) ?? [];
     const maxBoardPrestige = Math.max(maxUnlocked, ...recordedLevels, 0);
     let selectedPrestige = 0;
     if (prestigeWrap && prestigeSelect) {
-        const showPicker = !campaign && maxBoardPrestige >= 1;
+        const showPicker = !campaign && !lan && maxBoardPrestige >= 1;
         setHidden(prestigeWrap, !showPicker);
         const wanted = maxBoardPrestige + 1;
         if (prestigeSelect.options.length !== wanted) {
@@ -131,15 +140,19 @@ export function renderRecordsScreen({
         selectedPrestige = showPicker ? Math.max(0, Number(prestigeSelect.value) || 0) : 0;
     }
     const recordRules = {
-        mode: coOp ? 'co-op' : 'solo',
-        friendlyFire: mode === 'coop-on',
+        mode: lan ? 'lan' : coOp ? 'co-op' : 'solo',
+        friendlyFire: mode === 'coop-on' || mode === 'lan-on',
         practice: !coOp && element('recordsType').value === 'practice',
         startPrestige: selectedPrestige,
     };
     const boardSuffix = selectedPrestige > 0 ? ` · from P${selectedPrestige}` : '';
     update(
         element('leaderboardContext'),
-        (coOp ? 'Team initials board' : 'Initials board · Endless solo, normal runs') + boardSuffix,
+        (lan
+            ? 'LAN team initials board'
+            : coOp
+              ? 'Team initials board'
+              : 'Initials board · Endless solo, normal runs') + boardSuffix,
     );
     if (selectedPrestige > 0 && runtime.prestigeBoards) {
         renderLeaderboard(
@@ -147,6 +160,10 @@ export function renderRecordsScreen({
             runtime.prestigeBoards.entries(boardKey, selectedPrestige),
         );
         update(element('leaderboardStatus'), runtime.prestigeBoards.status);
+    } else if (lan && runtime.lanLeaderboard) {
+        const board = runtime.lanLeaderboard(recordRules.friendlyFire);
+        renderLeaderboard(element('leaderboard'), board.entries);
+        update(element('leaderboardStatus'), board.status);
     } else if (coOp) {
         const board = runtime.teamLeaderboard(recordRules.friendlyFire);
         renderLeaderboard(element('leaderboard'), board.entries);
@@ -155,7 +172,7 @@ export function renderRecordsScreen({
     const best = runtime.records.get(recordProfile, recordRules);
     update(
         element('recordsScope'),
-        `Player ${recordProfile + 1} · ${coOp ? 'co-op' : 'solo'} · ${recordRules.practice ? 'practice' : 'normal'}${coOp ? ` · friendly fire ${recordRules.friendlyFire ? 'on' : 'off'}` : ''}${boardSuffix}`,
+        `Player ${recordProfile + 1} · ${lan ? 'LAN co-op' : coOp ? 'co-op' : 'solo'} · ${recordRules.practice ? 'practice' : 'normal'}${coOp ? ` · friendly fire ${recordRules.friendlyFire ? 'on' : 'off'}` : ''}${boardSuffix}`,
     );
     const highestP = runtime.campaign?.highestPrestige(recordProfile) ?? 0;
     const clearedP = runtime.campaign?.clearedPrestige(recordProfile) ?? 0;

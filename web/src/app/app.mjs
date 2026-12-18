@@ -36,6 +36,9 @@ import { Presenter } from './flow/presenter.mjs';
 import { ScreenRouter } from './flow/screen-router.mjs';
 import { SettingsController } from './ui/settings-controller.mjs';
 import { CoopSession, SoloSession } from './sessions.mjs';
+import { NetRuntime } from '../net/net-runtime.mjs';
+import { NetSession } from '../net/net-session.mjs';
+import { LanLobby } from '../screens/lan-lobby.mjs';
 import { installActions } from './ui/ui-actions.mjs';
 
 // The composition root: builds the services, controllers and screens, wires them to each
@@ -45,8 +48,10 @@ export class App {
     constructor() {
         Object.assign(this, createServices());
         this.canvas = element('game');
-        this.inputDiagnostics = element('inputDiagnostics');
-        this.inputDiagnostics.hidden = !new URLSearchParams(location.search).has('input-fix');
+        this.inputDiagnostics = document.getElementById('inputDiagnostics');
+        if (this.inputDiagnostics) {
+            this.inputDiagnostics.hidden = !new URLSearchParams(location.search).has('input-fix');
+        }
         this.applyButton = element('applySettings');
         this.settingsStatus = element('settingsStatus');
         this.settingsUi = { category: 'controls', rebinding: null };
@@ -63,6 +68,8 @@ export class App {
 
         this.soloSession = new SoloSession(this);
         this.coopSession = new CoopSession(this);
+        this.netSession = new NetSession(this);
+        this.lanLobby = new LanLobby(this);
         this.clock = new PresentationClock();
         this.input = new InputHub(this);
         this.menu = new MenuNavigator(this);
@@ -161,8 +168,9 @@ export class App {
         });
     }
 
-    // Solo or co-op rules for whatever run is current (solo before the engine loads).
+    // Solo, local co-op, or LAN co-op rules for whatever run is current.
     get session() {
+        if (this.runtime?.isNet) return this.netSession;
         return this.runtime?.coop ? this.coopSession : this.soloSession;
     }
     isSettingsOpen() {
@@ -302,7 +310,7 @@ export class App {
         this.renderer = new PixelRenderer(this.canvas, art);
         this.demo = await createDemo(bytes, new PixelRenderer(element('homeDemo'), art));
         element('watchDemo').disabled = false;
-        this.runtime = await createRuntime(bytes, {
+        this.localRuntime = this.runtime = await createRuntime(bytes, {
             storage: this.storage,
             tone: (value) => this.audio.setTone(value),
             scoreKey: 'asteroids.web.hd.scores-v3',
@@ -323,6 +331,7 @@ export class App {
             changed: this.router.changed,
             canResume: () => this.session.canResume(),
         });
+        this.lanLobby.probeServer();
         element('fire').disabled = false;
         const play = element('play');
         play.disabled = false;
@@ -337,6 +346,40 @@ export class App {
         this.layout.fit();
         this.draw();
         this.loop.start();
+    }
+    enterLanRun(client, seat, startInfo) {
+        if (!this.localRuntime) return;
+        this.localRuntime.abandon();
+        const net = new NetRuntime({
+            localRuntime: this.localRuntime,
+            client,
+            seat,
+            startInfo,
+            onTone: (hz) => this.audio.setTone(hz),
+            onLeave: () => this.leaveLan(true),
+        });
+        this.runtime = net;
+        this.navigation.runtime = net;
+        this.#resetForRun();
+        this.navigation.pending = null;
+        this.navigation.origin = 'home';
+        this.navigation.set('play');
+        this.#showRun();
+    }
+    leaveLan(goHome = false, reason = '') {
+        if (this.runtime?.isNet) {
+            this.audio.setTone(0);
+            this.runtime = this.localRuntime;
+            this.navigation.runtime = this.localRuntime;
+            this.localRuntime.abandon();
+        }
+        if (this.navigation && ['play', 'pause'].includes(this.navigation.screen)) {
+            this.navigation.pending = null;
+            this.navigation.set(goHome ? 'home' : 'lobby');
+        }
+        if (reason) this.lanLobby.statusMessage = reason;
+        this.lanLobby.render();
+        this.#showRun();
     }
     #showLoadFailure(error) {
         element('state').textContent = 'UNAVAILABLE';

@@ -40,6 +40,54 @@ export function renderPlayChrome({
 }) {
     const state = runtime.state;
     setHidden(element('pauseMenu'), navigation.screen !== 'pause');
+    const lanPauseInfo = document.getElementById('lanPauseInfo');
+    const lanWarn = document.getElementById('lanWarn');
+    const lanBanner = document.getElementById('lanReconnectBanner');
+    if (runtime.isNet) {
+        const diag = runtime.client.updateDiagnosticsNow();
+        const room = runtime.room;
+        if (lanWarn) {
+            setHidden(lanWarn, !diag.degraded || navigation.screen !== 'play');
+            if (diag.degraded) {
+                setText(
+                    lanWarn,
+                    `LAN lag · ${Math.round(diag.rttMs)} ms RTT · ${diag.lossPct}% loss`,
+                );
+            }
+        }
+        if (lanBanner) {
+            const waiting = room?.waitingFor;
+            const reconnecting = runtime.client.state === 'reconnecting';
+            const showBanner = (waiting !== null && waiting !== undefined) || reconnecting;
+            const onRunScreen = ['play', 'pause'].includes(navigation.screen);
+            setHidden(lanBanner, !showBanner || !onRunScreen);
+            if (reconnecting) setText(lanBanner, 'Connection lost · reconnecting to LAN room…');
+            else if (waiting !== null && waiting !== undefined)
+                setText(
+                    lanBanner,
+                    `Waiting for Player ${waiting + 1} to reconnect (10s grace period)…`,
+                );
+        }
+        if (lanPauseInfo) {
+            setHidden(lanPauseInfo, navigation.screen !== 'pause');
+            if (navigation.screen === 'pause') {
+                const who =
+                    room?.pausedBy !== null && room?.pausedBy !== undefined
+                        ? `Paused by P${room.pausedBy + 1}`
+                        : room?.waitingFor !== null && room?.waitingFor !== undefined
+                          ? `Waiting for P${room.waitingFor + 1}`
+                          : 'Paused';
+                setText(
+                    lanPauseInfo,
+                    `${who} · RTT ${Math.round(diag.rttMs)} ms · Jitter ${Math.round(diag.jitterMs)} ms · Stale ${diag.stalenessMs} ms · Loss ${diag.lossPct}%`,
+                );
+            }
+        }
+    } else {
+        if (lanWarn) setHidden(lanWarn, true);
+        if (lanBanner) setHidden(lanBanner, true);
+        if (lanPauseInfo) setHidden(lanPauseInfo, true);
+    }
     const pauseUpgrades = element('pauseUpgrades');
     if (pauseUpgrades) {
         const isEndless =
@@ -74,9 +122,21 @@ export function renderPlayChrome({
     if (!showResults) setProp(canvas, 'inert', navigation.screen !== 'play');
     setHidden(element('gameHome'), state !== 'game-over');
     const restartBtn = element('restartLevel');
-    const canRestart = Boolean(runtime.level || (!scene[S.PRACTICE] && state !== 'demo'));
+    const canRestart =
+        !runtime.isNet && Boolean(runtime.level || (!scene[S.PRACTICE] && state !== 'demo'));
     setHidden(restartBtn, !canRestart);
     setText(restartBtn, runtime.level ? 'Restart level' : 'Restart run');
+    if (runtime.isNet && showResults) {
+        const cont = element('continueResults');
+        setHidden(cont, false);
+        setText(cont, runtime.localSeat === 0 ? 'Return to LAN lobby' : 'Leave LAN room');
+        if (runtime.level) {
+            setHidden(element('levelNext'), true);
+            setHidden(element('levelRetry'), true);
+            setHidden(element('levelSelect'), true);
+            setHidden(element('resultHangar'), true);
+        }
+    }
     setHidden(fireButton, !['initials', 'game-over'].includes(state));
     setText(
         fireButton,
